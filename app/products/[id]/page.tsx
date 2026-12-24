@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import {
   clothingSizes,
@@ -22,6 +22,20 @@ type Product = {
 };
 
 export default function ProductDetailsPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+          Loading product...
+        </main>
+      }
+    >
+      <ProductDetailsContent />
+    </Suspense>
+  );
+}
+
+function ProductDetailsContent() {
   const { id } = useParams<{ id: string }>();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
