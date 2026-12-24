@@ -85,6 +85,12 @@ async function AdminDashboard() {
 >
   Manage orders
 </Link>
+            <Link
+              href="/admin/custom-orders"
+              className="text-sm underline underline-offset-4"
+            >
+              Custom orders
+            </Link>
             <Link href="/" className="text-sm underline underline-offset-4">
               View storefront
             </Link>

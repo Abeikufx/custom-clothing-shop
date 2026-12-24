@@ -304,7 +304,7 @@ export default function Home() {
             </p>
           </div>
           <a
-            href="mailto:hello@adwoaatelier.com"
+            href="/custom-order"
             className="inline-flex w-fit rounded-full bg-[#f7f3eb] px-7 py-3.5 text-sm text-[#29251f] transition hover:bg-white"
           >
             Start a custom order
