@@ -20,6 +20,7 @@ type Product = {
   category: string;
   price: number;
   image_url: string | null;
+  image_urls: string[] | null;
   description: string | null;
 };
 
@@ -53,6 +54,7 @@ function ProductDetailsContent() {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedImageUrl, setSelectedImageUrl] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
   const [notice, setNotice] = useState("");
   const { items: bagItems } = useShoppingBag();
@@ -73,7 +75,7 @@ function ProductDetailsContent() {
     async function loadProduct() {
       const { data, error: productError } = await supabase
         .from("products")
-        .select("id, name, category, price, image_url, description")
+        .select("id, name, category, price, image_url, image_urls, description")
         .eq("id", id)
         .eq("is_active", true)
         .maybeSingle();
@@ -109,6 +111,7 @@ function ProductDetailsContent() {
         setError(productError.message);
       } else {
         setProduct(data);
+        setSelectedImageUrl("");
       }
 
       if (reviewsError) {
@@ -255,6 +258,19 @@ function ProductDetailsContent() {
     setWishlistSaving(false);
   }
 
+  const galleryImages = product
+    ? Array.from(
+        new Set(
+          [...(product.image_urls ?? []), product.image_url]
+            .filter((image): image is string => Boolean(image?.trim()))
+            .map((image) => image.trim())
+        )
+      )
+    : [];
+  const activeImage =
+    galleryImages.find((image) => image === selectedImageUrl) ??
+    galleryImages[0];
+
   return (
     <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
       <div className="bg-[#343d30] px-4 py-2 text-center text-xs tracking-wide text-white">
@@ -301,16 +317,42 @@ function ProductDetailsContent() {
           </section>
         ) : (
           <section className="mt-8 grid gap-10 md:grid-cols-2 md:items-start md:gap-16">
-            <div className="overflow-hidden rounded-[2rem] bg-[#e8dfd1]">
-              {product.image_url ? (
-                <img
-                  src={product.image_url}
-                  alt={product.name}
-                  className="max-h-[720px] min-h-[360px] w-full object-cover md:min-h-[560px]"
-                />
-              ) : (
-                <div className="flex min-h-[360px] items-center justify-center text-sm text-stone-500 md:min-h-[560px]">
-                  Image coming soon
+            <div>
+              <div className="overflow-hidden rounded-[2rem] bg-[#e8dfd1]">
+                {activeImage ? (
+                  <img
+                    src={activeImage}
+                    alt={product.name}
+                    className="max-h-[720px] min-h-[360px] w-full object-cover md:min-h-[560px]"
+                  />
+                ) : (
+                  <div className="flex min-h-[360px] items-center justify-center text-sm text-stone-500 md:min-h-[560px]">
+                    Image coming soon
+                  </div>
+                )}
+              </div>
+              {galleryImages.length > 1 && (
+                <div className="mt-4 flex flex-wrap gap-3">
+                  {galleryImages.map((image, index) => (
+                    <button
+                      key={image}
+                      type="button"
+                      onClick={() => setSelectedImageUrl(image)}
+                      aria-label={`Show product photo ${index + 1}`}
+                      aria-pressed={activeImage === image}
+                      className={`overflow-hidden rounded-xl border-2 ${
+                        activeImage === image
+                          ? "border-[#343d30]"
+                          : "border-transparent"
+                      }`}
+                    >
+                      <img
+                        src={image}
+                        alt=""
+                        className="h-20 w-20 object-cover"
+                      />
+                    </button>
+                  ))}
                 </div>
               )}
             </div>

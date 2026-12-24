@@ -11,6 +11,7 @@ type Product = {
   category: string;
   price: number;
   image_url: string;
+  image_urls?: string[] | null;
   description: string;
   is_active: boolean;
   created_at: string;
@@ -20,7 +21,7 @@ type ProductForm = {
   name: string;
   category: string;
   price: string;
-  image_url: string;
+  image_urls: string;
   description: string;
   is_active: boolean;
 };
@@ -29,7 +30,7 @@ const emptyForm: ProductForm = {
   name: "",
   category: "",
   price: "",
-  image_url: "",
+  image_urls: "",
   description: "",
   is_active: true,
 };
@@ -102,7 +103,10 @@ export default function AdminProductsPage() {
       name: product.name,
       category: product.category,
       price: String(product.price),
-      image_url: product.image_url,
+      image_urls:
+        product.image_urls?.length
+          ? product.image_urls.join("\n")
+          : product.image_url || "",
       description: product.description,
       is_active: product.is_active,
     });
@@ -131,11 +135,20 @@ export default function AdminProductsPage() {
 
     setSaving(true);
 
+    const imageUrls = Array.from(
+      new Set(
+        form.image_urls
+          .split(/\r?\n/)
+          .map((url) => url.trim())
+          .filter(Boolean)
+      )
+    );
     const productData = {
       name: form.name.trim(),
       category: form.category.trim(),
       price,
-      image_url: form.image_url.trim(),
+      image_urls: imageUrls,
+      image_url: imageUrls[0] ?? "",
       description: form.description.trim(),
       is_active: form.is_active,
     };
@@ -307,16 +320,21 @@ export default function AdminProductsPage() {
               />
             </label>
 
-            <label className="text-sm">
-              Image URL or public path
-              <input
-                value={form.image_url}
+            <label className="text-sm sm:col-span-2">
+              Product photo URLs (one per line)
+              <textarea
+                rows={4}
+                value={form.image_urls}
                 onChange={(event) =>
-                  setForm({ ...form, image_url: event.target.value })
+                  setForm({ ...form, image_urls: event.target.value })
                 }
-                placeholder="/shirt.svg"
+                placeholder={"/shirt-front.jpg\n/shirt-back.jpg"}
                 className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
               />
+              <span className="mt-1 block text-xs text-stone-500">
+                Use public image URLs or paths, one per line. The first photo
+                is used as the main product image.
+              </span>
             </label>
 
             <label className="text-sm sm:col-span-2">
@@ -382,9 +400,9 @@ export default function AdminProductsPage() {
                   key={product.id}
                   className="flex flex-col gap-4 rounded-2xl bg-white p-5 sm:flex-row sm:items-center"
                 >
-                  {product.image_url ? (
+                  {(product.image_urls?.[0] || product.image_url) ? (
                     <img
-                      src={product.image_url}
+                      src={product.image_urls?.[0] || product.image_url}
                       alt={product.name}
                       className="h-24 w-24 rounded-xl bg-[#eee8dd] object-cover"
                     />
@@ -404,6 +422,15 @@ export default function AdminProductsPage() {
                     </p>
                     <p className="mt-1 text-xs text-stone-500">
                       {product.is_active ? "Active" : "Hidden"}
+                    </p>
+                    <p className="mt-1 text-xs text-stone-500">
+                      {(product.image_urls?.length ||
+                        (product.image_url ? 1 : 0))}{" "}
+                      photo
+                      {(product.image_urls?.length ||
+                        (product.image_url ? 1 : 0)) === 1
+                        ? ""
+                        : "s"}
                     </p>
                   </div>
 
