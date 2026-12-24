@@ -4,21 +4,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
-
-type BagItem = {
-  productId?: string;
-  name: string;
-  category?: string;
-  price?: string;
-  image?: string;
-};
+import {
+  getBagItemKey,
+  isClothingSize,
+  saveShoppingBag,
+  useShoppingBag,
+} from "@/lib/shopping-bag";
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const [items, setItems] = useState<BagItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [placingOrder, setPlacingOrder] = useState(false);
   const [error, setError] = useState("");
+  const { items, loaded: bagLoaded } = useShoppingBag();
 
   useEffect(() => {
     let cancelled = false;
@@ -42,24 +40,7 @@ export default function CheckoutPage() {
         return;
       }
 
-      try {
-        const saved = localStorage.getItem("adwoa-bag");
-        const parsed: unknown = saved ? JSON.parse(saved) : [];
-
-        if (!Array.isArray(parsed)) {
-          throw new Error("Your saved bag has an unexpected format.");
-        }
-
-        setItems(parsed as BagItem[]);
-      } catch (caughtError) {
-        setError(
-          caughtError instanceof Error
-            ? caughtError.message
-            : "Could not load your bag."
-        );
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+      if (!cancelled) setLoading(false);
     }
 
     void loadCheckout();
@@ -97,6 +78,10 @@ export default function CheckoutPage() {
     }
 
     const quantities = new Map<string, number>();
+    const sizeQuantities = new Map<
+      string,
+      { name: string; size: string; quantity: number }
+    >();
 
     for (const item of items) {
       if (!item.productId) {
@@ -106,16 +91,41 @@ export default function CheckoutPage() {
         return;
       }
 
+      if (!isClothingSize(item.size)) {
+        setError(
+          "Choose a size for each item in your bag. Remove older items and add them again with a size."
+        );
+        return;
+      }
+
       quantities.set(
         item.productId,
         (quantities.get(item.productId) || 0) + 1
       );
+
+      const sizeKey = getBagItemKey(item);
+      const sizeItem = sizeQuantities.get(sizeKey);
+      sizeQuantities.set(sizeKey, {
+        name: item.name,
+        size: item.size,
+        quantity: (sizeItem?.quantity ?? 0) + 1,
+      });
     }
 
     const orderItems = Array.from(quantities, ([product_id, quantity]) => ({
       product_id,
       quantity,
     }));
+    const sizeNotes = Array.from(sizeQuantities.values()).map(
+      ({ name, size, quantity }) =>
+        `- ${name} — size ${size}${quantity > 1 ? ` × ${quantity}` : ""}`
+    );
+    const orderNotes = [
+      `Selected sizes:\n${sizeNotes.join("\n")}`,
+      deliveryNotes ? `Delivery notes:\n${deliveryNotes}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
 
     setPlacingOrder(true);
 
@@ -129,7 +139,7 @@ export default function CheckoutPage() {
           p_address: address,
           p_city: city,
           p_region: region,
-          p_delivery_notes: deliveryNotes,
+          p_delivery_notes: orderNotes,
         }
       );
 
@@ -148,7 +158,6 @@ export default function CheckoutPage() {
         },
         body: JSON.stringify({
           orderId: String(orderId),
-          amount: estimatedTotal,
         }),
       });
 
@@ -165,7 +174,7 @@ export default function CheckoutPage() {
         throw new Error("Paystack did not return a payment link.");
       }
 
-      localStorage.removeItem("adwoa-bag");
+      saveShoppingBag([]);
       window.location.assign(paymentResult.authorizationUrl);
     } catch (caughtError) {
       setError(
@@ -177,7 +186,7 @@ export default function CheckoutPage() {
     }
   }
 
-  if (loading) {
+  if (loading || !bagLoaded) {
     return (
       <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
         Loading checkout...
@@ -327,7 +336,12 @@ export default function CheckoutPage() {
                   key={`${item.productId ?? item.name}-${index}`}
                   className="flex justify-between gap-4 py-4 text-sm"
                 >
-                  <span>{item.name}</span>
+                  <span>
+                    {item.name}
+                    <span className="mt-1 block text-xs text-white/70">
+                      Size: {item.size || "not selected"}
+                    </span>
+                  </span>
                   <span className="shrink-0">{item.price}</span>
                 </li>
               ))}

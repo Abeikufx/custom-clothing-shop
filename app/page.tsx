@@ -3,6 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import {
+  clothingSizes,
+  isClothingSize,
+  saveShoppingBag,
+  useShoppingBag,
+  type ClothingSize,
+  type BagItem,
+} from "@/lib/shopping-bag";
 
 type Product = {
   id: string;
@@ -14,20 +22,14 @@ type Product = {
   created_at: string;
 };
 
-type BagItem = {
-  productId: string;
-  name: string;
-  category: string;
-  price: string;
-  image: string;
-};
-
 export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
-  const [bagItems, setBagItems] = useState<BagItem[]>([]);
-  const [bagLoaded, setBagLoaded] = useState(false);
+  const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>(
+    {}
+  );
+  const { items: bagItems } = useShoppingBag();
 
   useEffect(() => {
     let cancelled = false;
@@ -57,42 +59,27 @@ export default function Home() {
     };
   }, []);
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("adwoa-bag");
+  function addToBag(product: Product) {
+    const selectedSize = selectedSizes[product.id];
+    if (!isClothingSize(selectedSize)) return;
 
-      if (saved) {
-        const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          setBagItems(parsed);
-        }
-      }
-    } catch (error) {
-      console.error("Could not load the saved bag:", error);
-    } finally {
-      setBagLoaded(true);
+    const item: BagItem = {
+      productId: product.id,
+      name: product.name,
+      category: product.category,
+      price: `GHS ${Number(product.price).toFixed(2)}`,
+      image: product.image_url,
+      size: selectedSize,
+    };
+
+    saveShoppingBag([...bagItems, item]);
+  }
+
+  function selectSize(productId: string, value: string) {
+    if (value === "" || isClothingSize(value)) {
+      setSelectedSizes((current) => ({ ...current, [productId]: value }));
     }
-  }, []);
-
-  useEffect(() => {
-    if (bagLoaded) {
-      localStorage.setItem("adwoa-bag", JSON.stringify(bagItems));
-    }
-  }, [bagItems, bagLoaded]);
-
- function addToBag(product: Product) {
-  const item: BagItem = {
-    productId: product.id,
-    name: product.name,
-    category: product.category,
-    price: `GHS ${Number(product.price).toFixed(2)}`,
-    image: product.image_url,
-  };
-
-  const updatedItems = [...bagItems, item];
-  localStorage.setItem("adwoa-bag", JSON.stringify(updatedItems));
-  setBagItems(updatedItems);
-}
+  }
   return (
     <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
       <div className="bg-[#343d30] px-4 py-2 text-center text-xs tracking-wide text-white">
@@ -258,10 +245,31 @@ export default function Home() {
                   </span>
                 </div>
 
+                <label className="mt-4 block text-sm">
+                  Size
+                  <select
+                    value={selectedSizes[product.id] ?? ""}
+                    onChange={(event) =>
+                      selectSize(product.id, event.target.value)
+                    }
+                    className="mt-2 w-full rounded-full border border-[#29251f]/25 bg-transparent px-5 py-3"
+                    aria-label={`Choose a size for ${product.name}`}
+                  >
+                    <option value="" disabled>
+                      Select a size
+                    </option>
+                    {clothingSizes.map((size: ClothingSize) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <button
                   type="button"
                   onClick={() => addToBag(product)}
-                  className="mt-4 w-full rounded-full border border-[#29251f]/25 px-5 py-3 text-sm transition hover:bg-[#343d30] hover:text-white"
+                  disabled={!isClothingSize(selectedSizes[product.id])}
+                  className="mt-3 w-full rounded-full border border-[#29251f]/25 px-5 py-3 text-sm transition hover:bg-[#343d30] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Add to bag
                 </button>

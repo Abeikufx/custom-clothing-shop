@@ -1,43 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import {
+  getBagItemKey,
+  isClothingSize,
+  saveShoppingBag,
+  useShoppingBag,
+  type BagItem,
+} from "@/lib/shopping-bag";
 
-type BagItem = {
-  productId?: string;
-  name: string;
-  category?: string;
-  price?: string;
-  image?: string;
-};
 export default function BagPage() {
-  const [bagItems, setBagItems] = useState<BagItem[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const { items: bagItems, loaded } = useShoppingBag();
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("adwoa-bag");
-
-      if (saved) {
-        const savedItems: unknown = JSON.parse(saved);
-        if (Array.isArray(savedItems)) {
-          setBagItems(savedItems);
-        }
-      }
-    } catch (error) {
-      console.error("Could not load the saved bag:", error);
-    } finally {
-      setLoaded(true);
-    }
-  }, []);
-
-  function saveBag(updatedItems: BagItem[]) {
-    localStorage.setItem("adwoa-bag", JSON.stringify(updatedItems));
-    setBagItems(updatedItems);
-  }
-
-  function getQuantity(name: string) {
-    return bagItems.filter((item) => item.name === name).length;
+  function getQuantity(item: BagItem) {
+    return bagItems.filter(
+      (bagItem) => getBagItemKey(bagItem) === getBagItemKey(item)
+    ).length;
   }
 
   function getPrice(item: BagItem) {
@@ -46,27 +24,37 @@ export default function BagPage() {
   }
 
   function increaseQuantity(item: BagItem) {
-    saveBag([...bagItems, item]);
+    if (isClothingSize(item.size)) {
+      saveShoppingBag([...bagItems, item]);
+    }
   }
 
-  function decreaseQuantity(name: string) {
-    const index = bagItems.findIndex((item) => item.name === name);
+  function decreaseQuantity(item: BagItem) {
+    const itemKey = getBagItemKey(item);
+    const index = bagItems.findIndex(
+      (bagItem) => getBagItemKey(bagItem) === itemKey
+    );
     if (index === -1) return;
 
-    saveBag(bagItems.filter((_, itemIndex) => itemIndex !== index));
+    saveShoppingBag(bagItems.filter((_, itemIndex) => itemIndex !== index));
   }
 
-  function removeItem(name: string) {
-    saveBag(bagItems.filter((item) => item.name !== name));
+  function removeItem(item: BagItem) {
+    const itemKey = getBagItemKey(item);
+    saveShoppingBag(
+      bagItems.filter((bagItem) => getBagItemKey(bagItem) !== itemKey)
+    );
   }
 
   const uniqueItems = bagItems.filter(
     (item, index, items) =>
-      items.findIndex((other) => other.name === item.name) === index
+      items.findIndex(
+        (other) => getBagItemKey(other) === getBagItemKey(item)
+      ) === index
   );
 
   const subtotal = uniqueItems.reduce(
-    (total, item) => total + getPrice(item) * getQuantity(item.name),
+    (total, item) => total + getPrice(item) * getQuantity(item),
     0
   );
 
@@ -109,7 +97,7 @@ export default function BagPage() {
             <section className="space-y-4">
               {uniqueItems.map((item) => (
                 <article
-                  key={item.name}
+                  key={getBagItemKey(item)}
                   className="flex gap-4 rounded-2xl border border-black/10 bg-white p-4"
                 >
                   {item.image && (
@@ -127,26 +115,34 @@ export default function BagPage() {
                       </p>
                       <h2 className="mt-1 text-lg font-medium">{item.name}</h2>
                       <p className="mt-1 text-sm">{item.price}</p>
+                      <p className="mt-1 text-sm">
+                        Size: {item.size || "not selected"}
+                      </p>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <div className="flex items-center rounded-full border border-black/15">
                         <button
                           type="button"
-                          onClick={() => decreaseQuantity(item.name)}
+                          onClick={() => decreaseQuantity(item)}
                           className="h-9 w-9"
-                          aria-label={`Decrease quantity of ${item.name}`}
+                          aria-label={`Decrease quantity of ${item.name}, size ${
+                            item.size || "not selected"
+                          }`}
                         >
                           −
                         </button>
                         <span className="w-8 text-center text-sm">
-                          {getQuantity(item.name)}
+                          {getQuantity(item)}
                         </span>
                         <button
                           type="button"
                           onClick={() => increaseQuantity(item)}
+                          disabled={!isClothingSize(item.size)}
                           className="h-9 w-9"
-                          aria-label={`Increase quantity of ${item.name}`}
+                          aria-label={`Increase quantity of ${item.name}, size ${
+                            item.size || "not selected"
+                          }`}
                         >
                           +
                         </button>
@@ -154,7 +150,7 @@ export default function BagPage() {
 
                       <button
                         type="button"
-                        onClick={() => removeItem(item.name)}
+                        onClick={() => removeItem(item)}
                         className="text-sm underline"
                       >
                         Remove

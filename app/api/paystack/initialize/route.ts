@@ -17,18 +17,10 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const orderId = String(body.orderId || "").trim();
-    const amount = Number(body.amount);
 
     if (!orderId) {
       return NextResponse.json(
         { error: "Order ID is required." },
-        { status: 400 }
-      );
-    }
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-      return NextResponse.json(
-        { error: "Invalid payment amount." },
         { status: 400 }
       );
     }
@@ -48,12 +40,6 @@ export async function POST(request: Request) {
     }
 
     const databaseTotal = Number(order.total);
-    if (Math.abs(databaseTotal - amount) > 0.01) {
-      return NextResponse.json(
-        { error: "Payment amount does not match the order." },
-        { status: 400 }
-      );
-    }
 
     const secretKey = process.env.PAYSTACK_SECRET_KEY;
     if (!secretKey) {
