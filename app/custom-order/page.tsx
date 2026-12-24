@@ -171,6 +171,7 @@ export default function CustomOrderPage() {
 
     setSubmitting(true);
 
+    const uploadedPaths: string[] = [];
     try {
       const orderId = crypto.randomUUID();
       const artworkExtension =
@@ -190,6 +191,7 @@ export default function CustomOrderPage() {
         });
 
       if (artworkUpload.error) throw artworkUpload.error;
+      uploadedPaths.push(artworkUpload.data.path);
 
       let previewPath: string | null = null;
       if (preview) {
@@ -202,6 +204,7 @@ export default function CustomOrderPage() {
           });
 
         if (previewUpload.error) throw previewUpload.error;
+        uploadedPaths.push(previewUpload.data.path);
       }
 
       const { error: insertError } = await supabase
@@ -221,6 +224,7 @@ export default function CustomOrderPage() {
         });
 
       if (insertError) throw insertError;
+      uploadedPaths.length = 0;
 
       const message = [
         "Hello MARS & CO., I submitted a custom order.",
@@ -240,11 +244,34 @@ export default function CustomOrderPage() {
         `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
       );
     } catch (caughtError) {
-      setError(
+      const submissionError =
         caughtError instanceof Error
           ? caughtError.message
-          : "Could not submit your custom order."
-      );
+          : "Could not submit your custom order.";
+
+      if (uploadedPaths.length > 0) {
+        try {
+          const { error: cleanupError } = await supabase.storage
+            .from("custom-orders")
+            .remove(uploadedPaths);
+
+          if (cleanupError) {
+            console.error("Could not remove failed custom-order uploads:", cleanupError);
+            setError(
+              `${submissionError} Uploaded artwork could not be cleaned up; please contact the store.`
+            );
+            return;
+          }
+        } catch (cleanupError) {
+          console.error("Could not remove failed custom-order uploads:", cleanupError);
+          setError(
+            `${submissionError} Uploaded artwork could not be cleaned up; please contact the store.`
+          );
+          return;
+        }
+      }
+
+      setError(submissionError);
     } finally {
       setSubmitting(false);
     }

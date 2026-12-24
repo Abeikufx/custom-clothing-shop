@@ -56,10 +56,9 @@ export default function AdminCustomOrdersPage() {
         return;
       }
 
-      const { data, error: loadError } = await supabase
-        .from("custom_orders")
-        .select("*")
-        .order("created_at", { ascending: false });
+      const { data, error: loadError } = await supabase.rpc(
+        "get_admin_custom_orders"
+      );
 
       if (!active) return;
       if (loadError) {
