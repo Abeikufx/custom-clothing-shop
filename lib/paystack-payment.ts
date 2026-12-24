@@ -67,7 +67,7 @@ export async function verifyAndUpdatePaystackPayment(reference: string) {
 
   const { data: order, error: orderError } = await supabaseAdmin
     .from("orders")
-    .select("id, total, payment_status, payment_reference")
+    .select("id, total, payment_status, payment_reference, paid_at")
     .eq("id", orderId)
     .single();
 
@@ -75,24 +75,21 @@ export async function verifyAndUpdatePaystackPayment(reference: string) {
     throw new PaystackPaymentError("Order not found.", 404);
   }
 
-  if (
-    order.payment_reference !== reference &&
-    !reference.startsWith(`${orderId}-`)
-  ) {
+  if (order.payment_reference !== reference) {
     throw new PaystackPaymentError(
-      "This payment reference is not linked to the order.",
+      "This payment reference is no longer active for the order.",
       409
     );
   }
 
   if (transaction.status !== "success") {
-    if (
-      order.payment_status !== "paid" &&
-      order.payment_reference === reference
-    ) {
+    if (order.payment_status !== "paid") {
       const { error: updateError } = await supabaseAdmin
         .from("orders")
-        .update({ payment_status: "failed" })
+        .update({
+          payment_status: "failed",
+          payment_authorization_url: null,
+        })
         .eq("id", orderId)
         .eq("payment_reference", reference)
         .neq("payment_status", "paid");
@@ -126,13 +123,34 @@ export async function verifyAndUpdatePaystackPayment(reference: string) {
   if (order.payment_status !== "paid") {
     const { error: updateError } = await supabaseAdmin
       .from("orders")
-      .update({ payment_status: "paid", payment_reference: reference })
+      .update({
+        payment_status: "paid",
+        payment_reference: reference,
+        payment_authorization_url: null,
+        paid_at: new Date().toISOString(),
+      })
       .eq("id", orderId)
+      .eq("payment_reference", reference)
       .neq("payment_status", "paid");
 
     if (updateError) {
       throw new PaystackPaymentError(
         "Payment was verified but the order could not be updated.",
+        500
+      );
+    }
+  } else if (!order.paid_at) {
+    const { error: timestampError } = await supabaseAdmin
+      .from("orders")
+      .update({ paid_at: new Date().toISOString() })
+      .eq("id", orderId)
+      .eq("payment_reference", reference)
+      .eq("payment_status", "paid")
+      .is("paid_at", null);
+
+    if (timestampError) {
+      throw new PaystackPaymentError(
+        "Payment was verified but its timestamp could not be recorded.",
         500
       );
     }

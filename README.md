@@ -34,7 +34,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 Apply the SQL files in `supabase/migrations` in timestamp order before using the
 store. Configure Paystack to send webhooks to
 `https://<your-domain>/api/paystack/webhook` so payment status is updated even
-when customers do not return to the site.
+when customers do not return to the site. Existing paid orders are backfilled
+using their creation time because historical payment times are unavailable;
+their monthly revenue totals are approximate.
 
 ## Deploy on Vercel
 

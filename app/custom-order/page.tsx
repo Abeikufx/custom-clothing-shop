@@ -23,6 +23,7 @@ export default function CustomOrderPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [whatsappUrl, setWhatsappUrl] = useState("");
   const artworkUrlRef = useRef("");
 
   useEffect(() => {
@@ -53,6 +54,7 @@ export default function CustomOrderPage() {
   function chooseArtwork(file: File | undefined) {
     setError("");
     setSuccess("");
+    setWhatsappUrl("");
 
     if (!file) {
       setArtwork(null);
@@ -144,6 +146,7 @@ export default function CustomOrderPage() {
     event.preventDefault();
     setError("");
     setSuccess("");
+    setWhatsappUrl("");
 
     if (!user) {
       setError("Sign in before submitting a custom order.");
@@ -233,10 +236,8 @@ export default function CustomOrderPage() {
         .join("\n");
 
       setSuccess("Your custom order was submitted.");
-      window.open(
-        `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`,
-        "_blank",
-        "noopener,noreferrer"
+      setWhatsappUrl(
+        `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
       );
     } catch (caughtError) {
       setError(
@@ -292,9 +293,19 @@ export default function CustomOrderPage() {
                   </p>
                 )}
                 {success && (
-                  <p className="rounded-xl bg-green-50 p-4 text-sm text-green-700">
-                    {success}
-                  </p>
+                  <div className="space-y-3 rounded-xl bg-green-50 p-4 text-sm text-green-700">
+                    <p>{success}</p>
+                    {whatsappUrl && (
+                      <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex rounded-full bg-[#343d30] px-5 py-2.5 text-white"
+                      >
+                        Continue to WhatsApp
+                      </a>
+                    )}
+                  </div>
                 )}
 
                 <div className="grid gap-4 sm:grid-cols-2">
