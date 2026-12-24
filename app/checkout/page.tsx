@@ -16,6 +16,8 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(true);
   const [placingOrder, setPlacingOrder] = useState(false);
   const [error, setError] = useState("");
+  const [savedOrderId, setSavedOrderId] = useState("");
+  const [checkoutStorageKey, setCheckoutStorageKey] = useState("");
   const { items, loaded: bagLoaded } = useShoppingBag();
 
   useEffect(() => {
@@ -40,6 +42,17 @@ export default function CheckoutPage() {
         return;
       }
 
+      const storageKey = `adwoa-checkout-order:${user.id}`;
+      setCheckoutStorageKey(storageKey);
+
+      try {
+        const existingOrderId = window.sessionStorage.getItem(storageKey);
+        if (existingOrderId) setSavedOrderId(existingOrderId);
+      } catch (storageError) {
+        console.error("Could not restore the saved checkout order:", storageError);
+        setError("Could not restore your saved checkout. Keep this page open to retry.");
+      }
+
       if (!cancelled) setLoading(false);
     }
 
@@ -54,6 +67,72 @@ export default function CheckoutPage() {
     const amount = item.price?.replace(/,/g, "").match(/[\d.]+/)?.[0];
     return total + Number(amount || 0);
   }, 0);
+
+  async function initializePayment(orderId: string) {
+    const paymentResponse = await fetch("/api/paystack/initialize", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ orderId }),
+    });
+
+    const paymentResult = await paymentResponse.json();
+
+    if (!paymentResponse.ok) {
+      throw new Error(
+        paymentResult.error ||
+          "The order was saved, but payment could not be initialized."
+      );
+    }
+
+    if (!paymentResult.authorizationUrl) {
+      throw new Error("Paystack did not return a payment link.");
+    }
+
+    saveShoppingBag([]);
+    setSavedOrderId("");
+    try {
+      if (checkoutStorageKey) {
+        window.sessionStorage.removeItem(checkoutStorageKey);
+      }
+    } catch (storageError) {
+      console.error("Could not clear the saved checkout order:", storageError);
+    }
+    window.location.assign(paymentResult.authorizationUrl);
+  }
+
+  async function retrySavedOrder() {
+    if (!savedOrderId) return;
+
+    setError("");
+    setPlacingOrder(true);
+
+    try {
+      await initializePayment(savedOrderId);
+    } catch (caughtError) {
+      setError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Could not restart payment. Please try again."
+      );
+      setPlacingOrder(false);
+    }
+  }
+
+  function startNewOrder() {
+    setError("");
+    setSavedOrderId("");
+
+    try {
+      if (checkoutStorageKey) {
+        window.sessionStorage.removeItem(checkoutStorageKey);
+      }
+    } catch (storageError) {
+      console.error("Could not clear the saved checkout order:", storageError);
+      setError("Could not clear the saved order in this browser.");
+    }
+  }
 
   async function placeOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -151,31 +230,17 @@ export default function CheckoutPage() {
         throw new Error("The order was not created. Please try again.");
       }
 
-      const paymentResponse = await fetch("/api/paystack/initialize", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          orderId: String(orderId),
-        }),
-      });
-
-      const paymentResult = await paymentResponse.json();
-
-      if (!paymentResponse.ok) {
-        throw new Error(
-          paymentResult.error ||
-            "The order was saved, but payment could not be initialized."
-        );
+      const savedOrderId = String(orderId);
+      setSavedOrderId(savedOrderId);
+      try {
+        if (checkoutStorageKey) {
+          window.sessionStorage.setItem(checkoutStorageKey, savedOrderId);
+        }
+      } catch (storageError) {
+        console.error("Could not persist the saved checkout order:", storageError);
       }
 
-      if (!paymentResult.authorizationUrl) {
-        throw new Error("Paystack did not return a payment link.");
-      }
-
-      saveShoppingBag([]);
-      window.location.assign(paymentResult.authorizationUrl);
+      await initializePayment(savedOrderId);
     } catch (caughtError) {
       setError(
         caughtError instanceof Error
@@ -219,7 +284,30 @@ export default function CheckoutPage() {
               </p>
             )}
 
-            {items.length === 0 ? (
+            {savedOrderId ? (
+              <div className="mt-8 rounded-2xl bg-[#eee8dd] p-6">
+                <p className="text-sm leading-6">
+                  Your order has been saved. Retry payment to continue without
+                  creating another order.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void retrySavedOrder()}
+                  disabled={placingOrder}
+                  className="mt-5 rounded-full bg-[#343d30] px-6 py-3 text-sm text-white disabled:opacity-60"
+                >
+                  {placingOrder ? "Starting payment..." : "Retry payment"}
+                </button>
+                <button
+                  type="button"
+                  onClick={startNewOrder}
+                  disabled={placingOrder}
+                  className="ml-3 mt-5 rounded-full border border-black/20 px-6 py-3 text-sm disabled:opacity-60"
+                >
+                  Start a new order
+                </button>
+              </div>
+            ) : items.length === 0 ? (
               <div className="mt-8">
                 <p className="text-stone-600">Your bag is empty.</p>
                 <Link

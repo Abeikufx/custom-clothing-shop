@@ -128,8 +128,8 @@ export default function AdminProductsPage() {
     setNotice("");
 
     const price = Number(form.price);
-    if (!Number.isFinite(price) || price < 0) {
-      setError("Enter a valid price of zero or more.");
+    if (!Number.isFinite(price) || price <= 0) {
+      setError("Enter a valid price greater than zero.");
       return;
     }
 
@@ -310,7 +310,7 @@ export default function AdminProductsPage() {
               <input
                 required
                 type="number"
-                min="0"
+                min="0.01"
                 step="0.01"
                 value={form.price}
                 onChange={(event) =>

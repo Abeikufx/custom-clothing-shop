@@ -38,6 +38,26 @@ when customers do not return to the site. Existing paid orders are backfilled
 using their creation time because historical payment times are unavailable;
 their monthly revenue totals are approximate.
 
+## First admin account
+
+Create the owner account through the storefront, then run this once in the
+Supabase SQL Editor, replacing the email with that account's address:
+
+```sql
+update public.profiles as profile
+set role = 'admin'
+from auth.users as auth_user
+where profile.id = auth_user.id
+  and lower(auth_user.email) = lower('owner@example.com');
+```
+
+Run this only as a trusted project administrator; customer accounts must not be
+allowed to change their own role.
+
+The store requires positive prices for active products. The product-price
+migration hides existing zero-priced listings and prevents them from being
+published until an admin sets a positive price.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
