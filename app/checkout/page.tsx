@@ -1,0 +1,350 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { supabase } from "@/lib/supabase";
+
+type BagItem = {
+  productId?: string;
+  name: string;
+  category?: string;
+  price?: string;
+  image?: string;
+};
+
+export default function CheckoutPage() {
+  const router = useRouter();
+  const [items, setItems] = useState<BagItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCheckout() {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (cancelled) return;
+
+      if (authError) {
+        setError(authError.message);
+        setLoading(false);
+        return;
+      }
+
+      if (!user) {
+        router.replace("/account");
+        return;
+      }
+
+      try {
+        const saved = localStorage.getItem("adwoa-bag");
+        const parsed: unknown = saved ? JSON.parse(saved) : [];
+
+        if (!Array.isArray(parsed)) {
+          throw new Error("Your saved bag has an unexpected format.");
+        }
+
+        setItems(parsed as BagItem[]);
+      } catch (caughtError) {
+        setError(
+          caughtError instanceof Error
+            ? caughtError.message
+            : "Could not load your bag."
+        );
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void loadCheckout();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  const estimatedTotal = items.reduce((total, item) => {
+    const amount = item.price?.replace(/,/g, "").match(/[\d.]+/)?.[0];
+    return total + Number(amount || 0);
+  }, 0);
+
+  async function placeOrder(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+
+    if (items.length === 0) {
+      setError("Your bag is empty.");
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+    const customerName = String(formData.get("customerName") || "").trim();
+    const phone = String(formData.get("phone") || "").trim();
+    const address = String(formData.get("address") || "").trim();
+    const city = String(formData.get("city") || "").trim();
+    const region = String(formData.get("region") || "").trim();
+    const deliveryNotes = String(formData.get("deliveryNotes") || "").trim();
+
+    if (!customerName || !phone || !address || !city || !region) {
+      setError("Complete all required delivery fields.");
+      return;
+    }
+
+    const quantities = new Map<string, number>();
+
+    for (const item of items) {
+      if (!item.productId) {
+        setError(
+          "An item in your bag needs refreshing. Remove it, then add it again from the homepage."
+        );
+        return;
+      }
+
+      quantities.set(
+        item.productId,
+        (quantities.get(item.productId) || 0) + 1
+      );
+    }
+
+    const orderItems = Array.from(quantities, ([product_id, quantity]) => ({
+      product_id,
+      quantity,
+    }));
+
+    setPlacingOrder(true);
+
+    try {
+      const { data: orderId, error: orderError } = await supabase.rpc(
+        "create_order",
+        {
+          p_items: orderItems,
+          p_customer_name: customerName,
+          p_phone: phone,
+          p_address: address,
+          p_city: city,
+          p_region: region,
+          p_delivery_notes: deliveryNotes,
+        }
+      );
+
+      if (orderError) {
+        throw new Error(orderError.message);
+      }
+
+      if (!orderId) {
+        throw new Error("The order was not created. Please try again.");
+      }
+
+      const paymentResponse = await fetch("/api/paystack/initialize", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          orderId: String(orderId),
+          amount: estimatedTotal,
+        }),
+      });
+
+      const paymentResult = await paymentResponse.json();
+
+      if (!paymentResponse.ok) {
+        throw new Error(
+          paymentResult.error ||
+            "The order was saved, but payment could not be initialized."
+        );
+      }
+
+      if (!paymentResult.authorizationUrl) {
+        throw new Error("Paystack did not return a payment link.");
+      }
+
+      localStorage.removeItem("adwoa-bag");
+      window.location.assign(paymentResult.authorizationUrl);
+    } catch (caughtError) {
+      setError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Could not start payment. Please try again."
+      );
+      setPlacingOrder(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+        Loading checkout...
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f] sm:px-10">
+      <div className="mx-auto max-w-5xl">
+        <header className="flex items-center justify-between border-b border-black/10 pb-5">
+          <Link href="/" className="font-serif text-2xl">
+            Adwoa <span className="italic">Atelier</span>
+          </Link>
+          <Link href="/bag" className="text-sm underline underline-offset-4">
+            Back to bag
+          </Link>
+        </header>
+
+        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_340px]">
+          <section className="rounded-3xl bg-white p-6 sm:p-8">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
+              Checkout
+            </p>
+            <h1 className="mt-2 font-serif text-4xl">Delivery details</h1>
+
+            {error && (
+              <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+                {error}
+              </p>
+            )}
+
+            {items.length === 0 ? (
+              <div className="mt-8">
+                <p className="text-stone-600">Your bag is empty.</p>
+                <Link
+                  href="/"
+                  className="mt-5 inline-block rounded-full bg-[#343d30] px-6 py-3 text-sm text-white"
+                >
+                  Browse products
+                </Link>
+              </div>
+            ) : (
+              <form onSubmit={placeOrder} className="mt-7 space-y-4">
+                <label className="block text-sm">
+                  Full name *
+                  <input
+                    name="customerName"
+                    required
+                    autoComplete="name"
+                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                  />
+                </label>
+
+                <label className="block text-sm">
+                  Phone number *
+                  <input
+                    name="phone"
+                    required
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="+233..."
+                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                  />
+                </label>
+
+                <label className="block text-sm">
+                  Delivery address *
+                  <textarea
+                    name="address"
+                    required
+                    rows={3}
+                    autoComplete="street-address"
+                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                  />
+                </label>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block text-sm">
+                    City / Town *
+                    <input
+                      name="city"
+                      required
+                      autoComplete="address-level2"
+                      className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                    />
+                  </label>
+
+                  <label className="block text-sm">
+                    Region *
+                    <select
+                      name="region"
+                      required
+                      defaultValue=""
+                      className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                    >
+                      <option value="" disabled>
+                        Select region
+                      </option>
+                      <option>Greater Accra</option>
+                      <option>Ashanti</option>
+                      <option>Central</option>
+                      <option>Eastern</option>
+                      <option>Western</option>
+                      <option>Western North</option>
+                      <option>Volta</option>
+                      <option>Oti</option>
+                      <option>Northern</option>
+                      <option>North East</option>
+                      <option>Upper East</option>
+                      <option>Upper West</option>
+                      <option>Bono</option>
+                      <option>Bono East</option>
+                      <option>Ahafo</option>
+                      <option>Savannah</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label className="block text-sm">
+                  Delivery notes
+                  <textarea
+                    name="deliveryNotes"
+                    rows={3}
+                    placeholder="Landmark, preferred delivery time, or other directions"
+                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={placingOrder}
+                  className="w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm text-white disabled:opacity-60"
+                >
+                  {placingOrder ? "Starting payment..." : "Pay with Paystack"}
+                </button>
+              </form>
+            )}
+          </section>
+
+          <aside className="h-fit rounded-3xl bg-[#343d30] p-6 text-white">
+            <h2 className="font-serif text-2xl">Order summary</h2>
+
+            <ul className="mt-5 divide-y divide-white/15">
+              {items.map((item, index) => (
+                <li
+                  key={`${item.productId ?? item.name}-${index}`}
+                  className="flex justify-between gap-4 py-4 text-sm"
+                >
+                  <span>{item.name}</span>
+                  <span className="shrink-0">{item.price}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-4 flex justify-between border-t border-white/20 pt-5">
+              <span>Estimated subtotal</span>
+              <strong>GHS {estimatedTotal.toFixed(2)}</strong>
+            </div>
+
+            <p className="mt-3 text-xs leading-5 text-white/65">
+              The final order total is calculated using current store prices.
+              Delivery charges are not included yet.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+}

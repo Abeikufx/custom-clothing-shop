@@ -1,0 +1,441 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { supabase } from "@/lib/supabase";
+
+type Product = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  image_url: string;
+  description: string;
+  is_active: boolean;
+  created_at: string;
+};
+
+type ProductForm = {
+  name: string;
+  category: string;
+  price: string;
+  image_url: string;
+  description: string;
+  is_active: boolean;
+};
+
+const emptyForm: ProductForm = {
+  name: "",
+  category: "",
+  price: "",
+  image_url: "",
+  description: "",
+  is_active: true,
+};
+
+export default function AdminProductsPage() {
+  const router = useRouter();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [form, setForm] = useState<ProductForm>(emptyForm);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPage() {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (cancelled) return;
+
+      if (authError || !user) {
+        router.replace("/account");
+        return;
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single();
+
+      if (cancelled) return;
+
+      if (profileError || profile?.role !== "admin") {
+        router.replace("/dashboard");
+        return;
+      }
+
+      const { data, error: productsError } = await supabase
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (cancelled) return;
+
+      if (productsError) {
+        setError(productsError.message);
+      } else {
+        setProducts(data ?? []);
+      }
+
+      setLoading(false);
+    }
+
+    void loadPage();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  function startEditing(product: Product) {
+    setEditingId(product.id);
+    setForm({
+      name: product.name,
+      category: product.category,
+      price: String(product.price),
+      image_url: product.image_url,
+      description: product.description,
+      is_active: product.is_active,
+    });
+    setError("");
+    setNotice("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function cancelEditing() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setError("");
+    setNotice("");
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+
+    const price = Number(form.price);
+    if (!Number.isFinite(price) || price < 0) {
+      setError("Enter a valid price of zero or more.");
+      return;
+    }
+
+    setSaving(true);
+
+    const productData = {
+      name: form.name.trim(),
+      category: form.category.trim(),
+      price,
+      image_url: form.image_url.trim(),
+      description: form.description.trim(),
+      is_active: form.is_active,
+    };
+
+    const result = editingId
+      ? await supabase
+          .from("products")
+          .update(productData)
+          .eq("id", editingId)
+      : await supabase.from("products").insert(productData);
+
+    if (result.error) {
+      setError(result.error.message);
+      setSaving(false);
+      return;
+    }
+
+    const { data, error: loadError } = await supabase
+      .from("products")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (loadError) {
+      setError(loadError.message);
+    } else {
+      setProducts(data ?? []);
+      setNotice(editingId ? "Product updated." : "Product added.");
+      cancelEditing();
+    }
+
+    setSaving(false);
+  }
+
+  async function toggleActive(product: Product) {
+    setError("");
+    setNotice("");
+
+    const { error: updateError } = await supabase
+      .from("products")
+      .update({ is_active: !product.is_active })
+      .eq("id", product.id);
+
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+
+    setProducts((current) =>
+      current.map((item) =>
+        item.id === product.id
+          ? { ...item, is_active: !item.is_active }
+          : item
+      )
+    );
+  }
+
+  async function deleteProduct(product: Product) {
+    if (!window.confirm(`Delete "${product.name}"? This cannot be undone.`)) {
+      return;
+    }
+
+    setError("");
+    setNotice("");
+
+    const { error: deleteError } = await supabase
+      .from("products")
+      .delete()
+      .eq("id", product.id);
+
+    if (deleteError) {
+      setError(deleteError.message);
+      return;
+    }
+
+    setProducts((current) =>
+      current.filter((item) => item.id !== product.id)
+    );
+    setNotice("Product deleted.");
+
+    if (editingId === product.id) {
+      cancelEditing();
+    }
+  }
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+        Loading products...
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f] sm:px-10">
+      <div className="mx-auto max-w-6xl">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5">
+          <div>
+            <Link
+              href="/admin"
+              className="text-sm underline underline-offset-4"
+            >
+              Back to admin dashboard
+            </Link>
+            <h1 className="mt-3 font-serif text-4xl">Products</h1>
+          </div>
+
+          <Link href="/" className="text-sm underline underline-offset-4">
+            View storefront
+          </Link>
+        </header>
+
+        {error && (
+          <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        {notice && (
+          <p className="mt-6 rounded-xl bg-green-50 p-4 text-sm text-green-700">
+            {notice}
+          </p>
+        )}
+
+        <section className="mt-8 rounded-2xl bg-white p-6 sm:p-8">
+          <h2 className="font-serif text-2xl">
+            {editingId ? "Edit product" : "Add a product"}
+          </h2>
+
+          <form
+            onSubmit={handleSubmit}
+            className="mt-6 grid gap-4 sm:grid-cols-2"
+          >
+            <label className="text-sm">
+              Product name
+              <input
+                required
+                value={form.name}
+                onChange={(event) =>
+                  setForm({ ...form, name: event.target.value })
+                }
+                className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+              />
+            </label>
+
+            <label className="text-sm">
+              Category
+              <input
+                required
+                value={form.category}
+                onChange={(event) =>
+                  setForm({ ...form, category: event.target.value })
+                }
+                className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+              />
+            </label>
+
+            <label className="text-sm">
+              Price in GHS
+              <input
+                required
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.price}
+                onChange={(event) =>
+                  setForm({ ...form, price: event.target.value })
+                }
+                className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+              />
+            </label>
+
+            <label className="text-sm">
+              Image URL or public path
+              <input
+                value={form.image_url}
+                onChange={(event) =>
+                  setForm({ ...form, image_url: event.target.value })
+                }
+                placeholder="/shirt.svg"
+                className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+              />
+            </label>
+
+            <label className="text-sm sm:col-span-2">
+              Description
+              <textarea
+                rows={3}
+                value={form.description}
+                onChange={(event) =>
+                  setForm({ ...form, description: event.target.value })
+                }
+                className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+              />
+            </label>
+
+            <label className="flex items-center gap-2 text-sm sm:col-span-2">
+              <input
+                type="checkbox"
+                checked={form.is_active}
+                onChange={(event) =>
+                  setForm({ ...form, is_active: event.target.checked })
+                }
+              />
+              Active and visible in the shop
+            </label>
+
+            <div className="flex flex-wrap gap-3 sm:col-span-2">
+              <button
+                type="submit"
+                disabled={saving}
+                className="rounded-full bg-[#343d30] px-6 py-3 text-sm text-white disabled:opacity-60"
+              >
+                {saving
+                  ? "Saving..."
+                  : editingId
+                    ? "Save changes"
+                    : "Add product"}
+              </button>
+
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={cancelEditing}
+                  className="rounded-full border border-black/20 px-6 py-3 text-sm"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+          </form>
+        </section>
+
+        <section className="mt-8">
+          <h2 className="font-serif text-2xl">Product list</h2>
+
+          {products.length === 0 ? (
+            <p className="mt-4 rounded-2xl bg-white p-6 text-sm text-stone-600">
+              No products yet. Add your first product above.
+            </p>
+          ) : (
+            <div className="mt-4 space-y-4">
+              {products.map((product) => (
+                <article
+                  key={product.id}
+                  className="flex flex-col gap-4 rounded-2xl bg-white p-5 sm:flex-row sm:items-center"
+                >
+                  {product.image_url ? (
+                    <img
+                      src={product.image_url}
+                      alt={product.name}
+                      className="h-24 w-24 rounded-xl bg-[#eee8dd] object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-[#eee8dd] text-xs text-stone-500">
+                      No image
+                    </div>
+                  )}
+
+                  <div className="flex-1">
+                    <p className="text-xs uppercase tracking-wide text-stone-500">
+                      {product.category}
+                    </p>
+                    <h3 className="mt-1 font-serif text-xl">{product.name}</h3>
+                    <p className="mt-1 text-sm">
+                      GHS {Number(product.price).toFixed(2)}
+                    </p>
+                    <p className="mt-1 text-xs text-stone-500">
+                      {product.is_active ? "Active" : "Hidden"}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => startEditing(product)}
+                      className="rounded-full border border-black/20 px-4 py-2 text-sm"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void toggleActive(product)}
+                      className="rounded-full border border-black/20 px-4 py-2 text-sm"
+                    >
+                      {product.is_active ? "Hide" : "Activate"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void deleteProduct(product)}
+                      className="rounded-full border border-red-300 px-4 py-2 text-sm text-red-700"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}

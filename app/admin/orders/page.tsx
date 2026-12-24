@@ -1,0 +1,266 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+
+type OrderItem = {
+  product_name: string;
+  unit_price: number;
+  quantity: number;
+};
+
+type Order = {
+  id: string;
+  status: string;
+  total: number;
+  created_at: string;
+  customer_name: string | null;
+  phone: string | null;
+  address: string | null;
+  city: string | null;
+  region: string | null;
+  delivery_notes: string | null;
+  order_items: OrderItem[];
+};
+
+const statuses = [
+  "pending",
+  "processing",
+  "ready",
+  "shipped",
+  "delivered",
+  "cancelled",
+];
+
+export default function AdminOrdersPage() {
+  const router = useRouter();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadOrders() {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (cancelled) return;
+
+      if (authError || !user) {
+        router.replace("/account");
+        return;
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single();
+
+      if (cancelled) return;
+
+      if (profileError || profile?.role !== "admin") {
+        router.replace("/dashboard");
+        return;
+      }
+
+      await loadOrderList();
+    }
+
+    async function loadOrderList() {
+      const { data, error: ordersError } = await supabase
+        .from("orders")
+        .select(
+          "id, status, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity)"
+        )
+        .order("created_at", { ascending: false });
+
+      if (cancelled) return;
+
+      if (ordersError) {
+        setError(ordersError.message);
+      } else {
+        setOrders((data ?? []) as Order[]);
+      }
+
+      setLoading(false);
+    }
+
+    void loadOrders();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  async function updateStatus(orderId: string, status: string) {
+    setSavingId(orderId);
+    setError("");
+    setNotice("");
+
+    const { error: updateError } = await supabase
+      .from("orders")
+      .update({ status })
+      .eq("id", orderId);
+
+    if (updateError) {
+      setError(updateError.message);
+      setSavingId("");
+      return;
+    }
+
+    setOrders((current) =>
+      current.map((order) =>
+        order.id === orderId ? { ...order, status } : order
+      )
+    );
+
+    setNotice("Order status updated.");
+    setSavingId("");
+  }
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+        Loading orders...
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f] sm:px-10">
+      <div className="mx-auto max-w-6xl">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5">
+          <div>
+            <Link
+              href="/admin"
+              className="text-sm underline underline-offset-4"
+            >
+              Back to admin dashboard
+            </Link>
+            <h1 className="mt-3 font-serif text-4xl">Orders</h1>
+          </div>
+
+          <Link href="/admin/products" className="text-sm underline underline-offset-4">
+            Manage products
+          </Link>
+        </header>
+
+        {error && (
+          <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        {notice && (
+          <p className="mt-6 rounded-xl bg-green-50 p-4 text-sm text-green-700">
+            {notice}
+          </p>
+        )}
+
+        {orders.length === 0 ? (
+          <p className="mt-8 rounded-2xl bg-white p-6 text-sm text-stone-600">
+            No orders have been placed yet.
+          </p>
+        ) : (
+          <section className="mt-8 space-y-5">
+            {orders.map((order) => (
+              <article
+                key={order.id}
+                className="rounded-2xl bg-white p-6"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs uppercase tracking-[0.16em] text-[#806d53]">
+                      Order
+                    </p>
+                    <p className="mt-1 break-all font-mono text-xs text-stone-600">
+                      {order.id}
+                    </p>
+                    <p className="mt-2 text-xs text-stone-500">
+                      {new Date(order.created_at).toLocaleString()}
+                    </p>
+                  </div>
+
+                  <div className="min-w-44">
+                    <label className="block text-xs text-stone-500">
+                      Order status
+                      <select
+                        value={order.status}
+                        disabled={savingId === order.id}
+                        onChange={(event) =>
+                          void updateStatus(order.id, event.target.value)
+                        }
+                        className="mt-2 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm capitalize text-[#29251f]"
+                      >
+                        {statuses.map((status) => (
+                          <option key={status} value={status}>
+                            {status}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                </div>
+
+                <div className="mt-5 grid gap-5 lg:grid-cols-2">
+                  <div className="rounded-xl bg-[#f7f3eb] p-4 text-sm">
+                    <p className="font-medium">Delivery details</p>
+                    <p className="mt-2">
+                      {order.customer_name || "Name not provided"}
+                    </p>
+                    <p>{order.phone || "Phone not provided"}</p>
+                    <p>{order.address || "Address not provided"}</p>
+                    <p>
+                      {[order.city, order.region].filter(Boolean).join(", ") ||
+                        "Location not provided"}
+                    </p>
+                    {order.delivery_notes && (
+                      <p className="mt-2 text-stone-600">
+                        Notes: {order.delivery_notes}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="rounded-xl border border-black/10 p-4">
+                    <p className="font-medium">Items</p>
+                    <ul className="mt-3 divide-y divide-black/10">
+                      {order.order_items.map((item, index) => (
+                        <li
+                          key={`${order.id}-${index}`}
+                          className="flex justify-between gap-4 py-3 text-sm"
+                        >
+                          <span>
+                            {item.quantity} × {item.product_name}
+                          </span>
+                          <span>
+                            GHS{" "}
+                            {(
+                              Number(item.unit_price) *
+                              Number(item.quantity)
+                            ).toFixed(2)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-3 flex justify-between border-t border-black/10 pt-3 text-sm">
+                      <strong>Total</strong>
+                      <strong>GHS {Number(order.total).toFixed(2)}</strong>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
