@@ -218,17 +218,22 @@ export default function Home() {
             {products.map((product) => (
               <article key={product.id} className="group">
                 <div className="overflow-hidden rounded-[1.5rem] bg-[#e8dfd1]">
-                  {product.image_url ? (
-                    <img
-                      src={product.image_url}
-                      alt={product.name}
-                      className="h-80 w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex h-80 items-center justify-center text-sm text-stone-500">
-                      Image coming soon
-                    </div>
-                  )}
+                  <Link
+                    href={`/products/${product.id}`}
+                    aria-label={`View details for ${product.name}`}
+                  >
+                    {product.image_url ? (
+                      <img
+                        src={product.image_url}
+                        alt={product.name}
+                        className="h-80 w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-80 items-center justify-center text-sm text-stone-500">
+                        Image coming soon
+                      </div>
+                    )}
+                  </Link>
                 </div>
 
                 <div className="flex items-start justify-between gap-4 pt-4">
@@ -236,8 +241,10 @@ export default function Home() {
                     <p className="text-xs uppercase tracking-[0.16em] text-[#806d53]">
                       {product.category}
                     </p>
-                    <h3 className="mt-1 font-serif text-2xl">
+                    <h3 className="mt-1 font-serif text-2xl transition hover:text-[#806d53]">
+                      <Link href={`/products/${product.id}`}>
                       {product.name}
+                      </Link>
                     </h3>
                   </div>
                   <span className="pt-1 text-sm">
