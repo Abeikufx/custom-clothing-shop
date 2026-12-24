@@ -90,21 +90,6 @@ export async function POST(request: Request) {
     const amountInPesewas = Math.round(databaseTotal * 100);
     const reference = `${order.id}-${randomUUID()}`;
 
-    const { data: referenceSaved, error: referenceError } = await supabase.rpc(
-      "set_order_payment_reference",
-      {
-        p_order_id: orderId,
-        p_payment_reference: reference,
-      }
-    );
-
-    if (referenceError || !referenceSaved) {
-      return NextResponse.json(
-        { error: "A payment attempt is already active for this order." },
-        { status: referenceError ? 500 : 409 }
-      );
-    }
-
     const response = await fetch(
       "https://api.paystack.co/transaction/initialize",
       {
@@ -129,23 +114,6 @@ export async function POST(request: Request) {
 
     const result = await response.json();
 
-    if (result.status === false) {
-      const { error: releaseError } = await supabase.rpc(
-        "mark_order_payment_attempt_failed",
-        {
-          p_order_id: orderId,
-          p_payment_reference: reference,
-        }
-      );
-
-      if (releaseError) {
-        console.error(
-          "Could not release rejected Paystack attempt:",
-          releaseError
-        );
-      }
-    }
-
     if (
       !response.ok ||
       !result.status ||
@@ -162,24 +130,58 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: authorizationUrlSaved, error: authorizationUrlError } =
-      await supabase.rpc(
-        "set_order_payment_authorization_url",
-        {
-          p_order_id: orderId,
-          p_payment_reference: reference,
-          p_payment_authorization_url: result.data.authorization_url,
-        }
-      );
+    const { data: paymentDetailsSaved, error: paymentDetailsError } =
+      await supabase.rpc("set_order_payment_details", {
+        p_order_id: orderId,
+        p_payment_reference: reference,
+        p_payment_authorization_url: result.data.authorization_url,
+      });
 
-    if (authorizationUrlError || !authorizationUrlSaved) {
+    if (paymentDetailsError) {
       console.error(
-        "Could not save Paystack authorization URL:",
-        authorizationUrlError
+        "Could not save Paystack payment details:",
+        paymentDetailsError
       );
       return NextResponse.json(
         { error: "Payment was initialized but could not be saved to the order." },
-        { status: authorizationUrlError ? 500 : 409 }
+        { status: 500 }
+      );
+    }
+
+    if (!paymentDetailsSaved) {
+      const { data: currentOrder, error: currentOrderError } = await supabase
+        .from("orders")
+        .select("status, payment_status, payment_reference, payment_authorization_url")
+        .eq("id", orderId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (currentOrderError) {
+        console.error(
+          "Could not reload order after a payment initialization conflict:",
+          currentOrderError
+        );
+        return NextResponse.json(
+          { error: "Could not confirm the active payment attempt." },
+          { status: 500 }
+        );
+      }
+
+      if (
+        currentOrder?.status === "pending" &&
+        currentOrder.payment_status === "pending" &&
+        currentOrder.payment_reference &&
+        currentOrder.payment_authorization_url
+      ) {
+        return NextResponse.json({
+          authorizationUrl: currentOrder.payment_authorization_url,
+          reference: currentOrder.payment_reference,
+        });
+      }
+
+      return NextResponse.json(
+        { error: "This order is no longer payable." },
+        { status: 409 }
       );
     }
 
