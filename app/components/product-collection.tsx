@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import DashboardLink from "@/app/components/dashboard-link";
+import StorefrontMobileMenu from "@/app/components/storefront-mobile-menu";
 import { supabase } from "@/lib/supabase";
 import {
   clothingSizes,
@@ -136,7 +137,7 @@ export default function ProductCollection({
         <Link href="/" className="font-serif text-2xl tracking-tight">
           MARS & <span className="italic">CO.</span>
         </Link>
-        <nav className="flex items-center gap-4 text-sm sm:gap-6">
+        <nav className="hidden items-center gap-4 text-sm md:flex sm:gap-6">
           <Link href="/collection" className="hover:text-[#806d53]">
             Collection
           </Link>
@@ -151,6 +152,7 @@ export default function ProductCollection({
             Bag ({bagItems.length})
           </Link>
         </nav>
+        <StorefrontMobileMenu bagItemCount={bagItems.length} />
       </header>
 
       <section className="mx-auto max-w-7xl px-6 pb-16 pt-8 sm:px-10">

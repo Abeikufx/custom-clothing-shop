@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import DashboardLink from "@/app/components/dashboard-link";
+import StorefrontMobileMenu from "@/app/components/storefront-mobile-menu";
 import { useShoppingBag } from "@/lib/shopping-bag";
 import { supabase } from "@/lib/supabase";
 
@@ -70,7 +71,7 @@ export default function Home() {
           </a>
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="hidden items-center gap-4 md:flex">
           <DashboardLink />
           <Link
             href="/bag"
@@ -80,6 +81,7 @@ export default function Home() {
             Bag ({bagItems.length})
           </Link>
         </div>
+        <StorefrontMobileMenu bagItemCount={bagItems.length} />
       </header>
 
       <section className="mx-auto grid max-w-7xl gap-10 px-6 pb-16 pt-8 sm:px-10 md:grid-cols-[1fr_0.9fr] md:items-center md:pb-24 md:pt-12">

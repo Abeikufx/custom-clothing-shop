@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import DashboardLink from "@/app/components/dashboard-link";
+import StorefrontMobileMenu from "@/app/components/storefront-mobile-menu";
 import { supabase } from "@/lib/supabase";
 import {
   clothingSizes,
@@ -264,7 +265,7 @@ function ProductDetailsContent() {
         <Link href="/" className="font-serif text-2xl tracking-tight">
           MARS & <span className="italic">CO.</span>
         </Link>
-        <div className="flex items-center gap-4">
+        <div className="hidden items-center gap-4 md:flex">
           <DashboardLink />
           <Link
             href="/bag"
@@ -274,6 +275,7 @@ function ProductDetailsContent() {
             Bag ({bagItems.length})
           </Link>
         </div>
+        <StorefrontMobileMenu bagItemCount={bagItems.length} />
       </header>
 
       <div className="mx-auto max-w-7xl px-6 pb-16 sm:px-10">
