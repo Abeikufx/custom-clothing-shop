@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import {
@@ -47,6 +47,7 @@ export default function ProductDetailsPage() {
 
 function ProductDetailsContent() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -61,6 +62,8 @@ function ProductDetailsContent() {
   const [reviewSaving, setReviewSaving] = useState(false);
   const [reviewError, setReviewError] = useState("");
   const [reviewNotice, setReviewNotice] = useState("");
+  const [wishlistSaved, setWishlistSaved] = useState(false);
+  const [wishlistSaving, setWishlistSaving] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,6 +81,7 @@ function ProductDetailsContent() {
           data: { user },
         },
         { data: reviewData, error: reviewsError },
+        { data: wishlistData },
       ] = await Promise.all([
         supabase.auth.getUser(),
         supabase
@@ -85,6 +89,16 @@ function ProductDetailsContent() {
           .select("id, user_id, display_name, rating, comment, created_at, updated_at")
           .eq("product_id", id)
           .order("created_at", { ascending: false }),
+        supabase.auth.getUser().then(async ({ data: { user: wishlistUser } }) =>
+          wishlistUser
+            ? supabase
+                .from("wishlist_items")
+                .select("id")
+                .eq("user_id", wishlistUser.id)
+                .eq("product_id", id)
+                .maybeSingle()
+            : { data: null, error: null }
+        ),
       ]);
 
       if (cancelled) return;
@@ -110,6 +124,7 @@ function ProductDetailsContent() {
       }
 
       setReviewUserId(user?.id ?? null);
+      setWishlistSaved(Boolean(wishlistData));
       setReviewLoading(false);
       setLoading(false);
     }
@@ -202,6 +217,40 @@ function ProductDetailsContent() {
 
     saveShoppingBag([...bagItems, item]);
     setNotice(`${product.name}, size ${selectedSize}, added to your bag.`);
+  }
+
+  async function toggleWishlist() {
+    if (!product) return;
+
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      router.push("/account");
+      return;
+    }
+
+    setWishlistSaving(true);
+
+    if (wishlistSaved) {
+      const { error } = await supabase
+        .from("wishlist_items")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("product_id", product.id);
+
+      if (!error) setWishlistSaved(false);
+    } else {
+      const { error } = await supabase
+        .from("wishlist_items")
+        .insert({ user_id: user.id, product_id: product.id });
+
+      if (!error) setWishlistSaved(true);
+    }
+
+    setWishlistSaving(false);
   }
 
   return (
@@ -330,6 +379,19 @@ function ProductDetailsContent() {
                 className="mt-4 w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm text-white transition hover:bg-[#252c22] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Add to bag
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void toggleWishlist()}
+                disabled={wishlistSaving}
+                className="mt-3 w-full rounded-full border border-[#29251f]/25 px-6 py-3.5 text-sm transition hover:bg-white disabled:opacity-60"
+              >
+                {wishlistSaving
+                  ? "Saving..."
+                  : wishlistSaved
+                    ? "Remove from wishlist"
+                    : "Save to wishlist"}
               </button>
 
               {notice && (

@@ -26,10 +26,23 @@ type Order = {
   order_items: OrderItem[];
 };
 
+type WishlistItem = {
+  id: string;
+  product_id: string;
+  products: {
+    id: string;
+    name: string;
+    category: string;
+    price: number;
+    image_url: string | null;
+  };
+};
+
 export default function CustomerDashboard() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -67,6 +80,22 @@ export default function CustomerDashboard() {
         setOrders((data ?? []) as Order[]);
       }
 
+      const { data: wishlistData, error: wishlistError } = await supabase
+        .from("wishlist_items")
+        .select(
+          "id, product_id, products(id, name, category, price, image_url)"
+        )
+        .eq("user_id", signedInUser.id)
+        .order("created_at", { ascending: false });
+
+      if (!active) return;
+
+      if (wishlistError) {
+        setError(wishlistError.message);
+      } else {
+        setWishlistItems((wishlistData ?? []) as unknown as WishlistItem[]);
+      }
+
       setLoading(false);
     }
 
@@ -97,6 +126,24 @@ export default function CustomerDashboard() {
     }
 
     router.replace("/account");
+  }
+
+  async function removeWishlistItem(wishlistId: string) {
+    setError("");
+
+    const { error: removeError } = await supabase
+      .from("wishlist_items")
+      .delete()
+      .eq("id", wishlistId);
+
+    if (removeError) {
+      setError(removeError.message);
+      return;
+    }
+
+    setWishlistItems((current) =>
+      current.filter((item) => item.id !== wishlistId)
+    );
   }
 
   if (loading) {
@@ -152,10 +199,10 @@ export default function CustomerDashboard() {
           </article>
 
           <article className="rounded-2xl bg-white p-6">
-            <p className="text-sm text-stone-500">Saved designs</p>
-            <p className="mt-3 font-serif text-3xl">0</p>
+            <p className="text-sm text-stone-500">Wishlist</p>
+            <p className="mt-3 font-serif text-3xl">{wishlistItems.length}</p>
             <p className="mt-2 text-sm text-stone-600">
-              Saved ideas will appear here.
+              Saved favourite products
             </p>
           </article>
 
@@ -169,6 +216,70 @@ export default function CustomerDashboard() {
               View your bag
             </Link>
           </article>
+        </section>
+
+        <section className="mt-8 rounded-2xl bg-white p-6 sm:p-8">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="font-serif text-2xl">Your wishlist</h2>
+            <Link
+              href="/collection"
+              className="text-sm underline underline-offset-4"
+            >
+              Browse products
+            </Link>
+          </div>
+
+          {wishlistItems.length === 0 ? (
+            <p className="mt-5 text-sm text-stone-600">
+              You have not saved any products yet.
+            </p>
+          ) : (
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {wishlistItems.map((item) => (
+                <article
+                  key={item.id}
+                  className="overflow-hidden rounded-2xl border border-black/10"
+                >
+                  <Link
+                    href={`/products/${item.products.id}`}
+                    className="block bg-[#eee8dd]"
+                  >
+                    {item.products.image_url ? (
+                      <img
+                        src={item.products.image_url}
+                        alt={item.products.name}
+                        className="h-52 w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-52 items-center justify-center text-sm text-stone-500">
+                        Image coming soon
+                      </div>
+                    )}
+                  </Link>
+                  <div className="p-4">
+                    <p className="text-xs uppercase tracking-wide text-[#806d53]">
+                      {item.products.category}
+                    </p>
+                    <h3 className="mt-1 font-serif text-xl">
+                      <Link href={`/products/${item.products.id}`}>
+                        {item.products.name}
+                      </Link>
+                    </h3>
+                    <p className="mt-2 text-sm">
+                      GHS {Number(item.products.price).toFixed(2)}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void removeWishlistItem(item.id)}
+                      className="mt-4 text-sm underline underline-offset-4"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="mt-8 rounded-2xl bg-white p-6 sm:p-8">
