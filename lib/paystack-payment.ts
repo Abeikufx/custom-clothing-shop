@@ -24,7 +24,9 @@ export class PaystackPaymentError extends Error {
   }
 }
 
-export async function verifyAndUpdatePaystackPayment(reference: string) {
+export async function verifyAndUpdatePaystackPayment(
+  reference: string
+): Promise<{ success: boolean; orderId: string; pending?: boolean }> {
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
   if (!secretKey) {
     throw new PaystackPaymentError("Paystack is not configured.", 500);
@@ -83,8 +85,15 @@ export async function verifyAndUpdatePaystackPayment(reference: string) {
   }
 
   if (transaction.status !== "success") {
-    if (order.payment_status !== "paid") {
-      const { error: updateError } = await supabaseAdmin
+    if (
+      typeof transaction.status !== "string" ||
+      !["failed", "abandoned", "reversed"].includes(transaction.status)
+    ) {
+      return { success: false, pending: true, orderId };
+    }
+
+    if (order.payment_status === "paid" && transaction.status === "reversed") {
+      const { error: reversalError } = await supabaseAdmin
         .from("orders")
         .update({
           payment_status: "failed",
@@ -92,13 +101,62 @@ export async function verifyAndUpdatePaystackPayment(reference: string) {
         })
         .eq("id", orderId)
         .eq("payment_reference", reference)
-        .neq("payment_status", "paid");
+        .eq("payment_status", "paid");
+
+      if (reversalError) {
+        throw new PaystackPaymentError(
+          "Payment reversal could not be recorded.",
+          500
+        );
+      }
+    } else if (order.payment_status !== "paid") {
+      const { data: failedOrder, error: updateError } = await supabaseAdmin
+        .from("orders")
+        .update({
+          payment_status: "failed",
+          payment_authorization_url: null,
+        })
+        .eq("id", orderId)
+        .eq("payment_reference", reference)
+        .neq("payment_status", "paid")
+        .select("id")
+        .maybeSingle();
 
       if (updateError) {
         throw new PaystackPaymentError(
           "Payment status could not be updated.",
           500
         );
+      }
+
+      if (!failedOrder) {
+        const { data: currentOrder, error: currentOrderError } =
+          await supabaseAdmin
+            .from("orders")
+            .select("payment_status, payment_reference")
+            .eq("id", orderId)
+            .maybeSingle();
+
+        if (currentOrderError) {
+          throw new PaystackPaymentError(
+            "Payment status could not be confirmed.",
+            500
+          );
+        }
+
+        if (
+          currentOrder?.payment_status === "paid" &&
+          currentOrder.payment_reference === reference
+        ) {
+          return { success: true, orderId };
+        }
+
+        if (currentOrder?.payment_reference !== reference) {
+          throw new PaystackPaymentError(
+            "This payment reference is no longer active for the order.",
+            409
+          );
+        }
       }
     }
 
@@ -121,7 +179,7 @@ export async function verifyAndUpdatePaystackPayment(reference: string) {
   }
 
   if (order.payment_status !== "paid") {
-    const { error: updateError } = await supabaseAdmin
+    const { data: updatedOrder, error: updateError } = await supabaseAdmin
       .from("orders")
       .update({
         payment_status: "paid",
@@ -131,13 +189,41 @@ export async function verifyAndUpdatePaystackPayment(reference: string) {
       })
       .eq("id", orderId)
       .eq("payment_reference", reference)
-      .neq("payment_status", "paid");
+      .neq("payment_status", "paid")
+      .select("id")
+      .maybeSingle();
 
     if (updateError) {
       throw new PaystackPaymentError(
         "Payment was verified but the order could not be updated.",
         500
       );
+    }
+
+    if (!updatedOrder) {
+      const { data: currentOrder, error: currentOrderError } =
+        await supabaseAdmin
+          .from("orders")
+          .select("payment_status, payment_reference")
+          .eq("id", orderId)
+          .maybeSingle();
+
+      if (currentOrderError) {
+        throw new PaystackPaymentError(
+          "Payment was verified but the order status could not be confirmed.",
+          500
+        );
+      }
+
+      if (
+        currentOrder?.payment_status !== "paid" ||
+        currentOrder.payment_reference !== reference
+      ) {
+        throw new PaystackPaymentError(
+          "Payment was verified, but its reference is no longer active for this order.",
+          409
+        );
+      }
     }
   } else if (!order.paid_at) {
     const { error: timestampError } = await supabaseAdmin

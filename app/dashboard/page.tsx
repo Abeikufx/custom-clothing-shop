@@ -35,7 +35,7 @@ type WishlistItem = {
     category: string;
     price: number;
     image_url: string | null;
-  };
+  } | null;
 };
 
 export default function CustomerDashboard() {
@@ -240,34 +240,44 @@ export default function CustomerDashboard() {
                   key={item.id}
                   className="overflow-hidden rounded-2xl border border-black/10"
                 >
-                  <Link
-                    href={`/products/${item.products.id}`}
-                    className="block bg-[#eee8dd]"
-                  >
-                    {item.products.image_url ? (
-                      <img
-                        src={item.products.image_url}
-                        alt={item.products.name}
-                        className="h-52 w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-52 items-center justify-center text-sm text-stone-500">
-                        Image coming soon
-                      </div>
-                    )}
-                  </Link>
+                  {item.products ? (
+                    <Link
+                      href={`/products/${item.products.id}`}
+                      className="block bg-[#eee8dd]"
+                    >
+                      {item.products.image_url ? (
+                        <img
+                          src={item.products.image_url}
+                          alt={item.products.name}
+                          className="h-52 w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-52 items-center justify-center text-sm text-stone-500">
+                          Image coming soon
+                        </div>
+                      )}
+                    </Link>
+                  ) : (
+                    <div className="flex h-52 items-center justify-center bg-[#eee8dd] px-4 text-center text-sm text-stone-500">
+                      This product is no longer available.
+                    </div>
+                  )}
                   <div className="p-4">
-                    <p className="text-xs uppercase tracking-wide text-[#806d53]">
-                      {item.products.category}
-                    </p>
-                    <h3 className="mt-1 font-serif text-xl">
-                      <Link href={`/products/${item.products.id}`}>
-                        {item.products.name}
-                      </Link>
-                    </h3>
-                    <p className="mt-2 text-sm">
-                      GHS {Number(item.products.price).toFixed(2)}
-                    </p>
+                    {item.products && (
+                      <>
+                        <p className="text-xs uppercase tracking-wide text-[#806d53]">
+                          {item.products.category}
+                        </p>
+                        <h3 className="mt-1 font-serif text-xl">
+                          <Link href={`/products/${item.products.id}`}>
+                            {item.products.name}
+                          </Link>
+                        </h3>
+                        <p className="mt-2 text-sm">
+                          GHS {Number(item.products.price).toFixed(2)}
+                        </p>
+                      </>
+                    )}
                     <button
                       type="button"
                       onClick={() => void removeWishlistItem(item.id)}

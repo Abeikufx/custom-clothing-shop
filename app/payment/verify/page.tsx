@@ -9,6 +9,7 @@ function PaymentVerifyContent() {
   const reference = searchParams.get("reference");
   const [loading, setLoading] = useState(true);
   const [success, setSuccess] = useState(false);
+  const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("Verifying your payment...");
 
   useEffect(() => {
@@ -28,7 +29,17 @@ function PaymentVerifyContent() {
 
         const result = await response.json();
 
-        if (!response.ok || !result.success) {
+        if (!response.ok) {
+          setSuccess(false);
+          setMessage(
+            result.error || "Payment could not be verified successfully."
+          );
+        } else if (result.pending) {
+          setPending(true);
+          setMessage(
+            "Paystack is still processing this payment. Refresh this page in a moment to check again."
+          );
+        } else if (!result.success) {
           setSuccess(false);
           setMessage(
             result.error || "Payment could not be verified successfully."
@@ -59,6 +70,8 @@ function PaymentVerifyContent() {
             ? "Payment not complete"
             : loading
               ? "Checking payment..."
+              : pending
+                ? "Payment processing"
               : success
                 ? "Payment successful"
                 : "Payment not complete"}
@@ -74,6 +87,15 @@ function PaymentVerifyContent() {
         )}
 
         <div className="mt-7 flex flex-wrap justify-center gap-3">
+          {pending && (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="rounded-full border border-black/20 px-6 py-3 text-sm"
+            >
+              Check payment again
+            </button>
+          )}
           <Link
             href="/dashboard"
             className="rounded-full bg-[#343d30] px-6 py-3 text-sm text-white"

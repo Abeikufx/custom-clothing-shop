@@ -14,6 +14,7 @@ type OrderItem = {
 type Order = {
   id: string;
   status: string;
+  payment_status: "pending" | "paid" | "failed";
   total: number;
   created_at: string;
   customer_name: string | null;
@@ -78,7 +79,7 @@ export default function AdminOrdersPage() {
       const { data, error: ordersError } = await supabase
         .from("orders")
         .select(
-          "id, status, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity)"
+          "id, status, payment_status, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity)"
         )
         .order("created_at", { ascending: false });
 
@@ -187,6 +188,9 @@ export default function AdminOrdersPage() {
                     <p className="mt-2 text-xs text-stone-500">
                       {new Date(order.created_at).toLocaleString()}
                     </p>
+                    <p className="mt-2 text-xs text-stone-500">
+                      Payment: <span className="capitalize">{order.payment_status}</span>
+                    </p>
                   </div>
 
                   <div className="min-w-44">
@@ -200,11 +204,20 @@ export default function AdminOrdersPage() {
                         }
                         className="mt-2 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm capitalize text-[#29251f]"
                       >
-                        {statuses.map((status) => (
+                        {statuses
+                          .filter(
+                            (status) =>
+                              status === order.status ||
+                              order.payment_status === "paid" ||
+                              !["processing", "ready", "shipped", "delivered"].includes(
+                                status
+                              )
+                          )
+                          .map((status) => (
                           <option key={status} value={status}>
                             {status}
                           </option>
-                        ))}
+                          ))}
                       </select>
                     </label>
                   </div>
