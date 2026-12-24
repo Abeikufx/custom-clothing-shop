@@ -4,26 +4,12 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 
-const orders = [
-  {
-    id: "#AD-1042",
-    customer: "Ama Mensah",
-    item: "The Sika Shirt",
-    status: "Processing",
-  },
-  {
-    id: "#AD-1041",
-    customer: "Esi Boateng",
-    item: "The Adwoa Dress",
-    status: "Ready",
-  },
-  {
-    id: "#AD-1040",
-    customer: "Akosua Owusu",
-    item: "The Sunday Set",
-    status: "Delivered",
-  },
-];
+type AdminDashboardStats = {
+  orders_today: number | string;
+  revenue_this_month: number | string;
+  products_listed: number | string;
+  customers: number | string;
+};
 
 export default function AdminPage() {
   return (
@@ -60,6 +46,38 @@ async function AdminDashboard() {
   if (error || profile?.role !== "admin") {
     redirect("/dashboard");
   }
+
+  const { data: statsData, error: statsError } = await supabase
+    .rpc("get_admin_dashboard_stats")
+    .single();
+
+  if (statsError || !statsData) {
+    throw new Error(
+      `Could not load admin dashboard statistics: ${statsError?.message ?? "No data returned."}`
+    );
+  }
+
+  const stats = statsData as AdminDashboardStats;
+
+  const { data: orders, error: ordersError } = await supabase
+    .from("orders")
+    .select("id, customer_name, status, order_items(product_name, quantity)")
+    .order("created_at", { ascending: false })
+    .limit(5);
+
+  if (ordersError) {
+    throw new Error(`Could not load recent orders: ${ordersError.message}`);
+  }
+
+  const dashboardStats = [
+    ["Orders today", Number(stats.orders_today).toLocaleString()],
+    [
+      "Revenue this month",
+      `GHS ${Number(stats.revenue_this_month).toFixed(2)}`,
+    ],
+    ["Products listed", Number(stats.products_listed).toLocaleString()],
+    ["Customers", Number(stats.customers).toLocaleString()],
+  ];
 
   return (
     <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f] sm:px-10">
@@ -98,12 +116,7 @@ async function AdminDashboard() {
         </header>
 
         <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            ["Orders today", "12"],
-            ["Revenue this month", "GHS 8,420"],
-            ["Products listed", "24"],
-            ["Customers", "186"],
-          ].map(([label, value]) => (
+          {dashboardStats.map(([label, value]) => (
             <article key={label} className="rounded-2xl bg-white p-5">
               <p className="text-sm text-stone-500">{label}</p>
               <p className="mt-3 font-serif text-3xl">{value}</p>
@@ -125,21 +138,38 @@ async function AdminDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {orders.map((order) => (
-                  <tr
-                    key={order.id}
-                    className="border-b border-black/5 last:border-0"
-                  >
-                    <td className="py-4">{order.id}</td>
-                    <td className="py-4">{order.customer}</td>
-                    <td className="py-4">{order.item}</td>
-                    <td className="py-4">
-                      <span className="rounded-full bg-[#eee8dd] px-3 py-1 text-xs">
-                        {order.status}
-                      </span>
+                {orders.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-6 text-stone-500">
+                      No orders have been placed yet.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  orders.map((order) => (
+                    <tr
+                      key={order.id}
+                      className="border-b border-black/5 last:border-0"
+                    >
+                      <td className="py-4 break-all font-mono text-xs">
+                        {order.id}
+                      </td>
+                      <td className="py-4">{order.customer_name}</td>
+                      <td className="py-4">
+                        {order.order_items
+                          .map(
+                            (item) =>
+                              `${item.quantity} × ${item.product_name}`
+                          )
+                          .join(", ")}
+                      </td>
+                      <td className="py-4">
+                        <span className="rounded-full bg-[#eee8dd] px-3 py-1 text-xs capitalize">
+                          {order.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

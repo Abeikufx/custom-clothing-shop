@@ -1,0 +1,80 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { NextResponse } from "next/server";
+import {
+  PaystackPaymentError,
+  verifyAndUpdatePaystackPayment,
+} from "@/lib/paystack-payment";
+
+type PaystackWebhookEvent = {
+  event?: string;
+  data?: {
+    reference?: string;
+  };
+};
+
+export async function POST(request: Request) {
+  const secretKey = process.env.PAYSTACK_SECRET_KEY;
+  if (!secretKey) {
+    return NextResponse.json(
+      { error: "Paystack is not configured." },
+      { status: 500 }
+    );
+  }
+
+  const signature = request.headers.get("x-paystack-signature");
+  const rawBody = await request.text();
+
+  if (!signature) {
+    return NextResponse.json({ error: "Invalid signature." }, { status: 401 });
+  }
+
+  const expectedSignature = createHmac("sha512", secretKey)
+    .update(rawBody)
+    .digest("hex");
+  const received = Buffer.from(signature, "hex");
+  const expected = Buffer.from(expectedSignature, "hex");
+
+  if (
+    received.length !== expected.length ||
+    !timingSafeEqual(received, expected)
+  ) {
+    return NextResponse.json({ error: "Invalid signature." }, { status: 401 });
+  }
+
+  let event: PaystackWebhookEvent;
+  try {
+    event = JSON.parse(rawBody) as PaystackWebhookEvent;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+  }
+
+  if (event.event !== "charge.success") {
+    return NextResponse.json({ received: true });
+  }
+
+  const reference = String(event.data?.reference || "").trim();
+  if (!reference) {
+    return NextResponse.json(
+      { error: "Payment reference is missing." },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const result = await verifyAndUpdatePaystackPayment(reference);
+    return NextResponse.json({ received: true, ...result });
+  } catch (error) {
+    if (error instanceof PaystackPaymentError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.statusCode }
+      );
+    }
+
+    console.error("Could not process Paystack webhook:", error);
+    return NextResponse.json(
+      { error: "Webhook processing failed." },
+      { status: 500 }
+    );
+  }
+}

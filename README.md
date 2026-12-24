@@ -29,6 +29,13 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## Supabase and payments
+
+Apply the SQL files in `supabase/migrations` in timestamp order before using the
+store. Configure Paystack to send webhooks to
+`https://<your-domain>/api/paystack/webhook` so payment status is updated even
+when customers do not return to the site.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

@@ -13,9 +13,6 @@ function PaymentVerifyContent() {
 
   useEffect(() => {
     if (!reference) {
-      setSuccess(false);
-      setMessage("Payment reference not found.");
-      setLoading(false);
       return;
     }
 
@@ -58,13 +55,17 @@ function PaymentVerifyContent() {
           Payment status
         </p>
         <h1 className="mt-3 font-serif text-4xl">
-          {loading
-            ? "Checking payment..."
-            : success
-              ? "Payment successful"
-              : "Payment not complete"}
+          {!reference
+            ? "Payment not complete"
+            : loading
+              ? "Checking payment..."
+              : success
+                ? "Payment successful"
+                : "Payment not complete"}
         </h1>
-        <p className="mt-4 text-sm text-stone-600">{message}</p>
+        <p className="mt-4 text-sm text-stone-600">
+          {reference ? message : "Payment reference not found."}
+        </p>
 
         {reference && (
           <p className="mt-4 break-all font-mono text-xs text-stone-500">

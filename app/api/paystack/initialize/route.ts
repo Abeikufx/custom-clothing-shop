@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 
 export async function POST(request: Request) {
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
 
     const { data: order, error: orderError } = await supabase
       .from("orders")
-      .select("id, user_id, total")
+      .select("id, user_id, total, status, payment_status")
       .eq("id", orderId)
       .eq("user_id", user.id)
       .single();
@@ -39,7 +40,20 @@ export async function POST(request: Request) {
       );
     }
 
+    if (order.status !== "pending" || order.payment_status === "paid") {
+      return NextResponse.json(
+        { error: "This order is no longer payable." },
+        { status: 409 }
+      );
+    }
+
     const databaseTotal = Number(order.total);
+    if (!Number.isFinite(databaseTotal) || databaseTotal <= 0) {
+      return NextResponse.json(
+        { error: "This order has an invalid payment total." },
+        { status: 400 }
+      );
+    }
 
     const secretKey = process.env.PAYSTACK_SECRET_KEY;
     if (!secretKey) {
@@ -54,6 +68,7 @@ export async function POST(request: Request) {
       `${new URL(request.url).origin}/payment/verify`;
 
     const amountInPesewas = Math.round(databaseTotal * 100);
+    const reference = `${order.id}-${randomUUID()}`;
 
     const response = await fetch(
       "https://api.paystack.co/transaction/initialize",
@@ -67,7 +82,7 @@ export async function POST(request: Request) {
           email: user.email,
           amount: amountInPesewas,
           currency: "GHS",
-          reference: orderId,
+          reference,
           callback_url: callbackUrl,
           metadata: {
             order_id: orderId,
@@ -79,7 +94,12 @@ export async function POST(request: Request) {
 
     const result = await response.json();
 
-    if (!response.ok || !result.status) {
+    if (
+      !response.ok ||
+      !result.status ||
+      result.data?.reference !== reference ||
+      !result.data?.authorization_url
+    ) {
       return NextResponse.json(
         {
           error:
@@ -87,6 +107,22 @@ export async function POST(request: Request) {
             "Paystack could not initialize this payment.",
         },
         { status: 502 }
+      );
+    }
+
+    const { data: referenceSaved, error: referenceError } = await supabase.rpc(
+      "set_order_payment_reference",
+      {
+        p_order_id: orderId,
+        p_payment_reference: reference,
+      }
+    );
+
+    if (referenceError || !referenceSaved) {
+      console.error("Could not save Paystack reference:", referenceError);
+      return NextResponse.json(
+        { error: "This order is no longer payable." },
+        { status: referenceError ? 500 : 409 }
       );
     }
 
