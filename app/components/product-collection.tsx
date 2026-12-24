@@ -25,7 +25,7 @@ export default function ProductCollection({
   title,
   description,
 }: {
-  category: string;
+  category?: string;
   title: string;
   description: string;
 }) {
@@ -46,12 +46,17 @@ export default function ProductCollection({
     let active = true;
 
     async function loadProducts() {
-      const { data, error: loadError } = await supabase
+      let query = supabase
         .from("products")
         .select("id, name, category, price, image_url, created_at")
         .eq("is_active", true)
-        .ilike("category", category)
         .order("created_at", { ascending: true });
+
+      if (category) {
+        query = query.ilike("category", category);
+      }
+
+      const { data, error: loadError } = await query;
 
       if (!active) return;
 
@@ -131,6 +136,9 @@ export default function ProductCollection({
           MARS & <span className="italic">CO.</span>
         </Link>
         <nav className="flex items-center gap-4 text-sm sm:gap-6">
+          <Link href="/collection" className="hover:text-[#806d53]">
+            Collection
+          </Link>
           <Link href="/artist-merch" className="hover:text-[#806d53]">
             Artist Merch
           </Link>
@@ -228,10 +236,12 @@ export default function ProductCollection({
         ) : products.length === 0 ? (
           <div className="mt-8 rounded-2xl bg-white p-6 text-sm text-stone-600">
             <p>No products are listed in this collection yet.</p>
-            <p className="mt-2">
-              Admins can add them under Products using the category{" "}
-              <strong>{category}</strong>.
-            </p>
+            {category && (
+              <p className="mt-2">
+                Admins can add them under Products using the category{" "}
+                <strong>{category}</strong>.
+              </p>
+            )}
           </div>
         ) : filteredProducts.length === 0 ? (
           <p className="mt-8 rounded-2xl bg-white p-6 text-sm text-stone-600">
