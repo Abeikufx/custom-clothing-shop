@@ -1,10 +1,45 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useShoppingBag } from "@/lib/shopping-bag";
+import { supabase } from "@/lib/supabase";
+
+type FeaturedProduct = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  image_url: string | null;
+};
 
 export default function Home() {
   const { items: bagItems } = useShoppingBag();
+  const [featuredProducts, setFeaturedProducts] = useState<FeaturedProduct[]>([]);
+  const [featuredLoading, setFeaturedLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadFeaturedProducts() {
+      const { data } = await supabase
+        .from("products")
+        .select("id, name, category, price, image_url")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false })
+        .limit(4);
+
+      if (active) {
+        setFeaturedProducts((data ?? []) as FeaturedProduct[]);
+        setFeaturedLoading(false);
+      }
+    }
+
+    void loadFeaturedProducts();
+    return () => {
+      active = false;
+    };
+  }, []);
   return (
     <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
       <div className="bg-[#343d30] px-4 py-2 text-center text-xs tracking-wide text-white">
@@ -77,9 +112,11 @@ export default function Home() {
               Create something custom
             </a>
           </div>
-          <p className="mt-10 text-xs uppercase tracking-[0.16em] text-[#8b8174]">
-            Designed with intention · Made to be worn often
-          </p>
+          <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-xs uppercase tracking-[0.16em] text-[#8b8174]">
+            <span>Designed locally</span>
+            <span>Made personally</span>
+            <span>Delivered across Ghana</span>
+          </div>
         </div>
 
         <div className="relative mx-auto w-full max-w-xl">
@@ -150,6 +187,74 @@ export default function Home() {
             Find football-inspired styles for fans.
           </p>
         </Link>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-6 py-16 sm:px-10 sm:py-20">
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs uppercase tracking-[0.24em] text-[#806d53]">
+              Just added
+            </p>
+            <h2 className="mt-3 font-serif text-4xl sm:text-5xl">
+              Fresh from the studio
+            </h2>
+          </div>
+          <Link
+            href="/collection"
+            className="w-fit text-sm underline decoration-[#b6a58d] underline-offset-4"
+          >
+            Shop all products
+          </Link>
+        </div>
+
+        {featuredLoading ? (
+          <p className="mt-8 text-sm text-stone-600">
+            Loading featured products...
+          </p>
+        ) : featuredProducts.length === 0 ? (
+          <p className="mt-8 rounded-2xl border border-[#29251f]/10 p-6 text-sm text-stone-600">
+            New products will appear here as they are added.
+          </p>
+        ) : (
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {featuredProducts.map((product) => (
+              <article key={product.id} className="group">
+                <Link
+                  href={`/products/${product.id}`}
+                  className="block overflow-hidden rounded-[1.5rem] bg-[#e8dfd1]"
+                >
+                  {product.image_url ? (
+                    <img
+                      src={product.image_url}
+                      alt={product.name}
+                      className="h-72 w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div className="flex h-72 items-center justify-center text-sm text-stone-500">
+                      Image coming soon
+                    </div>
+                  )}
+                </Link>
+                <p className="mt-4 text-xs uppercase tracking-[0.16em] text-[#806d53]">
+                  {product.category}
+                </p>
+                <div className="mt-1 flex items-start justify-between gap-3">
+                  <h3 className="font-serif text-xl">
+                    <Link
+                      href={`/products/${product.id}`}
+                      className="hover:text-[#806d53]"
+                    >
+                      {product.name}
+                    </Link>
+                  </h3>
+                  <span className="shrink-0 text-sm">
+                    GHS {Number(product.price).toFixed(2)}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       <section
