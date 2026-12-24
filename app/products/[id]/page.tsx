@@ -21,6 +21,16 @@ type Product = {
   description: string | null;
 };
 
+type ProductReview = {
+  id: string;
+  user_id: string;
+  display_name: string;
+  rating: number;
+  comment: string;
+  created_at: string;
+  updated_at: string;
+};
+
 export default function ProductDetailsPage() {
   return (
     <Suspense
@@ -43,6 +53,14 @@ function ProductDetailsContent() {
   const [selectedSize, setSelectedSize] = useState("");
   const [notice, setNotice] = useState("");
   const { items: bagItems } = useShoppingBag();
+  const [reviews, setReviews] = useState<ProductReview[]>([]);
+  const [reviewUserId, setReviewUserId] = useState<string | null>(null);
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewLoading, setReviewLoading] = useState(true);
+  const [reviewSaving, setReviewSaving] = useState(false);
+  const [reviewError, setReviewError] = useState("");
+  const [reviewNotice, setReviewNotice] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -55,6 +73,20 @@ function ProductDetailsContent() {
         .eq("is_active", true)
         .maybeSingle();
 
+      const [
+        {
+          data: { user },
+        },
+        { data: reviewData, error: reviewsError },
+      ] = await Promise.all([
+        supabase.auth.getUser(),
+        supabase
+          .from("product_reviews")
+          .select("id, user_id, display_name, rating, comment, created_at, updated_at")
+          .eq("product_id", id)
+          .order("created_at", { ascending: false }),
+      ]);
+
       if (cancelled) return;
 
       if (productError) {
@@ -63,6 +95,22 @@ function ProductDetailsContent() {
         setProduct(data);
       }
 
+      if (reviewsError) {
+        setReviewError(reviewsError.message);
+      } else {
+        const loadedReviews = (reviewData ?? []) as ProductReview[];
+        setReviews(loadedReviews);
+        const existingReview = loadedReviews.find(
+          (review) => review.user_id === user?.id
+        );
+        if (existingReview) {
+          setReviewRating(existingReview.rating);
+          setReviewComment(existingReview.comment);
+        }
+      }
+
+      setReviewUserId(user?.id ?? null);
+      setReviewLoading(false);
       setLoading(false);
     }
 
@@ -72,6 +120,73 @@ function ProductDetailsContent() {
       cancelled = true;
     };
   }, [id]);
+
+  async function submitReview(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setReviewError("");
+    setReviewNotice("");
+
+    if (!reviewUserId) {
+      setReviewError("Sign in to leave a review.");
+      return;
+    }
+
+    const comment = reviewComment.trim();
+    if (reviewRating < 1 || reviewRating > 5) {
+      setReviewError("Choose a rating from 1 to 5 stars.");
+      return;
+    }
+    if (comment.length < 1 || comment.length > 1000) {
+      setReviewError("Write a comment of up to 1,000 characters.");
+      return;
+    }
+
+    setReviewSaving(true);
+
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user || user.id !== reviewUserId) {
+      setReviewError("Your sign-in expired. Sign in again to post your review.");
+      setReviewSaving(false);
+      return;
+    }
+
+    const displayName =
+      (typeof user.user_metadata?.name === "string" &&
+        user.user_metadata.name.trim()) ||
+      "Customer";
+
+    const { data, error: saveError } = await supabase
+      .from("product_reviews")
+      .upsert(
+        {
+          product_id: id,
+          user_id: user.id,
+          display_name: displayName,
+          rating: reviewRating,
+          comment,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "product_id,user_id" }
+      )
+      .select("id, user_id, display_name, rating, comment, created_at, updated_at")
+      .single();
+
+    if (saveError) {
+      setReviewError(saveError.message);
+    } else {
+      setReviews((current) => [
+        data as ProductReview,
+        ...current.filter((review) => review.user_id !== user.id),
+      ]);
+      setReviewNotice("Your review is published.");
+    }
+
+    setReviewSaving(false);
+  }
 
   function addToBag() {
     if (!product || !isClothingSize(selectedSize)) return;
@@ -160,6 +275,23 @@ function ProductDetailsContent() {
               <p className="mt-5 text-lg">
                 GHS {Number(product.price).toFixed(2)}
               </p>
+              <a
+                href="#reviews"
+                className="mt-3 inline-flex items-center gap-2 text-sm underline underline-offset-4"
+              >
+                <span aria-label="Average rating">
+                  {reviews.length
+                    ? `${(
+                        reviews.reduce((sum, review) => sum + review.rating, 0) /
+                        reviews.length
+                      ).toFixed(1)} out of 5`
+                    : "No ratings yet"}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
+                </span>
+              </a>
               <div className="mt-6 border-y border-[#29251f]/10 py-6 text-sm leading-7 text-[#6b655c]">
                 {product.description?.trim() || (
                   <p>
@@ -219,6 +351,168 @@ function ProductDetailsContent() {
                 </a>
                 .
               </p>
+            </div>
+          </section>
+        )}
+
+        {!loading && product && (
+          <section
+            id="reviews"
+            className="mt-16 border-t border-[#29251f]/10 pt-10"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
+                  Customer feedback
+                </p>
+                <h2 className="mt-2 font-serif text-3xl sm:text-4xl">
+                  Ratings & reviews
+                </h2>
+              </div>
+              {reviews.length > 0 && (
+                <p className="font-serif text-2xl">
+                  {(
+                    reviews.reduce((sum, review) => sum + review.rating, 0) /
+                    reviews.length
+                  ).toFixed(1)}
+                  <span className="ml-2 text-amber-600" aria-label="stars">
+                    ★
+                  </span>
+                  <span className="ml-2 text-sm text-stone-500">
+                    ({reviews.length})
+                  </span>
+                </p>
+              )}
+            </div>
+
+            <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.7fr)]">
+              <div className="space-y-4">
+                {reviewLoading ? (
+                  <p className="text-sm text-stone-600">Loading reviews...</p>
+                ) : reviewError && reviews.length === 0 ? (
+                  <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+                    Could not load reviews: {reviewError}
+                  </p>
+                ) : reviews.length === 0 ? (
+                  <p className="rounded-2xl bg-white p-6 text-sm text-stone-600">
+                    No reviews yet. Be the first to share what you think.
+                  </p>
+                ) : (
+                  reviews.map((review) => (
+                    <article
+                      key={review.id}
+                      className="rounded-2xl bg-white p-5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="font-medium">{review.display_name}</h3>
+                        <span
+                          className="text-amber-600"
+                          aria-label={`${review.rating} out of 5 stars`}
+                        >
+                          {"★".repeat(review.rating)}
+                          <span className="text-stone-300">
+                            {"★".repeat(5 - review.rating)}
+                          </span>
+                        </span>
+                      </div>
+                      <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#625b50]">
+                        {review.comment}
+                      </p>
+                      <p className="mt-3 text-xs text-stone-500">
+                        {new Date(review.updated_at).toLocaleDateString()}
+                        {review.updated_at !== review.created_at
+                          ? " · Edited"
+                          : ""}
+                      </p>
+                    </article>
+                  ))
+                )}
+              </div>
+
+              <div className="h-fit rounded-2xl bg-white p-6">
+                <h3 className="font-serif text-2xl">
+                  {reviews.some((review) => review.user_id === reviewUserId)
+                    ? "Edit your review"
+                    : "Write a review"}
+                </h3>
+
+                {reviewUserId ? (
+                  <form onSubmit={submitReview} className="mt-5 space-y-4">
+                    <fieldset>
+                      <legend className="text-sm">Your rating</legend>
+                      <div className="mt-2 flex gap-2">
+                        {[1, 2, 3, 4, 5].map((rating) => (
+                          <button
+                            key={rating}
+                            type="button"
+                            onClick={() => setReviewRating(rating)}
+                            className={`text-3xl ${
+                              rating <= reviewRating
+                                ? "text-amber-500"
+                                : "text-stone-300"
+                            }`}
+                            aria-label={`${rating} star${rating === 1 ? "" : "s"}`}
+                            aria-pressed={reviewRating === rating}
+                          >
+                            ★
+                          </button>
+                        ))}
+                      </div>
+                    </fieldset>
+                    <label className="block text-sm">
+                      Comment
+                      <textarea
+                        value={reviewComment}
+                        onChange={(event) =>
+                          setReviewComment(event.target.value)
+                        }
+                        required
+                        maxLength={1000}
+                        rows={5}
+                        className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                        placeholder="Share your experience with this item"
+                      />
+                      <span className="mt-1 block text-right text-xs text-stone-500">
+                        {reviewComment.length}/1000
+                      </span>
+                    </label>
+
+                    {reviewError && (
+                      <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                        {reviewError}
+                      </p>
+                    )}
+                    {reviewNotice && (
+                      <p role="status" className="text-sm text-green-700">
+                        {reviewNotice}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={reviewSaving}
+                      className="w-full rounded-full bg-[#343d30] px-5 py-3 text-sm text-white disabled:opacity-60"
+                    >
+                      {reviewSaving ? "Publishing..." : "Publish review"}
+                    </button>
+                    <p className="text-xs text-stone-500">
+                      Reviews are published immediately. You can edit your
+                      review later.
+                    </p>
+                  </form>
+                ) : (
+                  <div className="mt-4">
+                    <p className="text-sm leading-6 text-stone-600">
+                      Sign in to rate this product and leave a comment.
+                    </p>
+                    <Link
+                      href="/account"
+                      className="mt-4 inline-block rounded-full bg-[#343d30] px-5 py-3 text-sm text-white"
+                    >
+                      Sign in
+                    </Link>
+                  </div>
+                )}
+              </div>
             </div>
           </section>
         )}
