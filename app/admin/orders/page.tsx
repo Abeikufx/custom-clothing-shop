@@ -15,6 +15,7 @@ type Order = {
   id: string;
   status: string;
   payment_status: "pending" | "paid" | "failed";
+  payment_reference: string | null;
   total: number;
   created_at: string;
   customer_name: string | null;
@@ -34,6 +35,20 @@ const statuses = [
   "delivered",
   "cancelled",
 ];
+const fulfillmentStatuses = ["processing", "ready", "shipped", "delivered"];
+
+function canSelectOrderStatus(order: Order, status: string) {
+  if (status === order.status) return true;
+
+  const hasActivePayment =
+    order.payment_status === "pending" && Boolean(order.payment_reference);
+  if (status === "cancelled" && hasActivePayment) return false;
+  if (order.payment_status !== "paid" && fulfillmentStatuses.includes(status)) {
+    return false;
+  }
+
+  return true;
+}
 
 export default function AdminOrdersPage() {
   const router = useRouter();
@@ -79,7 +94,7 @@ export default function AdminOrdersPage() {
       const { data, error: ordersError } = await supabase
         .from("orders")
         .select(
-          "id, status, payment_status, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity)"
+          "id, status, payment_status, payment_reference, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity)"
         )
         .order("created_at", { ascending: false });
 
@@ -205,14 +220,7 @@ export default function AdminOrdersPage() {
                         className="mt-2 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm capitalize text-[#29251f]"
                       >
                         {statuses
-                          .filter(
-                            (status) =>
-                              status === order.status ||
-                              order.payment_status === "paid" ||
-                              !["processing", "ready", "shipped", "delivered"].includes(
-                                status
-                              )
-                          )
+                          .filter((status) => canSelectOrderStatus(order, status))
                           .map((status) => (
                           <option key={status} value={status}>
                             {status}

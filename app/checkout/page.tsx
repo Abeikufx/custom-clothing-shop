@@ -46,7 +46,13 @@ export default function CheckoutPage() {
       setCheckoutStorageKey(storageKey);
 
       try {
-        const existingOrderId = window.sessionStorage.getItem(storageKey);
+        const existingOrderId =
+          window.localStorage.getItem(storageKey) ||
+          window.sessionStorage.getItem(storageKey);
+        if (existingOrderId) {
+          window.localStorage.setItem(storageKey, existingOrderId);
+        }
+        window.sessionStorage.removeItem(storageKey);
         if (existingOrderId) setSavedOrderId(existingOrderId);
       } catch (storageError) {
         console.error("Could not restore the saved checkout order:", storageError);
@@ -94,6 +100,7 @@ export default function CheckoutPage() {
     setSavedOrderId("");
     try {
       if (checkoutStorageKey) {
+        window.localStorage.removeItem(checkoutStorageKey);
         window.sessionStorage.removeItem(checkoutStorageKey);
       }
     } catch (storageError) {
@@ -126,6 +133,7 @@ export default function CheckoutPage() {
 
     try {
       if (checkoutStorageKey) {
+        window.localStorage.removeItem(checkoutStorageKey);
         window.sessionStorage.removeItem(checkoutStorageKey);
       }
     } catch (storageError) {
@@ -234,7 +242,8 @@ export default function CheckoutPage() {
       setSavedOrderId(savedOrderId);
       try {
         if (checkoutStorageKey) {
-          window.sessionStorage.setItem(checkoutStorageKey, savedOrderId);
+          window.localStorage.setItem(checkoutStorageKey, savedOrderId);
+          window.sessionStorage.removeItem(checkoutStorageKey);
         }
       } catch (storageError) {
         console.error("Could not persist the saved checkout order:", storageError);

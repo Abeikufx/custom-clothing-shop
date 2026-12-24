@@ -60,6 +60,8 @@ function ProductDetailsContent() {
   const { items: bagItems } = useShoppingBag();
   const [reviews, setReviews] = useState<ProductReview[]>([]);
   const [reviewUserId, setReviewUserId] = useState<string | null>(null);
+  const [canReviewProduct, setCanReviewProduct] = useState(false);
+  const [reviewEligibilityError, setReviewEligibilityError] = useState("");
   const [reviewRating, setReviewRating] = useState(0);
   const [reviewComment, setReviewComment] = useState("");
   const [reviewLoading, setReviewLoading] = useState(true);
@@ -107,6 +109,19 @@ function ProductDetailsContent() {
 
       if (cancelled) return;
 
+      let canReview = false;
+      let eligibilityError = "";
+      if (user) {
+        const { data: eligible, error: eligibilityQueryError } =
+          await supabase.rpc("has_paid_product_order", {
+            p_product_id: id,
+          });
+        canReview = Boolean(eligible);
+        eligibilityError = eligibilityQueryError?.message ?? "";
+      }
+
+      if (cancelled) return;
+
       if (productError) {
         setError(productError.message);
       } else {
@@ -129,6 +144,8 @@ function ProductDetailsContent() {
       }
 
       setReviewUserId(user?.id ?? null);
+      setCanReviewProduct(canReview);
+      setReviewEligibilityError(eligibilityError);
       setWishlistSaved(Boolean(wishlistData));
       setReviewLoading(false);
       setLoading(false);
@@ -541,7 +558,7 @@ function ProductDetailsContent() {
                     : "Write a review"}
                 </h3>
 
-                {reviewUserId ? (
+                {reviewUserId && canReviewProduct ? (
                   <form onSubmit={submitReview} className="mt-5 space-y-4">
                     <fieldset>
                       <legend className="text-sm">Your rating</legend>
@@ -604,6 +621,12 @@ function ProductDetailsContent() {
                       review later.
                     </p>
                   </form>
+                ) : reviewUserId ? (
+                  <p className="mt-4 text-sm leading-6 text-stone-600">
+                    {reviewEligibilityError
+                      ? `Could not confirm your purchase: ${reviewEligibilityError}`
+                      : "Only customers with a paid order for this product can leave a review."}
+                  </p>
                 ) : (
                   <div className="mt-4">
                     <p className="text-sm leading-6 text-stone-600">
