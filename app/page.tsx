@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import {
   clothingSizes,
@@ -29,6 +29,11 @@ export default function Home() {
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>(
     {}
   );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [minimumPrice, setMinimumPrice] = useState("");
+  const [maximumPrice, setMaximumPrice] = useState("");
+  const [sortOrder, setSortOrder] = useState("newest");
   const { items: bagItems } = useShoppingBag();
 
   useEffect(() => {
@@ -58,6 +63,59 @@ export default function Home() {
       cancelled = true;
     };
   }, []);
+
+  const categories = useMemo(
+    () =>
+      Array.from(new Set(products.map((product) => product.category))).sort(
+        (first, second) => first.localeCompare(second)
+      ),
+    [products]
+  );
+
+  const filteredProducts = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase();
+    const minimum = minimumPrice === "" ? null : Number(minimumPrice);
+    const maximum = maximumPrice === "" ? null : Number(maximumPrice);
+
+    return products
+      .filter((product) => {
+        const matchesSearch =
+          !query ||
+          product.name.toLocaleLowerCase().includes(query) ||
+          product.category.toLocaleLowerCase().includes(query);
+        const matchesCategory =
+          !categoryFilter || product.category === categoryFilter;
+        const price = Number(product.price);
+        const matchesMinimum = minimum === null || price >= minimum;
+        const matchesMaximum = maximum === null || price <= maximum;
+
+        return (
+          matchesSearch &&
+          matchesCategory &&
+          matchesMinimum &&
+          matchesMaximum
+        );
+      })
+      .sort((first, second) => {
+        if (sortOrder === "price-low") {
+          return Number(first.price) - Number(second.price);
+        }
+        if (sortOrder === "price-high") {
+          return Number(second.price) - Number(first.price);
+        }
+        return (
+          new Date(second.created_at).getTime() -
+          new Date(first.created_at).getTime()
+        );
+      });
+  }, [
+    categoryFilter,
+    maximumPrice,
+    minimumPrice,
+    products,
+    searchQuery,
+    sortOrder,
+  ]);
 
   function addToBag(product: Product) {
     const selectedSize = selectedSizes[product.id];
@@ -240,15 +298,94 @@ export default function Home() {
           </p>
         )}
 
+        <div className="mt-8 grid gap-3 rounded-2xl bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+          <label className="text-sm lg:col-span-2">
+            Search products
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Name or category"
+              className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+            />
+          </label>
+          <label className="text-sm">
+            Category
+            <select
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+              className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+            >
+              <option value="">All categories</option>
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm">
+            Min price (GHS)
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={minimumPrice}
+              onChange={(event) => setMinimumPrice(event.target.value)}
+              className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+            />
+          </label>
+          <label className="text-sm">
+            Max price (GHS)
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={maximumPrice}
+              onChange={(event) => setMaximumPrice(event.target.value)}
+              className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+            />
+          </label>
+          <label className="text-sm sm:col-span-2 lg:col-span-1">
+            Sort by
+            <select
+              value={sortOrder}
+              onChange={(event) => setSortOrder(event.target.value)}
+              className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+            >
+              <option value="newest">Newest</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery("");
+              setCategoryFilter("");
+              setMinimumPrice("");
+              setMaximumPrice("");
+              setSortOrder("newest");
+            }}
+            className="self-end rounded-xl border border-[#29251f]/20 px-4 py-3 text-sm transition hover:bg-[#f7f3eb]"
+          >
+            Clear filters
+          </button>
+        </div>
+
         {productsLoading ? (
           <p className="mt-8 text-sm text-stone-600">Loading collection...</p>
         ) : products.length === 0 ? (
           <p className="mt-8 rounded-2xl bg-white p-6 text-sm text-stone-600">
             No active products are available yet.
           </p>
+        ) : filteredProducts.length === 0 ? (
+          <p className="mt-8 rounded-2xl bg-white p-6 text-sm text-stone-600">
+            No products match those filters. Try changing or clearing them.
+          </p>
         ) : (
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
+            {filteredProducts.map((product) => (
               <article key={product.id} className="group">
                 <div className="overflow-hidden rounded-[1.5rem] bg-[#e8dfd1]">
                   <Link

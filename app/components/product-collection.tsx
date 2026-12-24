@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import {
   clothingSizes,
@@ -17,6 +17,7 @@ type Product = {
   category: string;
   price: number;
   image_url: string | null;
+  created_at: string;
 };
 
 export default function ProductCollection({
@@ -34,6 +35,10 @@ export default function ProductCollection({
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>(
     {}
   );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [minimumPrice, setMinimumPrice] = useState("");
+  const [maximumPrice, setMaximumPrice] = useState("");
+  const [sortOrder, setSortOrder] = useState("newest");
   const [notice, setNotice] = useState("");
   const { items: bagItems } = useShoppingBag();
 
@@ -43,7 +48,7 @@ export default function ProductCollection({
     async function loadProducts() {
       const { data, error: loadError } = await supabase
         .from("products")
-        .select("id, name, category, price, image_url")
+        .select("id, name, category, price, image_url, created_at")
         .eq("is_active", true)
         .ilike("category", category)
         .order("created_at", { ascending: true });
@@ -64,6 +69,39 @@ export default function ProductCollection({
       active = false;
     };
   }, [category]);
+
+  const filteredProducts = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase();
+    const minimum = minimumPrice === "" ? null : Number(minimumPrice);
+    const maximum = maximumPrice === "" ? null : Number(maximumPrice);
+
+    return products
+      .filter((product) => {
+        const matchesSearch =
+          !query ||
+          product.name.toLocaleLowerCase().includes(query) ||
+          product.category.toLocaleLowerCase().includes(query);
+        const price = Number(product.price);
+
+        return (
+          matchesSearch &&
+          (minimum === null || price >= minimum) &&
+          (maximum === null || price <= maximum)
+        );
+      })
+      .sort((first, second) => {
+        if (sortOrder === "price-low") {
+          return Number(first.price) - Number(second.price);
+        }
+        if (sortOrder === "price-high") {
+          return Number(second.price) - Number(first.price);
+        }
+        return (
+          new Date(second.created_at).getTime() -
+          new Date(first.created_at).getTime()
+        );
+      });
+  }, [maximumPrice, minimumPrice, products, searchQuery, sortOrder]);
 
   function addToBag(product: Product) {
     const size = selectedSizes[product.id];
@@ -126,6 +164,65 @@ export default function ProductCollection({
           </p>
         )}
 
+        <div className="mt-8 grid gap-3 rounded-2xl bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+          <label className="text-sm lg:col-span-2">
+            Search this collection
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Product name"
+              className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+            />
+          </label>
+          <label className="text-sm">
+            Min price (GHS)
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={minimumPrice}
+              onChange={(event) => setMinimumPrice(event.target.value)}
+              className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+            />
+          </label>
+          <label className="text-sm">
+            Max price (GHS)
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={maximumPrice}
+              onChange={(event) => setMaximumPrice(event.target.value)}
+              className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+            />
+          </label>
+          <label className="text-sm">
+            Sort by
+            <select
+              value={sortOrder}
+              onChange={(event) => setSortOrder(event.target.value)}
+              className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+            >
+              <option value="newest">Newest</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery("");
+              setMinimumPrice("");
+              setMaximumPrice("");
+              setSortOrder("newest");
+            }}
+            className="self-end rounded-xl border border-[#29251f]/20 px-4 py-3 text-sm transition hover:bg-[#f7f3eb]"
+          >
+            Clear filters
+          </button>
+        </div>
+
         {loading ? (
           <p className="mt-8 text-sm text-stone-600">Loading collection...</p>
         ) : products.length === 0 ? (
@@ -136,9 +233,13 @@ export default function ProductCollection({
               <strong>{category}</strong>.
             </p>
           </div>
+        ) : filteredProducts.length === 0 ? (
+          <p className="mt-8 rounded-2xl bg-white p-6 text-sm text-stone-600">
+            No products match those filters. Try changing or clearing them.
+          </p>
         ) : (
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
+            {filteredProducts.map((product) => (
               <article key={product.id} className="group">
                 <Link
                   href={`/products/${product.id}`}
