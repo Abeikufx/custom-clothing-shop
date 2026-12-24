@@ -95,6 +95,12 @@ export default function Home() {
           <a href="#collection" className="transition hover:text-[#967c5c]">
             The collection
           </a>
+          <Link href="/artist-merch" className="transition hover:text-[#967c5c]">
+            Artist Merch
+          </Link>
+          <Link href="/footballers" className="transition hover:text-[#967c5c]">
+            Footballers
+          </Link>
           <a href="#made-for-you" className="transition hover:text-[#967c5c]">
             Made for you
           </a>
@@ -180,6 +186,33 @@ export default function Home() {
           <p>Made with care</p>
           <p>Created for your everyday</p>
         </div>
+      </section>
+
+      <section className="mx-auto grid max-w-7xl gap-5 px-6 pt-12 sm:grid-cols-2 sm:px-10">
+        <Link
+          href="/artist-merch"
+          className="rounded-3xl bg-[#343d30] p-8 text-white transition hover:bg-[#252c22]"
+        >
+          <p className="text-xs uppercase tracking-[0.2em] text-[#d4c4a8]">
+            Shop the collection
+          </p>
+          <h2 className="mt-3 font-serif text-3xl">Artist Merch</h2>
+          <p className="mt-3 text-sm text-white/75">
+            Discover merch inspired by the artists you love.
+          </p>
+        </Link>
+        <Link
+          href="/footballers"
+          className="rounded-3xl bg-[#ded3c1] p-8 transition hover:bg-[#d4c4a8]"
+        >
+          <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
+            Shop the collection
+          </p>
+          <h2 className="mt-3 font-serif text-3xl">Footballers</h2>
+          <p className="mt-3 text-sm text-[#625b50]">
+            Find football-inspired styles for fans.
+          </p>
+        </Link>
       </section>
 
       <section
