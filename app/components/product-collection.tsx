@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import DashboardLink from "@/app/components/dashboard-link";
 import { supabase } from "@/lib/supabase";
 import {
   clothingSizes,
@@ -145,6 +146,7 @@ export default function ProductCollection({
           <Link href="/footballers" className="hover:text-[#806d53]">
             Footballers
           </Link>
+          <DashboardLink />
           <Link href="/bag" className="underline underline-offset-4">
             Bag ({bagItems.length})
           </Link>

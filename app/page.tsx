@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import DashboardLink from "@/app/components/dashboard-link";
 import { useShoppingBag } from "@/lib/shopping-bag";
 import { supabase } from "@/lib/supabase";
 
@@ -70,12 +71,7 @@ export default function Home() {
         </nav>
 
         <div className="flex items-center gap-4">
-          <Link
-            href="/account"
-            className="text-sm underline underline-offset-4"
-          >
-            Sign in
-          </Link>
+          <DashboardLink />
           <Link
             href="/bag"
             className="rounded-full border border-[#29251f]/25 px-4 py-2 text-sm transition hover:bg-[#29251f] hover:text-white"
