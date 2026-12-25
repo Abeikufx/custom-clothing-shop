@@ -8,6 +8,7 @@ export type RecentOrderItem = {
   product_name: string;
   quantity: number;
   size?: string | null;
+  image_url?: string | null;
 };
 
 export type RecentOrder = {
@@ -22,6 +23,8 @@ export type RecentOrder = {
   order_items: RecentOrderItem[];
 };
 
+const SIZE_OPTIONS = ["S", "M", "L", "XL", "2XL"] as const;
+
 const STATUS_OPTIONS = [
   "pending",
   "processing",
@@ -31,6 +34,14 @@ const STATUS_OPTIONS = [
   "cancelled",
 ] as const;
 
+const PIPELINE_STEPS = [
+  "pending",
+  "processing",
+  "ready",
+  "shipped",
+  "delivered",
+] as const;
+
 const FULFILLMENT_STATUSES = new Set([
   "processing",
   "ready",
@@ -38,13 +49,46 @@ const FULFILLMENT_STATUSES = new Set([
   "delivered",
 ]);
 
-const STATUS_STYLES: Record<string, string> = {
-  pending: "bg-amber-50 text-amber-800 border-amber-200",
-  processing: "bg-sky-50 text-sky-800 border-sky-200",
-  ready: "bg-indigo-50 text-indigo-800 border-indigo-200",
-  shipped: "bg-purple-50 text-purple-800 border-purple-200",
-  delivered: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  cancelled: "bg-rose-50 text-rose-800 border-rose-200",
+const STATUS_META: Record<
+  string,
+  { pill: string; dot: string; border: string; label: string }
+> = {
+  pending: {
+    pill: "bg-amber-500/12 text-amber-900 border-amber-500/30",
+    dot: "bg-amber-500",
+    border: "border-l-amber-500",
+    label: "Pending",
+  },
+  processing: {
+    pill: "bg-sky-500/12 text-sky-900 border-sky-500/30",
+    dot: "bg-sky-500",
+    border: "border-l-sky-500",
+    label: "Processing",
+  },
+  ready: {
+    pill: "bg-indigo-500/12 text-indigo-900 border-indigo-500/30",
+    dot: "bg-indigo-500",
+    border: "border-l-indigo-500",
+    label: "Ready",
+  },
+  shipped: {
+    pill: "bg-violet-500/12 text-violet-900 border-violet-500/30",
+    dot: "bg-violet-500",
+    border: "border-l-violet-500",
+    label: "Shipped",
+  },
+  delivered: {
+    pill: "bg-emerald-500/12 text-emerald-900 border-emerald-500/30",
+    dot: "bg-emerald-500",
+    border: "border-l-emerald-500",
+    label: "Delivered",
+  },
+  cancelled: {
+    pill: "bg-rose-500/12 text-rose-900 border-rose-500/30",
+    dot: "bg-rose-500",
+    border: "border-l-rose-500",
+    label: "Cancelled",
+  },
 };
 
 function canSelectStatus(order: RecentOrder, nextStatus: string) {
@@ -76,6 +120,7 @@ export function AdminDashboardClient({
   const [orders, setOrders] = useState<RecentOrder[]>(initialOrders);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [sizeFilter, setSizeFilter] = useState<string>("all");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -109,13 +154,44 @@ export function AdminDashboardClient({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const statusCounts = useMemo(() => {
+  const summary = useMemo(() => {
     const counts: Record<string, number> = { all: orders.length };
     for (const status of STATUS_OPTIONS) counts[status] = 0;
+
+    let paidCount = 0;
+    let unpaidActionable = 0;
+    let loadedRevenue = 0;
+    const sizeCounts: Record<string, number> = {};
+
     for (const order of orders) {
       counts[order.status] = (counts[order.status] ?? 0) + 1;
+      const paymentStatus = order.payment_status ?? "paid";
+      if (paymentStatus === "paid") paidCount += 1;
+      if (paymentStatus !== "paid" && order.status !== "cancelled") {
+        unpaidActionable += 1;
+      }
+
+      const amount = Number(order.total_amount ?? 0);
+      if (Number.isFinite(amount)) loadedRevenue += amount;
+
+      for (const item of order.order_items) {
+        if (item.size) {
+          sizeCounts[item.size] = (sizeCounts[item.size] ?? 0) + item.quantity;
+        }
+      }
     }
-    return counts;
+
+    const paidRatio =
+      orders.length > 0 ? Math.round((paidCount / orders.length) * 100) : 100;
+
+    return {
+      counts,
+      paidCount,
+      paidRatio,
+      unpaidActionable,
+      loadedRevenue,
+      sizeCounts,
+    };
   }, [orders]);
 
   const filteredOrders = useMemo(() => {
@@ -123,6 +199,9 @@ export function AdminDashboardClient({
     return orders.filter((order) => {
       const matchesStatus =
         statusFilter === "all" || order.status === statusFilter;
+      const matchesSize =
+        sizeFilter === "all" ||
+        order.order_items.some((item) => item.size === sizeFilter);
       const matchesQuery =
         !q ||
         order.id.toLowerCase().includes(q) ||
@@ -131,9 +210,9 @@ export function AdminDashboardClient({
         order.order_items.some((item) =>
           item.product_name.toLowerCase().includes(q)
         );
-      return matchesStatus && matchesQuery;
+      return matchesStatus && matchesSize && matchesQuery;
     });
-  }, [orders, query, statusFilter]);
+  }, [orders, query, statusFilter, sizeFilter]);
 
   const activeOrder = useMemo(
     () => orders.find((o) => o.id === activeOrderId) ?? null,
@@ -182,10 +261,10 @@ export function AdminDashboardClient({
     const { data, error } = await supabase
       .from("orders")
       .select(
-        "id, customer_name, customer_email, total_amount, created_at, status, payment_status, payment_reference, order_items(product_name, quantity, size)"
+        "id, customer_name, customer_email, total_amount, created_at, status, payment_status, payment_reference, order_items(product_name, quantity, size, image_url)"
       )
       .order("created_at", { ascending: false })
-      .limit(15);
+      .limit(20);
 
     if (error) {
       setFeedback({ type: "error", text: error.message });
@@ -306,275 +385,395 @@ export function AdminDashboardClient({
   }
 
   return (
-    <section className="mt-8 rounded-3xl border border-black/10 bg-white p-6 shadow-xs">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <h2 className="font-serif text-2xl">Recent orders</h2>
-          <p className="mt-1 text-xs text-stone-500">
-            Showing {filteredOrders.length} of {orders.length} loaded · Press{" "}
-            <kbd className="rounded border border-black/15 bg-[#f7f3eb] px-1.5 py-0.5 text-[11px]">
-              /
-            </kbd>{" "}
-            to search
-          </p>
+    <div className="mt-8 space-y-6">
+      {/* Editorial Dark Pulse Strip */}
+      <section className="overflow-hidden rounded-3xl border border-[#c8a96e]/25 bg-[#191d16] p-6 text-[#f7f3eb] shadow-lg">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-5">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-[#c8a96e]">
+              Live Ops Pulse
+            </p>
+            <h2 className="mt-1.5 font-serif text-2xl sm:text-3xl">
+              {summary.paidRatio}% of loaded orders settled
+            </h2>
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#c8a96e] to-emerald-400 transition-all duration-500"
+                style={{ width: `${summary.paidRatio}%` }}
+              />
+            </div>
+            <p className="mt-2.5 text-xs text-[#d6cfc2]">
+              {summary.unpaidActionable > 0
+                ? `${summary.unpaidActionable} unpaid order(s) waiting on settlement before fulfillment.`
+                : "No unpaid orders blocking fulfillment right now."}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+              <p className="text-[11px] uppercase tracking-wider text-[#b7afa0]">
+                Batch Volume
+              </p>
+              <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-white">
+                {formatMoney(summary.loadedRevenue)}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+              <p className="text-[11px] uppercase tracking-wider text-[#b7afa0]">
+                Pending Queue
+              </p>
+              <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-amber-300">
+                {summary.counts.pending ?? 0}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+              <p className="text-[11px] uppercase tracking-wider text-[#b7afa0]">
+                In Production
+              </p>
+              <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-sky-300">
+                {(summary.counts.processing ?? 0) + (summary.counts.ready ?? 0)}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+              <p className="text-[11px] uppercase tracking-wider text-[#b7afa0]">
+                2XL Demand
+              </p>
+              <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#e6cb95]">
+                {summary.sizeCounts["2XL"] ?? 0}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Command Deck */}
+      <section className="rounded-3xl border border-black/10 bg-white p-6 shadow-xs">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 className="font-serif text-2xl">Orders command deck</h2>
+            <p className="mt-1 text-xs text-stone-500">
+              Showing {filteredOrders.length} of {orders.length} loaded · Press{" "}
+              <kbd className="rounded border border-black/15 bg-[#f7f3eb] px-1.5 py-0.5 text-[11px]">
+                /
+              </kbd>{" "}
+              to search · Click any row for drawer
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-black/10 bg-[#f4efe6] p-1.5">
+            <div className="relative">
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search customer, item, ID..."
+                className="w-56 rounded-xl border border-black/10 bg-white px-3.5 py-2 pr-7 text-sm outline-none transition focus:border-[#191d16]"
+              />
+              {query && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setQuery("")}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-stone-500 hover:text-black"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={exportCsv}
+              className="rounded-xl bg-white px-3.5 py-2 text-xs font-medium text-[#29251f] transition hover:bg-[#191d16] hover:text-white"
+            >
+              Export CSV
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void refreshOrders()}
+              disabled={refreshing}
+              className="rounded-xl bg-white px-3.5 py-2 text-xs font-medium text-[#29251f] transition hover:bg-[#191d16] hover:text-white disabled:opacity-50"
+            >
+              {refreshing ? "Syncing..." : "Refresh"}
+            </button>
+
+            <Link
+              href="/admin/orders"
+              className="rounded-xl bg-[#191d16] px-4 py-2 text-xs font-medium text-[#f7f3eb] transition hover:bg-[#2f3729]"
+            >
+              Full orders view
+            </Link>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
-            <input
-              ref={searchInputRef}
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search customer, item, or ID..."
-              className="w-60 rounded-full border border-black/15 bg-[#faf8f4] px-4 py-2 pr-8 text-sm outline-none transition focus:border-[#343d30] focus:bg-white"
-            />
-            {query && (
+        {/* Status & Size Filter Pills */}
+        <div className="mt-4 flex flex-col gap-3 border-t border-black/5 pt-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-wrap gap-1.5">
+            {(["all", ...STATUS_OPTIONS] as const).map((status) => {
+              const active = statusFilter === status;
+              const meta = STATUS_META[status];
+              return (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => setStatusFilter(status)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs capitalize transition ${
+                    active
+                      ? "bg-[#191d16] text-[#f7f3eb] shadow-xs"
+                      : "bg-[#f7f3eb] text-[#6b655c] hover:bg-[#ece6da] hover:text-[#29251f]"
+                  }`}
+                >
+                  {status !== "all" && meta && (
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        active ? "bg-[#c8a96e]" : meta.dot
+                      }`}
+                    />
+                  )}
+                  <span>{status}</span>
+                  <span
+                    className={`rounded-full px-1.5 text-[10px] tabular-nums ${
+                      active ? "bg-white/15 text-white" : "bg-black/5 text-stone-600"
+                    }`}
+                  >
+                    {summary.counts[status] ?? 0}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-[11px] uppercase tracking-wider text-stone-400">
+              Size
+            </span>
+            {(["all", ...SIZE_OPTIONS] as const).map((sz) => {
+              const active = sizeFilter === sz;
+              return (
+                <button
+                  key={sz}
+                  type="button"
+                  onClick={() => setSizeFilter(sz)}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                    active
+                      ? "bg-[#c8a96e] text-[#191d16]"
+                      : "border border-black/10 bg-[#faf8f4] text-stone-600 hover:border-black/25"
+                  }`}
+                >
+                  {sz === "all" ? "All" : sz}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Bulk Bar */}
+        {selectedIds.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#c8a96e]/40 bg-[#191d16] px-4 py-3 text-sm text-[#f7f3eb]">
+            <span className="font-medium">
+              <span className="font-mono text-[#e6cb95]">
+                {selectedIds.length}
+              </span>{" "}
+              order(s) selected
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {(["processing", "ready", "shipped", "delivered"] as const).map(
+                (nextStatus) => (
+                  <button
+                    key={nextStatus}
+                    type="button"
+                    disabled={bulkUpdating}
+                    onClick={() => void handleBulkStatus(nextStatus)}
+                    className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs capitalize transition hover:bg-[#c8a96e] hover:text-[#191d16] disabled:opacity-50"
+                  >
+                    Mark {nextStatus}
+                  </button>
+                )
+              )}
               <button
                 type="button"
-                aria-label="Clear search"
-                onClick={() => setQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-stone-500 hover:text-black"
+                onClick={() => setSelectedIds([])}
+                className="px-2 py-1 text-xs text-[#c8a96e] underline underline-offset-4"
               >
-                ×
+                Clear
               </button>
-            )}
+            </div>
           </div>
+        )}
 
-          <button
-            type="button"
-            onClick={exportCsv}
-            className="rounded-full border border-black/15 px-3.5 py-2 text-xs font-medium transition hover:bg-[#f7f3eb]"
+        {feedback && (
+          <p
+            role="status"
+            className={`mt-4 rounded-2xl px-4 py-2.5 text-sm ${
+              feedback.type === "error"
+                ? "border border-rose-200 bg-rose-50 text-rose-800"
+                : "border border-emerald-200 bg-emerald-50 text-emerald-800"
+            }`}
           >
-            Export CSV
-          </button>
+            {feedback.text}
+          </p>
+        )}
 
-          <button
-            type="button"
-            onClick={() => void refreshOrders()}
-            disabled={refreshing}
-            className="rounded-full border border-black/15 px-3.5 py-2 text-xs font-medium transition hover:bg-[#f7f3eb] disabled:opacity-50"
-          >
-            {refreshing ? "Syncing..." : "Refresh"}
-          </button>
-
-          <Link
-            href="/admin/orders"
-            className="rounded-full bg-[#343d30] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#252c22]"
-          >
-            Full orders view
-          </Link>
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {(["all", ...STATUS_OPTIONS] as const).map((status) => {
-          const active = statusFilter === status;
-          return (
-            <button
-              key={status}
-              type="button"
-              onClick={() => setStatusFilter(status)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs capitalize transition ${
-                active
-                  ? "bg-[#29251f] text-white"
-                  : "bg-[#f7f3eb] text-[#6b655c] hover:bg-[#eee8dd] hover:text-[#29251f]"
-              }`}
-            >
-              <span>{status}</span>
-              <span
-                className={`rounded-full px-1.5 py-0.2 text-[10px] ${
-                  active ? "bg-white/20 text-white" : "bg-black/5 text-stone-600"
-                }`}
-              >
-                {statusCounts[status] ?? 0}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {selectedIds.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#343d30]/20 bg-[#f7f3eb] px-4 py-3 text-sm">
-          <span className="font-medium">
-            {selectedIds.length} order(s) selected
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            {(["processing", "ready", "shipped", "delivered"] as const).map(
-              (nextStatus) => (
-                <button
-                  key={nextStatus}
-                  type="button"
-                  disabled={bulkUpdating}
-                  onClick={() => void handleBulkStatus(nextStatus)}
-                  className="rounded-full bg-white px-3 py-1 text-xs capitalize shadow-2xs transition hover:bg-[#29251f] hover:text-white disabled:opacity-50"
-                >
-                  Mark {nextStatus}
-                </button>
-              )
-            )}
-            <button
-              type="button"
-              onClick={() => setSelectedIds([])}
-              className="px-2 py-1 text-xs text-stone-600 underline underline-offset-4"
-            >
-              Clear
-            </button>
-          </div>
-        </div>
-      )}
-
-      {feedback && (
-        <p
-          role="status"
-          className={`mt-4 rounded-2xl px-4 py-2.5 text-sm ${
-            feedback.type === "error"
-              ? "bg-red-50 text-red-700"
-              : "bg-emerald-50 text-emerald-800"
-          }`}
-        >
-          {feedback.text}
-        </p>
-      )}
-
-      <div className="mt-5 overflow-x-auto">
-        <table className="w-full min-w-[760px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-black/10 text-xs uppercase tracking-wider text-stone-500">
-              <th className="w-10 py-3">
-                <input
-                  type="checkbox"
-                  aria-label="Select all visible orders"
-                  checked={allFilteredSelected}
-                  onChange={toggleSelectAll}
-                  className="rounded border-black/25"
-                />
-              </th>
-              <th className="py-3 font-medium">Order</th>
-              <th className="py-3 font-medium">Customer</th>
-              <th className="py-3 font-medium">Items</th>
-              <th className="py-3 font-medium">Total</th>
-              <th className="py-3 font-medium">Payment</th>
-              <th className="py-3 font-medium">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredOrders.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="py-10 text-center text-stone-500">
-                  No orders match your current filter.
-                </td>
+        {/* Table */}
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full min-w-[780px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-black/10 text-[11px] uppercase tracking-wider text-stone-500">
+                <th className="w-10 py-3">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all visible orders"
+                    checked={allFilteredSelected}
+                    onChange={toggleSelectAll}
+                    className="rounded border-black/25"
+                  />
+                </th>
+                <th className="py-3 font-medium">Order</th>
+                <th className="py-3 font-medium">Customer</th>
+                <th className="py-3 font-medium">Items</th>
+                <th className="py-3 font-medium">Total</th>
+                <th className="py-3 font-medium">Payment</th>
+                <th className="py-3 font-medium">Status</th>
               </tr>
-            ) : (
-              filteredOrders.map((order) => {
-                const paymentStatus = order.payment_status ?? "paid";
-                const badgeStyle =
-                  STATUS_STYLES[order.status] ??
-                  "bg-stone-100 text-stone-700 border-stone-200";
+            </thead>
+            <tbody className="divide-y divide-black/5">
+              {filteredOrders.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-12 text-center text-stone-500">
+                    No orders match your current filters.
+                  </td>
+                </tr>
+              ) : (
+                filteredOrders.map((order) => {
+                  const paymentStatus = order.payment_status ?? "paid";
+                  const meta = STATUS_META[order.status] ?? STATUS_META.pending;
 
-                return (
-                  <tr
-                    key={order.id}
-                    onClick={() => setActiveOrderId(order.id)}
-                    className="cursor-pointer border-b border-black/5 transition hover:bg-[#faf8f4] last:border-0"
-                  >
-                    <td
-                      className="py-4"
-                      onClick={(e) => e.stopPropagation()}
+                  return (
+                    <tr
+                      key={order.id}
+                      onClick={() => setActiveOrderId(order.id)}
+                      className={`group cursor-pointer border-l-4 ${meta.border} transition hover:-translate-y-[1px] hover:bg-[#faf7f1] hover:shadow-xs`}
                     >
-                      <input
-                        type="checkbox"
-                        aria-label={`Select order ${order.id}`}
-                        checked={selectedIds.includes(order.id)}
-                        onChange={() => toggleRowSelection(order.id)}
-                        className="rounded border-black/25"
-                      />
-                    </td>
-                    <td
-                      className="py-4 font-mono text-xs"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => void copyOrderId(order.id)}
-                        title="Copy full order ID"
-                        className="inline-flex items-center gap-1.5 rounded-md bg-[#f7f3eb] px-2 py-1 hover:bg-[#ece6da]"
+                      <td
+                        className="py-4 pl-2"
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        <span>{order.id.slice(0, 8)}…</span>
-                        <span className="text-[10px] text-stone-500">
-                          {copiedId === order.id ? "Copied" : "Copy"}
-                        </span>
-                      </button>
-                    </td>
-                    <td className="py-4">
-                      <div className="font-medium">
-                        {order.customer_name || "Customer"}
-                      </div>
-                      {order.customer_email && (
-                        <div className="text-xs text-stone-500">
-                          {order.customer_email}
+                        <input
+                          type="checkbox"
+                          aria-label={`Select order ${order.id}`}
+                          checked={selectedIds.includes(order.id)}
+                          onChange={() => toggleRowSelection(order.id)}
+                          className="rounded border-black/25"
+                        />
+                      </td>
+                      <td
+                        className="py-4 font-mono text-xs"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => void copyOrderId(order.id)}
+                          title="Copy full order ID"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-black/10 bg-[#f7f3eb] px-2.5 py-1 transition group-hover:border-black/20 hover:bg-[#ece6da]"
+                        >
+                          <span>{order.id.slice(0, 8)}…</span>
+                          <span className="text-[10px] text-stone-500">
+                            {copiedId === order.id ? "Copied" : "Copy"}
+                          </span>
+                        </button>
+                      </td>
+                      <td className="py-4">
+                        <div className="font-medium text-[#191d16]">
+                          {order.customer_name || "Customer"}
                         </div>
-                      )}
-                    </td>
-                    <td className="max-w-xs py-4 text-stone-700">
-                      {order.order_items
-                        .map(
-                          (item) =>
-                            `${item.quantity} × ${item.product_name}${
-                              item.size ? ` (${item.size})` : ""
-                            }`
-                        )
-                        .join(", ")}
-                    </td>
-                    <td className="py-4 font-medium">
-                      {formatMoney(order.total_amount)}
-                    </td>
-                    <td className="py-4">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-1 text-xs capitalize ${
-                          paymentStatus === "paid"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : paymentStatus === "failed"
-                              ? "bg-rose-50 text-rose-700"
-                              : "bg-amber-50 text-amber-700"
-                        }`}
+                        {order.customer_email && (
+                          <div className="text-xs text-stone-500">
+                            {order.customer_email}
+                          </div>
+                        )}
+                      </td>
+                      <td className="max-w-xs py-4 text-stone-700">
+                        <div className="flex flex-wrap gap-1.5">
+                          {order.order_items.map((item, idx) => (
+                            <span
+                              key={`${item.product_name}-${idx}`}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#f4efe6] px-2.5 py-0.5 text-xs"
+                            >
+                              <span className="font-medium">
+                                {item.quantity}×
+                              </span>
+                              <span>{item.product_name}</span>
+                              {item.size && (
+                                <span className="rounded bg-[#191d16] px-1.5 py-0.2 text-[10px] font-semibold text-[#e6cb95]">
+                                  {item.size}
+                                </span>
+                              )}
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+                      <td className="py-4 font-mono text-xs font-semibold tabular-nums">
+                        {formatMoney(order.total_amount)}
+                      </td>
+                      <td className="py-4">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs capitalize ${
+                            paymentStatus === "paid"
+                              ? "bg-emerald-50 text-emerald-800"
+                              : paymentStatus === "failed"
+                                ? "bg-rose-50 text-rose-800"
+                                : "bg-amber-50 text-amber-800"
+                          }`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              paymentStatus === "paid"
+                                ? "bg-emerald-500"
+                                : paymentStatus === "failed"
+                                  ? "bg-rose-500"
+                                  : "bg-amber-500"
+                            }`}
+                          />
+                          {paymentStatus}
+                        </span>
+                      </td>
+                      <td
+                        className="py-4 pr-2"
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        {paymentStatus}
-                      </span>
-                    </td>
-                    <td
-                      className="py-4"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <select
-                        aria-label={`Status for order ${order.id}`}
-                        value={order.status}
-                        disabled={updatingId === order.id}
-                        onChange={(e) =>
-                          void handleStatusChange(order.id, e.target.value)
-                        }
-                        className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize outline-none disabled:opacity-50 ${badgeStyle}`}
-                      >
-                        {STATUS_OPTIONS.filter((status) =>
-                          canSelectStatus(order, status)
-                        ).map((status) => (
-                          <option key={status} value={status}>
-                            {status}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+                        <select
+                          aria-label={`Status for order ${order.id}`}
+                          value={order.status}
+                          disabled={updatingId === order.id}
+                          onChange={(e) =>
+                            void handleStatusChange(order.id, e.target.value)
+                          }
+                          className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize outline-none transition disabled:opacity-50 ${meta.pill}`}
+                        >
+                          {STATUS_OPTIONS.filter((status) =>
+                            canSelectStatus(order, status)
+                          ).map((status) => (
+                            <option key={status} value={status}>
+                              {status}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
+      {/* Slide-Over Order Drawer */}
       {activeOrder && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/35 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-[2px]"
           onClick={() => setActiveOrderId(null)}
         >
           <aside
@@ -582,11 +781,11 @@ export function AdminDashboardClient({
             className="flex h-full w-full max-w-md flex-col justify-between bg-[#f7f3eb] p-6 text-[#29251f] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div>
+            <div className="overflow-y-auto pr-1">
               <div className="flex items-start justify-between gap-4 border-b border-black/10 pb-4">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
-                    Order details
+                  <p className="text-[11px] uppercase tracking-[0.22em] text-[#806d53]">
+                    Order Dossier
                   </p>
                   <h3 className="mt-1 font-serif text-2xl">
                     {activeOrder.customer_name || "Customer"}
@@ -598,16 +797,51 @@ export function AdminDashboardClient({
                 <button
                   type="button"
                   onClick={() => setActiveOrderId(null)}
-                  className="rounded-full border border-black/15 bg-white px-3 py-1 text-xs"
+                  className="rounded-full border border-black/15 bg-white px-3 py-1 text-xs font-medium transition hover:bg-[#191d16] hover:text-white"
                 >
                   Close
                 </button>
               </div>
 
-              <dl className="mt-5 space-y-3 rounded-2xl bg-white p-4 text-sm">
+              {/* Fulfillment Stepper */}
+              <div className="mt-5 rounded-2xl border border-black/10 bg-white p-4">
+                <p className="text-[11px] uppercase tracking-wider text-stone-500">
+                  Fulfillment pipeline
+                </p>
+                <div className="mt-3 grid grid-cols-5 gap-1.5">
+                  {PIPELINE_STEPS.map((step, index) => {
+                    const currentIdx = PIPELINE_STEPS.indexOf(
+                      activeOrder.status as (typeof PIPELINE_STEPS)[number]
+                    );
+                    const reached =
+                      activeOrder.status !== "cancelled" &&
+                      currentIdx >= index;
+                    return (
+                      <div key={step} className="text-center">
+                        <div
+                          className={`h-1.5 rounded-full ${
+                            reached ? "bg-[#191d16]" : "bg-black/10"
+                          }`}
+                        />
+                        <span
+                          className={`mt-1.5 block text-[10px] capitalize ${
+                            reached
+                              ? "font-semibold text-[#191d16]"
+                              : "text-stone-400"
+                          }`}
+                        >
+                          {step}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <dl className="mt-4 space-y-2.5 rounded-2xl border border-black/10 bg-white p-4 text-sm">
                 <div className="flex justify-between gap-4">
                   <dt className="text-stone-500">Total</dt>
-                  <dd className="font-medium">
+                  <dd className="font-mono font-semibold">
                     {formatMoney(activeOrder.total_amount)}
                   </dd>
                 </div>
@@ -627,21 +861,37 @@ export function AdminDashboardClient({
                 )}
               </dl>
 
-              <div className="mt-5 rounded-2xl bg-white p-4">
-                <h4 className="text-xs font-medium uppercase tracking-wider text-stone-500">
+              <div className="mt-4 rounded-2xl border border-black/10 bg-white p-4">
+                <h4 className="text-[11px] font-medium uppercase tracking-wider text-stone-500">
                   Line items
                 </h4>
                 <ul className="mt-3 divide-y divide-black/5 text-sm">
                   {activeOrder.order_items.map((item, idx) => (
                     <li
                       key={`${item.product_name}-${idx}`}
-                      className="flex items-center justify-between py-2.5"
+                      className="flex items-center justify-between gap-3 py-2.5"
                     >
-                      <span>
-                        {item.quantity} × {item.product_name}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-[#f7f3eb]">
+                          <img
+                            src={item.image_url || "/IMG_9221.PNG"}
+                            alt={item.product_name}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <div>
+                          <div className="font-medium">
+                            {item.quantity} × {item.product_name}
+                          </div>
+                          {item.size && (
+                            <div className="text-xs text-stone-500">
+                              Size {item.size}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                       {item.size && (
-                        <span className="rounded-full bg-[#f7f3eb] px-2.5 py-0.5 text-xs font-medium">
+                        <span className="rounded-md bg-[#191d16] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#e6cb95]">
                           {item.size}
                         </span>
                       )}
@@ -651,17 +901,17 @@ export function AdminDashboardClient({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-black/10 pt-4">
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-black/10 pt-4">
               <Link
                 href="/admin/orders"
                 className="text-sm underline underline-offset-4"
               >
-                Open in full orders view
+                Full orders view
               </Link>
               <button
                 type="button"
                 onClick={() => void copyOrderId(activeOrder.id)}
-                className="rounded-full bg-[#343d30] px-4 py-2 text-xs font-medium text-white"
+                className="rounded-full bg-[#191d16] px-4 py-2 text-xs font-medium text-[#f7f3eb] transition hover:bg-[#2f3729]"
               >
                 {copiedId === activeOrder.id ? "Copied ID" : "Copy ID"}
               </button>
@@ -669,6 +919,6 @@ export function AdminDashboardClient({
           </aside>
         </div>
       )}
-    </section>
+    </div>
   );
 }
