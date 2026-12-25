@@ -15,28 +15,28 @@ export function BrandLogo({
 }: BrandLogoProps) {
   const frameSize =
     size === "sm"
-      ? "h-11 w-24 rounded-xl"
+      ? "h-9 w-20 sm:h-10 sm:w-24"
       : size === "md"
-        ? "h-14 w-28 rounded-2xl"
-        : "h-16 w-32 sm:h-20 sm:w-40 rounded-2xl";
+        ? "h-10 w-24 sm:h-12 sm:w-28"
+        : "h-11 w-24 sm:h-16 sm:w-36";
 
   const textSize =
     size === "sm"
-      ? "text-lg"
+      ? "text-base"
       : size === "md"
-        ? "text-xl"
-        : "text-2xl sm:text-3xl";
+        ? "text-lg sm:text-xl"
+        : "text-xl sm:text-3xl";
 
   return (
     <Link
       href="/"
       aria-label="MARS & CO. Home"
-      className={`inline-flex shrink-0 items-center gap-3 ${className}`}
+      className={`inline-flex shrink-0 items-center gap-2.5 ${className}`}
     >
       <img
         src={src}
         alt="MARS & CO."
-        className={`${frameSize} border border-[#29251f]/15 bg-white object-contain p-1 shadow-sm`}
+        className={`${frameSize} rounded-lg object-contain mix-blend-multiply`}
       />
       {showWordmark && (
         <span className={`font-serif tracking-tight ${textSize}`}>
