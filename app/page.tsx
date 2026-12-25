@@ -8,6 +8,7 @@ import StorefrontMobileMenu from "@/app/components/storefront-mobile-menu";
 import { useShoppingBag } from "@/lib/shopping-bag";
 import { supabase } from "@/lib/supabase";
 import { CartIcon } from "@/app/components/CartIcon";
+import { BrandLogo } from "@/app/components/brand-logo";
 
 type FeaturedProduct = {
   id: string;
@@ -122,9 +123,7 @@ export default function Home() {
       {/* Main Header */}
       <header className="border-b border-[#29251f]/10 bg-[#f7f3eb]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4 sm:px-10">
-          <Link href="/" className="shrink-0 font-serif text-2xl tracking-tight">
-            MARS &amp; <span className="italic">CO.</span>
-          </Link>
+          <BrandLogo src="/logo.jpeg" />
 
           {/* Desktop Search Bar */}
           <form
@@ -219,7 +218,7 @@ export default function Home() {
           onMouseLeave={() => setIsPaused(false)}
           className={`relative overflow-hidden rounded-[2rem] transition-colors duration-500 ${slide.bgClass}`}
         >
-          <div className="grid min-h-[360px] items-center gap-8 px-8 py-12 sm:px-14 md:grid-cols-[1.2fr_0.8fr]">
+          <div className="grid min-h-[360px] items-center gap-8 px-12 py-12 sm:px-16 md:grid-cols-[1.2fr_0.8fr]">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.2em]">
                 <span className="h-2 w-2 rounded-full bg-[#ded3c1]" />
@@ -397,9 +396,7 @@ export default function Home() {
 
       <footer className="mt-16 border-t border-[#29251f]/10 px-6 py-8 sm:px-10">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 text-sm text-[#6b655c] sm:flex-row sm:items-center sm:justify-between">
-          <Link href="/" className="font-serif text-lg text-[#29251f]">
-            MARS &amp; CO.
-          </Link>
+          <BrandLogo src="/logo.jpeg" size="sm" />
           <p>© 2026 MARS &amp; CO.</p>
         </div>
       </footer>
