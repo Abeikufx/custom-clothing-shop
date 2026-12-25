@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { connection } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { SignOutButton } from "../components/SignOutButton";
 import {
@@ -17,8 +16,6 @@ type AdminDashboardStats = {
 };
 
 async function AdminDashboardContent() {
-  await connection();
-
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
@@ -28,54 +25,57 @@ async function AdminDashboardContent() {
     redirect("/account");
   }
 
-  const { data: profile, error } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role")
     .eq("id", user.id)
     .single();
 
-  if (error || profile?.role !== "admin") {
+  if (profileError || profile?.role !== "admin") {
     redirect("/dashboard");
   }
 
-  const { data: statsData, error: statsError } = await supabase
+  const { data: statsData } = await supabase
     .rpc("get_admin_dashboard_stats")
     .single();
 
-  if (statsError || !statsData) {
-    throw new Error(
-      `Could not load admin dashboard statistics: ${statsError?.message ?? "No data returned."}`
-    );
-  }
+  const stats = (statsData ?? {
+    orders_today: 0,
+    revenue_this_month: 0,
+    products_listed: 0,
+    customers: 0,
+  }) as AdminDashboardStats;
 
-  const stats = statsData as AdminDashboardStats;
-
-  const { data: orders, error: ordersError } = await supabase
+  const { data: orders } = await supabase
     .from("orders")
     .select(
-      "id, customer_name, customer_email, total_amount, created_at, status, payment_status, payment_reference, order_items(product_name, quantity, size, image_url)"
+      "id, customer_name, customer_email, total_amount, created_at, status, payment_status, payment_reference, order_items(product_name, quantity, image_url)"
     )
     .order("created_at", { ascending: false })
     .limit(20);
 
-  if (ordersError) {
-    throw new Error(`Could not load recent orders: ${ordersError.message}`);
-  }
+  const normalizedOrders: RecentOrder[] = (orders ?? []).map((order) => ({
+    ...order,
+    order_items: (order.order_items ?? []).map((item) => ({
+      ...item,
+      size: null,
+    })),
+  }));
 
   const dashboardStats: Array<[string, string]> = [
-    ["Orders today", Number(stats.orders_today).toLocaleString()],
+    ["Orders today", Number(stats.orders_today ?? 0).toLocaleString()],
     [
       "Revenue this month",
-      `GHS ${Number(stats.revenue_this_month).toFixed(2)}`,
+      `GHS ${Number(stats.revenue_this_month ?? 0).toFixed(2)}`,
     ],
-    ["Products listed", Number(stats.products_listed).toLocaleString()],
-    ["Customers", Number(stats.customers).toLocaleString()],
+    ["Products listed", Number(stats.products_listed ?? 0).toLocaleString()],
+    ["Customers", Number(stats.customers ?? 0).toLocaleString()],
   ];
 
   return (
     <AdminDashboardShell
       stats={dashboardStats}
-      initialOrders={(orders ?? []) as RecentOrder[]}
+      initialOrders={normalizedOrders}
       headerActions={
         <>
           <Link
