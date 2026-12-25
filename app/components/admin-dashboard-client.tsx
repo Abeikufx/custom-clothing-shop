@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 export type RecentOrderItem = {
@@ -23,7 +23,7 @@ export type RecentOrder = {
   order_items: RecentOrderItem[];
 };
 
-export type ThemeMode = "light" | "dark";
+type ThemeMode = "light" | "dark";
 
 const THEME_STORAGE_KEY = "admin_dashboard_theme";
 
@@ -128,176 +128,12 @@ function formatMoney(value: number | string | null | undefined) {
   return Number.isFinite(num) ? `GHS ${num.toFixed(2)}` : String(value);
 }
 
-export function AdminDashboardShell({
-  stats,
-  initialOrders,
-  headerActions,
-}: {
-  stats: Array<[string, string]>;
-  initialOrders: RecentOrder[];
-  headerActions: ReactNode;
-}) {
-  const [theme, setTheme] = useState<ThemeMode>("dark");
-  const isDark = theme === "dark";
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === "dark" || saved === "light") {
-        setTheme(saved);
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    const body = document.body;
-    const prevRootTheme = root.dataset.theme;
-    const prevRootColorScheme = root.style.colorScheme;
-    const prevBodyBg = body.style.backgroundColor;
-    const prevBodyColor = body.style.color;
-
-    root.dataset.theme = theme;
-    root.classList.toggle("dark", isDark);
-    root.style.colorScheme = isDark ? "dark" : "light";
-    body.style.backgroundColor = isDark ? "#090c08" : "#f7f3eb";
-    body.style.color = isDark ? "#f3efe6" : "#29251f";
-
-    return () => {
-      if (prevRootTheme) {
-        root.dataset.theme = prevRootTheme;
-      } else {
-        delete root.dataset.theme;
-      }
-      root.classList.remove("dark");
-      root.style.colorScheme = prevRootColorScheme;
-      body.style.backgroundColor = prevBodyBg;
-      body.style.color = prevBodyColor;
-    };
-  }, [theme, isDark]);
-
-  function updateTheme(next: ThemeMode) {
-    setTheme(next);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Ignore storage access errors
-    }
-  }
-
-  return (
-    <main
-      data-theme={theme}
-      style={{ colorScheme: isDark ? "dark" : "light" }}
-      className={`min-h-screen w-full px-6 py-8 transition-colors duration-300 sm:px-10 ${
-        isDark
-          ? "bg-[#090c08] text-[#f3efe6]"
-          : "bg-[#f7f3eb] text-[#29251f]"
-      }`}
-    >
-      <div className="mx-auto max-w-6xl">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p
-              className={`text-xs uppercase tracking-[0.2em] ${
-                isDark ? "text-[#c8a96e]" : "text-[#806d53]"
-              }`}
-            >
-              Store administration
-            </p>
-            <h1 className="mt-2 font-serif text-4xl">Admin overview</h1>
-          </div>
-
-          <div
-            className={`flex flex-wrap items-center gap-5 ${
-              isDark
-                ? "[&_a]:text-[#e6cb95] [&_a:hover]:text-white [&_button]:rounded-full [&_button]:border [&_button]:border-white/15 [&_button]:bg-[#151a13] [&_button]:px-3.5 [&_button]:py-1.5 [&_button]:text-xs [&_button]:text-[#f3efe6]"
-                : "[&_a]:text-[#29251f]"
-            }`}
-          >
-            {headerActions}
-
-            <div
-              role="group"
-              aria-label="Dashboard theme"
-              className={`inline-flex rounded-full border p-0.5 text-xs ${
-                isDark
-                  ? "border-white/15 bg-[#151a13]"
-                  : "border-black/15 bg-white"
-              }`}
-            >
-              {(["light", "dark"] as const).map((mode) => {
-                const active = theme === mode;
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => updateTheme(mode)}
-                    className={`rounded-full px-3 py-1 font-medium capitalize transition ${
-                      active
-                        ? isDark
-                          ? "bg-[#c8a96e] text-[#141812]"
-                          : "bg-[#191d16] text-[#f7f3eb]"
-                        : isDark
-                          ? "text-[#c7c0b2] hover:text-white"
-                          : "text-[#6b655c] hover:text-[#29251f]"
-                    }`}
-                  >
-                    {mode}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </header>
-
-        <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map(([label, value]) => (
-            <article
-              key={label}
-              className={`rounded-2xl border p-5 transition-colors ${
-                isDark
-                  ? "border-white/10 bg-[#151a13] text-[#f3efe6]"
-                  : "border-black/5 bg-white text-[#29251f]"
-              }`}
-            >
-              <p
-                className={`text-sm ${
-                  isDark ? "text-[#a9a295]" : "text-stone-500"
-                }`}
-              >
-                {label}
-              </p>
-              <p className="mt-3 font-serif text-3xl">{value}</p>
-            </article>
-          ))}
-        </section>
-
-        <AdminDashboardClient
-          initialOrders={initialOrders}
-          theme={theme}
-          onThemeChange={updateTheme}
-        />
-      </div>
-    </main>
-  );
-}
-
 export function AdminDashboardClient({
   initialOrders,
-  theme: controlledTheme,
-  onThemeChange,
 }: {
   initialOrders: RecentOrder[];
-  theme?: ThemeMode;
-  onThemeChange?: (next: ThemeMode) => void;
 }) {
-  const [internalTheme, setInternalTheme] = useState<ThemeMode>("dark");
-  const theme = controlledTheme ?? internalTheme;
-  const isDark = theme === "dark";
-
+  const [theme, setTheme] = useState<ThemeMode>("light");
   const [orders, setOrders] = useState<RecentOrder[]>(initialOrders);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -314,25 +150,21 @@ export function AdminDashboardClient({
   } | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const isDark = theme === "dark";
 
   useEffect(() => {
-    if (controlledTheme !== undefined) return;
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
       if (saved === "dark" || saved === "light") {
-        setInternalTheme(saved);
+        setTheme(saved);
       }
     } catch {
       // Ignore storage access errors
     }
-  }, [controlledTheme]);
+  }, []);
 
   function updateTheme(next: ThemeMode) {
-    if (onThemeChange) {
-      onThemeChange(next);
-      return;
-    }
-    setInternalTheme(next);
+    setTheme(next);
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
@@ -591,21 +423,53 @@ export function AdminDashboardClient({
   }
 
   return (
-    <div className="mt-8 space-y-6">
-      <section className="overflow-hidden rounded-3xl border border-[#c8a96e]/25 bg-[#191d16] p-6 text-[#f7f3eb] shadow-lg">
+    <div
+      style={{ colorScheme: isDark ? "dark" : "light" }}
+      className={`mt-8 space-y-6 rounded-[2rem] p-4 transition-colors duration-300 sm:p-6 ${
+        isDark
+          ? "border border-white/10 bg-[#0d100c] text-[#f3efe6] shadow-2xl"
+          : "border border-black/5 bg-[#f7f3eb]/60 text-[#29251f]"
+      }`}
+    >
+      {/* Editorial Dark Pulse Strip */}
+      <section
+        className={`overflow-hidden rounded-3xl border p-6 shadow-lg ${
+          isDark
+            ? "border-[#c8a96e]/35 bg-[#151a13] text-[#f7f3eb]"
+            : "border-[#c8a96e]/25 bg-[#191d16] text-[#f7f3eb]"
+        }`}
+      >
         <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5">
             <div className="flex items-center justify-between gap-3">
               <p className="text-[11px] uppercase tracking-[0.24em] text-[#c8a96e]">
                 Live Ops Pulse
               </p>
-              <button
-                type="button"
-                onClick={() => updateTheme(isDark ? "light" : "dark")}
-                className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-[#e6cb95] transition hover:bg-[#c8a96e] hover:text-[#141812]"
+
+              {/* Light / Dark Mode Switch */}
+              <div
+                role="group"
+                aria-label="Dashboard theme"
+                className="inline-flex rounded-full border border-white/15 bg-black/35 p-0.5 text-[11px]"
               >
-                {isDark ? "Switch to Light" : "Switch to Dark"}
-              </button>
+                {(["light", "dark"] as const).map((mode) => {
+                  const active = theme === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => updateTheme(mode)}
+                      className={`rounded-full px-3 py-1 font-medium capitalize transition ${
+                        active
+                          ? "bg-[#c8a96e] text-[#141812]"
+                          : "text-[#c7c0b2] hover:text-white"
+                      }`}
+                    >
+                      {mode}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <h2 className="mt-2 font-serif text-2xl sm:text-3xl">
@@ -661,6 +525,7 @@ export function AdminDashboardClient({
         </div>
       </section>
 
+      {/* Main Command Deck */}
       <section
         className={`rounded-3xl border p-6 transition-colors ${
           isDark
@@ -764,6 +629,7 @@ export function AdminDashboardClient({
           </div>
         </div>
 
+        {/* Status & Size Filter Pills */}
         <div
           className={`mt-4 flex flex-col gap-3 border-t pt-4 md:flex-row md:items-center md:justify-between ${
             isDark ? "border-white/10" : "border-black/5"
@@ -848,6 +714,7 @@ export function AdminDashboardClient({
           </div>
         </div>
 
+        {/* Bulk Bar */}
         {selectedIds.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#c8a96e]/40 bg-[#191d16] px-4 py-3 text-sm text-[#f7f3eb]">
             <span className="font-medium">
@@ -898,6 +765,7 @@ export function AdminDashboardClient({
           </p>
         )}
 
+        {/* Table */}
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[780px] text-left text-sm">
             <thead>
@@ -1106,6 +974,7 @@ export function AdminDashboardClient({
         </div>
       </section>
 
+      {/* Slide-Over Order Drawer */}
       {activeOrder && (
         <div
           className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
@@ -1154,6 +1023,7 @@ export function AdminDashboardClient({
                 </button>
               </div>
 
+              {/* Fulfillment Stepper */}
               <div
                 className={`mt-5 rounded-2xl border p-4 ${
                   isDark

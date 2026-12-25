@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { SignOutButton } from "../components/SignOutButton";
 import {
-  AdminDashboardShell,
+  AdminDashboardClient,
   type RecentOrder,
 } from "../components/admin-dashboard-client";
 
@@ -16,7 +16,21 @@ type AdminDashboardStats = {
   customers: number | string;
 };
 
-async function AdminDashboardContent() {
+export default function AdminPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+          Loading admin dashboard...
+        </main>
+      }
+    >
+      <AdminDashboard />
+    </Suspense>
+  );
+}
+
+async function AdminDashboard() {
   await connection();
 
   const supabase = await createSupabaseServerClient();
@@ -53,16 +67,16 @@ async function AdminDashboardContent() {
   const { data: orders, error: ordersError } = await supabase
     .from("orders")
     .select(
-      "id, customer_name, customer_email, total_amount, created_at, status, payment_status, payment_reference, order_items(product_name, quantity, size, image_url)"
+      "id, customer_name, status, payment_status, payment_reference, order_items(product_name, quantity)"
     )
     .order("created_at", { ascending: false })
-    .limit(20);
+    .limit(10);
 
   if (ordersError) {
     throw new Error(`Could not load recent orders: ${ordersError.message}`);
   }
 
-  const dashboardStats: Array<[string, string]> = [
+  const dashboardStats = [
     ["Orders today", Number(stats.orders_today).toLocaleString()],
     [
       "Revenue this month",
@@ -73,49 +87,53 @@ async function AdminDashboardContent() {
   ];
 
   return (
-    <AdminDashboardShell
-      stats={dashboardStats}
-      initialOrders={(orders ?? []) as RecentOrder[]}
-      headerActions={
-        <>
-          <Link
-            href="/admin/products"
-            className="text-sm underline underline-offset-4"
-          >
-            Manage products
-          </Link>
-          <Link
-            href="/admin/orders"
-            className="text-sm underline underline-offset-4"
-          >
-            Manage orders
-          </Link>
-          <Link
-            href="/admin/custom-orders"
-            className="text-sm underline underline-offset-4"
-          >
-            Custom orders
-          </Link>
-          <Link href="/" className="text-sm underline underline-offset-4">
-            View storefront
-          </Link>
-          <SignOutButton />
-        </>
-      }
-    />
-  );
-}
+    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f] sm:px-10">
+      <div className="mx-auto max-w-6xl">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
+              Store administration
+            </p>
+            <h1 className="mt-2 font-serif text-4xl">Admin overview</h1>
+          </div>
 
-export default function AdminPage() {
-  return (
-    <Suspense
-      fallback={
-        <main className="min-h-screen w-full bg-[#090c08] p-8 text-[#f3efe6]">
-          Loading admin dashboard...
-        </main>
-      }
-    >
-      <AdminDashboardContent />
-    </Suspense>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link
+              href="/admin/products"
+              className="text-sm underline underline-offset-4"
+            >
+              Manage products
+            </Link>
+            <Link
+              href="/admin/orders"
+              className="text-sm underline underline-offset-4"
+            >
+              Manage orders
+            </Link>
+            <Link
+              href="/admin/custom-orders"
+              className="text-sm underline underline-offset-4"
+            >
+              Custom orders
+            </Link>
+            <Link href="/" className="text-sm underline underline-offset-4">
+              View storefront
+            </Link>
+            <SignOutButton />
+          </div>
+        </header>
+
+        <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {dashboardStats.map(([label, value]) => (
+            <article key={label} className="rounded-2xl bg-white p-5">
+              <p className="text-sm text-stone-500">{label}</p>
+              <p className="mt-3 font-serif text-3xl">{value}</p>
+            </article>
+          ))}
+        </section>
+
+        <AdminDashboardClient initialOrders={(orders ?? []) as RecentOrder[]} />
+      </div>
+    </main>
   );
 }
