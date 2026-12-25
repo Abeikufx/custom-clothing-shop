@@ -128,6 +128,21 @@ export default function Home() {
     }, 1500);
   }
 
+  function getProductBagCount(product: FeaturedProduct) {
+    return bagItems.filter(
+      (item) => (item.productId ?? item.name) === product.id
+    ).length;
+  }
+
+  function handleRemoveFromBag(product: FeaturedProduct) {
+    const index = bagItems.findIndex(
+      (item) => (item.productId ?? item.name) === product.id
+    );
+    if (index === -1) return;
+
+    saveShoppingBag(bagItems.filter((_, idx) => idx !== index));
+  }
+
   const nextSlide = () =>
     setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
   const prevSlide = () =>
@@ -341,64 +356,85 @@ export default function Home() {
           </p>
         ) : (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredProducts.map((product) => (
-              <article
-                key={product.id}
-                className="group flex flex-col rounded-[1.5rem] bg-white p-3 shadow-sm transition hover:shadow-md"
-              >
-                <Link
-                  href={`/products/${product.id}`}
-                  className="block overflow-hidden rounded-2xl bg-[#e8dfd1]"
+            {featuredProducts.map((product) => {
+              const productCount = getProductBagCount(product);
+
+              return (
+                <article
+                  key={product.id}
+                  className="group flex flex-col rounded-[1.5rem] bg-white p-3 shadow-sm transition hover:shadow-md"
                 >
-                  {product.image_url ? (
-                    <img
-                      src={product.image_url}
-                      alt={product.name}
-                      className="h-64 w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-                    />
-                  ) : (
-                    <div className="flex h-64 items-center justify-center text-sm text-stone-500">
-                      Image coming soon
+                  <Link
+                    href={`/products/${product.id}`}
+                    className="block overflow-hidden rounded-2xl bg-[#e8dfd1]"
+                  >
+                    {product.image_url ? (
+                      <img
+                        src={product.image_url}
+                        alt={product.name}
+                        className="h-64 w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                      />
+                    ) : (
+                      <div className="flex h-64 items-center justify-center text-sm text-stone-500">
+                        Image coming soon
+                      </div>
+                    )}
+                  </Link>
+                  <div className="flex flex-1 flex-col justify-between px-1 pb-1 pt-3">
+                    <div>
+                      <p className="text-[11px] uppercase tracking-[0.16em] text-[#806d53]">
+                        {product.category}
+                      </p>
+                      <div className="mt-1 flex items-start justify-between gap-2">
+                        <h3 className="font-serif text-lg leading-snug">
+                          <Link
+                            href={`/products/${product.id}`}
+                            className="hover:text-[#806d53]"
+                          >
+                            {product.name}
+                          </Link>
+                        </h3>
+                        <span className="shrink-0 text-sm font-medium">
+                          GHS {Number(product.price).toFixed(2)}
+                        </span>
+                      </div>
                     </div>
-                  )}
-                </Link>
-                <div className="flex flex-1 flex-col justify-between px-1 pb-1 pt-3">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.16em] text-[#806d53]">
-                      {product.category}
-                    </p>
-                    <div className="mt-1 flex items-start justify-between gap-2">
-                      <h3 className="font-serif text-lg leading-snug">
+
+                    <div className="mt-3 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleQuickAdd(product)}
+                          className="flex-1 rounded-full bg-[#343d30] px-4 py-2 text-center text-xs font-medium text-white transition hover:bg-[#252c22]"
+                        >
+                          {addedId === product.id
+                            ? "Added ✓"
+                            : productCount > 0
+                              ? `Add to bag (${productCount})`
+                              : "Add to bag"}
+                        </button>
                         <Link
                           href={`/products/${product.id}`}
-                          className="hover:text-[#806d53]"
+                          className="rounded-full border border-[#29251f]/20 px-3 py-2 text-xs text-[#29251f] transition hover:bg-[#f7f3eb]"
                         >
-                          {product.name}
+                          Details
                         </Link>
-                      </h3>
-                      <span className="shrink-0 text-sm font-medium">
-                        GHS {Number(product.price).toFixed(2)}
-                      </span>
+                      </div>
+
+                      {productCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveFromBag(product)}
+                          className="w-full rounded-full border border-[#29251f]/15 px-3 py-1.5 text-[11px] font-medium text-[#6b655c] transition hover:border-[#29251f]/35 hover:text-[#29251f]"
+                        >
+                          Remove from bag
+                        </button>
+                      )}
                     </div>
                   </div>
-                  <div className="mt-3 flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleQuickAdd(product)}
-                      className="flex-1 rounded-full bg-[#343d30] px-4 py-2 text-center text-xs font-medium text-white transition hover:bg-[#252c22]"
-                    >
-                      {addedId === product.id ? "Added ✓" : "Add to bag"}
-                    </button>
-                    <Link
-                      href={`/products/${product.id}`}
-                      className="rounded-full border border-[#29251f]/20 px-3 py-2 text-xs text-[#29251f] transition hover:bg-[#f7f3eb]"
-                    >
-                      Details
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
