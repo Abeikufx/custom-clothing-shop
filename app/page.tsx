@@ -122,8 +122,53 @@ export default function Home() {
 
       {/* Main Header */}
       <header className="border-b border-[#29251f]/10 bg-[#f7f3eb]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4 sm:px-10">
-          <BrandLogo src="/logo.jpeg" />
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2.5 px-4 py-3 sm:gap-4 sm:px-10 sm:py-4">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 md:flex-initial">
+            <BrandLogo src="/logo.jpeg" size="lg" showWordmark={false} />
+
+            {/* Mobile Search Bar (beside the logo) */}
+            <form onSubmit={handleSearch} className="min-w-0 flex-1 md:hidden">
+              <div className="flex items-center gap-1.5 rounded-full border border-[#29251f]/20 bg-white px-3 py-1.5 shadow-sm focus-within:border-[#343d30]">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.8}
+                  stroke="currentColor"
+                  className="h-3.5 w-3.5 shrink-0 text-[#806d53]"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+                  />
+                </svg>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search..."
+                  className="w-full min-w-0 bg-transparent text-xs text-[#29251f] placeholder:text-[#806d53]/70 outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="text-[11px] text-[#806d53] hover:text-[#29251f]"
+                  >
+                    ✕
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  className="shrink-0 rounded-full bg-[#343d30] px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-[#252c22]"
+                >
+                  Go
+                </button>
+              </div>
+            </form>
+          </div>
 
           {/* Desktop Search Bar */}
           <form
@@ -152,52 +197,9 @@ export default function Home() {
           <StorefrontMobileMenu bagItemCount={bagCount} />
         </div>
 
-        {/* Mobile Search Bar */}
-        <form onSubmit={handleSearch} className="px-6 pb-3 md:hidden">
-          <div className="flex items-center gap-2 rounded-full border border-[#29251f]/20 bg-white px-4 py-1.5 shadow-sm focus-within:border-[#343d30]">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.8}
-              stroke="currentColor"
-              className="h-4 w-4 shrink-0 text-[#806d53]"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
-              />
-            </svg>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search clothes, merch, styles..."
-              className="w-full bg-transparent text-sm text-[#29251f] placeholder:text-[#806d53]/70 outline-none"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label="Clear search"
-                className="text-xs text-[#806d53] hover:text-[#29251f]"
-              >
-                ✕
-              </button>
-            )}
-            <button
-              type="submit"
-              className="shrink-0 rounded-full bg-[#343d30] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#252c22]"
-            >
-              Go
-            </button>
-          </div>
-        </form>
-
         {/* Category Strip */}
         <nav className="border-t border-[#29251f]/5 bg-[#eee8dd]/70">
-          <div className="mx-auto flex max-w-7xl items-center gap-3 overflow-x-auto px-6 py-2.5 sm:px-10">
+          <div className="mx-auto flex max-w-7xl items-center gap-3 overflow-x-auto px-4 py-2.5 sm:px-10">
             {QUICK_CATEGORIES.map((cat) => (
               <Link
                 key={cat.href}
@@ -396,7 +398,7 @@ export default function Home() {
 
       <footer className="mt-16 border-t border-[#29251f]/10 px-6 py-8 sm:px-10">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 text-sm text-[#6b655c] sm:flex-row sm:items-center sm:justify-between">
-          <BrandLogo src="/logo.jpeg" size="sm" />
+          <BrandLogo src="/logo.jpeg" size="sm" showWordmark={false} />
           <p>© 2026 MARS &amp; CO.</p>
         </div>
       </footer>
