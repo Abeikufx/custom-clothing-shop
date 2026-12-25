@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -12,7 +12,6 @@ export function CartIcon({ count }: CartIconProps) {
   const prevCountRef = useRef(count);
 
   useEffect(() => {
-    // Only animate when the count actually increases (an item was added)
     if (count > prevCountRef.current) {
       setAnimate(true);
       const timer = setTimeout(() => setAnimate(false), 600);
@@ -33,7 +32,6 @@ export function CartIcon({ count }: CartIconProps) {
           animate ? "scale-125 -rotate-6" : "scale-100 rotate-0"
         }`}
       >
-        {/* Shopping Cart SVG */}
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
@@ -49,7 +47,6 @@ export function CartIcon({ count }: CartIconProps) {
           />
         </svg>
 
-        {/* Orange/Terracotta Count Badge */}
         {count > 0 && (
           <span
             className={`absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#e67e22] px-1 text-[11px] font-bold leading-none text-white shadow-sm transition-transform duration-300 ${
