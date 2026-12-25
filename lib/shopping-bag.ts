@@ -2,7 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 
-export const clothingSizes = ["S", "M", "L", "XL"] as const;
+export const clothingSizes = ["S", "M", "L", "XL", "2XL"] as const;
 
 export type ClothingSize = (typeof clothingSizes)[number];
 
