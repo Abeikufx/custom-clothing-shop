@@ -10,33 +10,33 @@ type BrandLogoProps = {
 export function BrandLogo({
   src = "/logo.jpeg",
   size = "lg",
-  showWordmark = false,
+  showWordmark = true,
   className = "",
 }: BrandLogoProps) {
   const frameSize =
     size === "sm"
-      ? "h-9 w-20 sm:h-10 sm:w-24"
+      ? "h-8 w-8 rounded-full sm:h-9 sm:w-9"
       : size === "md"
-        ? "h-10 w-24 sm:h-12 sm:w-28"
-        : "h-11 w-24 sm:h-16 sm:w-36";
+        ? "h-9 w-9 rounded-full sm:h-11 sm:w-11"
+        : "h-9 w-9 rounded-full sm:h-12 sm:w-12";
 
   const textSize =
     size === "sm"
       ? "text-base"
       : size === "md"
         ? "text-lg sm:text-xl"
-        : "text-xl sm:text-3xl";
+        : "text-base sm:text-2xl";
 
   return (
     <Link
       href="/"
       aria-label="MARS & CO. Home"
-      className={`inline-flex shrink-0 items-center gap-2.5 ${className}`}
+      className={`inline-flex shrink-0 items-center gap-2 sm:gap-2.5 ${className}`}
     >
       <img
         src={src}
         alt="MARS & CO."
-        className={`${frameSize} rounded-lg object-contain mix-blend-multiply`}
+        className={`${frameSize} border border-[#29251f]/15 bg-white object-cover shadow-sm`}
       />
       {showWordmark && (
         <span className={`font-serif tracking-tight ${textSize}`}>
