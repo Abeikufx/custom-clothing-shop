@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { SignOutButton } from "../components/SignOutButton";
 
 type AdminDashboardStats = {
   orders_today: number | string;
@@ -90,7 +91,7 @@ async function AdminDashboard() {
             <h1 className="mt-2 font-serif text-4xl">Admin overview</h1>
           </div>
 
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-5">
             <Link
               href="/admin/products"
               className="text-sm underline underline-offset-4"
@@ -98,11 +99,11 @@ async function AdminDashboard() {
               Manage products
             </Link>
             <Link
-  href="/admin/orders"
-  className="text-sm underline underline-offset-4"
->
-  Manage orders
-</Link>
+              href="/admin/orders"
+              className="text-sm underline underline-offset-4"
+            >
+              Manage orders
+            </Link>
             <Link
               href="/admin/custom-orders"
               className="text-sm underline underline-offset-4"
@@ -112,6 +113,7 @@ async function AdminDashboard() {
             <Link href="/" className="text-sm underline underline-offset-4">
               View storefront
             </Link>
+            <SignOutButton />
           </div>
         </header>
 
