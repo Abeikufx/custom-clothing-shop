@@ -4,6 +4,10 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { SignOutButton } from "../components/SignOutButton";
+import {
+  AdminDashboardClient,
+  type RecentOrder,
+} from "../components/admin-dashboard-client";
 
 type AdminDashboardStats = {
   orders_today: number | string;
@@ -62,9 +66,11 @@ async function AdminDashboard() {
 
   const { data: orders, error: ordersError } = await supabase
     .from("orders")
-    .select("id, customer_name, status, order_items(product_name, quantity)")
+    .select(
+      "id, customer_name, status, payment_status, payment_reference, order_items(product_name, quantity)"
+    )
     .order("created_at", { ascending: false })
-    .limit(5);
+    .limit(10);
 
   if (ordersError) {
     throw new Error(`Could not load recent orders: ${ordersError.message}`);
@@ -126,56 +132,7 @@ async function AdminDashboard() {
           ))}
         </section>
 
-        <section className="mt-8 rounded-2xl bg-white p-6">
-          <h2 className="font-serif text-2xl">Recent orders</h2>
-
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[600px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-black/10 text-stone-500">
-                  <th className="py-3 font-normal">Order</th>
-                  <th className="py-3 font-normal">Customer</th>
-                  <th className="py-3 font-normal">Item</th>
-                  <th className="py-3 font-normal">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="py-6 text-stone-500">
-                      No orders have been placed yet.
-                    </td>
-                  </tr>
-                ) : (
-                  orders.map((order) => (
-                    <tr
-                      key={order.id}
-                      className="border-b border-black/5 last:border-0"
-                    >
-                      <td className="py-4 break-all font-mono text-xs">
-                        {order.id}
-                      </td>
-                      <td className="py-4">{order.customer_name}</td>
-                      <td className="py-4">
-                        {order.order_items
-                          .map(
-                            (item) =>
-                              `${item.quantity} × ${item.product_name}`
-                          )
-                          .join(", ")}
-                      </td>
-                      <td className="py-4">
-                        <span className="rounded-full bg-[#eee8dd] px-3 py-1 text-xs capitalize">
-                          {order.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <AdminDashboardClient initialOrders={(orders ?? []) as RecentOrder[]} />
       </div>
     </main>
   );
