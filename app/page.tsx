@@ -23,6 +23,9 @@ type FeaturedProduct = {
   image_url: string | null;
 };
 
+const SIZES = ["S", "M", "L", "XL", "2XL"] as const;
+type SizeOption = (typeof SIZES)[number];
+
 const HERO_SLIDES = [
   {
     id: 1,
@@ -74,6 +77,7 @@ export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [selectedSizes, setSelectedSizes] = useState<Record<string, SizeOption>>({});
 
   const bagCount = bagItems.length;
 
@@ -114,13 +118,22 @@ export default function Home() {
     );
   };
 
+  function getSelectedSize(productId: string): SizeOption {
+    return selectedSizes[productId] ?? "M";
+  }
+
+  function handleSelectSize(productId: string, size: SizeOption) {
+    setSelectedSizes((prev) => ({ ...prev, [productId]: size }));
+  }
+
   function handleQuickAdd(product: FeaturedProduct) {
+    const size = getSelectedSize(product.id);
     const newItem: BagItem = {
       productId: product.id,
       name: product.name,
       category: product.category || "MARS & CO.",
       price: `GHS ${Number(product.price).toFixed(2)}`,
-      size: "M",
+      size,
       image: product.image_url ?? undefined,
     };
 
@@ -138,9 +151,17 @@ export default function Home() {
   }
 
   function handleRemoveFromBag(product: FeaturedProduct) {
-    const index = bagItems.findIndex(
-      (item) => (item.productId ?? item.name) === product.id
+    const size = getSelectedSize(product.id);
+    let index = bagItems.findIndex(
+      (item) =>
+        (item.productId ?? item.name) === product.id &&
+        (item.size ?? "M") === size
     );
+    if (index === -1) {
+      index = bagItems.findIndex(
+        (item) => (item.productId ?? item.name) === product.id
+      );
+    }
     if (index === -1) return;
 
     saveShoppingBag(bagItems.filter((_, idx) => idx !== index));
@@ -387,6 +408,7 @@ export default function Home() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {featuredProducts.map((product) => {
               const productCount = getProductBagCount(product);
+              const selectedSize = getSelectedSize(product.id);
 
               return (
                 <article
@@ -425,6 +447,30 @@ export default function Home() {
                     </div>
 
                     <div className="mt-3 space-y-2">
+                      <div
+                        role="group"
+                        aria-label={`Select size for ${product.name}`}
+                        className="flex items-center gap-1"
+                      >
+                        {SIZES.map((size) => {
+                          const active = selectedSize === size;
+                          return (
+                            <button
+                              key={size}
+                              type="button"
+                              onClick={() => handleSelectSize(product.id, size)}
+                              className={`flex-1 rounded-full py-1 text-[11px] font-medium transition ${
+                                active
+                                  ? "bg-[#29251f] text-white"
+                                  : "bg-[#f7f3eb] text-[#6b655c] hover:bg-[#eee8dd] hover:text-[#29251f]"
+                              }`}
+                            >
+                              {size}
+                            </button>
+                          );
+                        })}
+                      </div>
+
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -432,10 +478,10 @@ export default function Home() {
                           className="flex-1 rounded-full bg-[#343d30] px-4 py-2 text-center text-xs font-medium text-white transition hover:bg-[#252c22]"
                         >
                           {addedId === product.id
-                            ? "Added ✓"
+                            ? `Added (${selectedSize}) ✓`
                             : productCount > 0
-                              ? `Add to bag (${productCount})`
-                              : "Add to bag"}
+                              ? `Add ${selectedSize} (${productCount})`
+                              : `Add ${selectedSize} to bag`}
                         </button>
                         <Link
                           href={`/products/${product.id}`}
