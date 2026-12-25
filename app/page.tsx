@@ -5,7 +5,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import DashboardLink from "@/app/components/dashboard-link";
 import StorefrontMobileMenu from "@/app/components/storefront-mobile-menu";
-import { useShoppingBag } from "@/lib/shopping-bag";
+import {
+  saveShoppingBag,
+  useShoppingBag,
+  type BagItem,
+} from "@/lib/shopping-bag";
 import { supabase } from "@/lib/supabase";
 import { CartIcon } from "@/app/components/CartIcon";
 import { BrandLogo } from "@/app/components/brand-logo";
@@ -67,6 +71,7 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [addedId, setAddedId] = useState<string | null>(null);
 
   const bagCount = bagItems.length;
 
@@ -105,6 +110,23 @@ export default function Home() {
     if (!trimmed) return;
     router.push(`/collection?q=${encodeURIComponent(trimmed)}`);
   };
+
+  function handleQuickAdd(product: FeaturedProduct) {
+    const newItem: BagItem = {
+      productId: product.id,
+      name: product.name,
+      category: product.category || "MARS & CO.",
+      price: `GHS ${Number(product.price).toFixed(2)}`,
+      size: "M",
+      image: product.image_url ?? undefined,
+    };
+
+    saveShoppingBag([...bagItems, newItem]);
+    setAddedId(product.id);
+    window.setTimeout(() => {
+      setAddedId((prev) => (prev === product.id ? null : prev));
+    }, 1500);
+  }
 
   const nextSlide = () =>
     setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
@@ -274,7 +296,9 @@ export default function Home() {
                 onClick={() => setCurrentSlide(idx)}
                 aria-label={`Go to slide ${idx + 1}`}
                 className={`h-2 rounded-full transition-all ${
-                  idx === currentSlide ? "w-6 bg-white" : "w-2 bg-white/50 hover:bg-white/80"
+                  idx === currentSlide
+                    ? "w-6 bg-white"
+                    : "w-2 bg-white/50 hover:bg-white/80"
                 }`}
               />
             ))}
@@ -315,93 +339,3 @@ export default function Home() {
           <p className="mt-8 rounded-2xl border border-[#29251f]/10 p-6 text-sm text-stone-600">
             New products will appear here as they are added.
           </p>
-        ) : (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredProducts.map((product) => (
-              <article
-                key={product.id}
-                className="group flex flex-col rounded-[1.5rem] bg-white p-3 shadow-sm transition hover:shadow-md"
-              >
-                <Link
-                  href={`/products/${product.id}`}
-                  className="block overflow-hidden rounded-2xl bg-[#e8dfd1]"
-                >
-                  {product.image_url ? (
-                    <img
-                      src={product.image_url}
-                      alt={product.name}
-                      className="h-64 w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-                    />
-                  ) : (
-                    <div className="flex h-64 items-center justify-center text-sm text-stone-500">
-                      Image coming soon
-                    </div>
-                  )}
-                </Link>
-                <div className="flex flex-1 flex-col justify-between px-1 pb-1 pt-3">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.16em] text-[#806d53]">
-                      {product.category}
-                    </p>
-                    <div className="mt-1 flex items-start justify-between gap-2">
-                      <h3 className="font-serif text-lg leading-snug">
-                        <Link
-                          href={`/products/${product.id}`}
-                          className="hover:text-[#806d53]"
-                        >
-                          {product.name}
-                        </Link>
-                      </h3>
-                      <span className="shrink-0 text-sm font-medium">
-                        GHS {Number(product.price).toFixed(2)}
-                      </span>
-                    </div>
-                  </div>
-                  <Link
-                    href={`/products/${product.id}`}
-                    className="mt-3 block w-full rounded-full bg-[#343d30] px-4 py-2 text-center text-xs font-medium text-white transition hover:bg-[#252c22]"
-                  >
-                    View &amp; Add to bag
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Made For You Banner */}
-      <section
-        id="made-for-you"
-        className="mx-6 overflow-hidden rounded-[2rem] bg-[#343d30] text-white sm:mx-10"
-      >
-        <div className="mx-auto grid max-w-7xl gap-8 px-7 py-14 sm:px-12 md:grid-cols-[1fr_auto] md:items-center">
-          <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-[#d4c4a8]">
-              Your idea, your fit
-            </p>
-            <h2 className="mt-3 max-w-xl font-serif text-3xl leading-tight sm:text-5xl">
-              Something special starts with you.
-            </h2>
-            <p className="mt-4 max-w-xl text-sm leading-6 text-white/75">
-              Tell us what you have in mind and let’s make a piece that feels truly yours.
-            </p>
-          </div>
-          <Link
-            href="/custom-order"
-            className="inline-flex w-fit rounded-full bg-[#f7f3eb] px-7 py-3.5 text-sm font-medium text-[#29251f] transition hover:bg-white"
-          >
-            Start a custom order
-          </Link>
-        </div>
-      </section>
-
-      <footer className="mt-16 border-t border-[#29251f]/10 px-6 py-8 sm:px-10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 text-sm text-[#6b655c] sm:flex-row sm:items-center sm:justify-between">
-          <BrandLogo src="/logo.jpeg" size="sm" showWordmark={false} />
-          <p>© 2026 MARS &amp; CO.</p>
-        </div>
-      </footer>
-    </main>
-  );
-}
