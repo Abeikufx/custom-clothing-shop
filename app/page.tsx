@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import DashboardLink from "@/app/components/dashboard-link";
 import StorefrontMobileMenu from "@/app/components/storefront-mobile-menu";
 import {
@@ -13,6 +13,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { CartIcon } from "@/app/components/CartIcon";
 import { BrandLogo } from "@/app/components/brand-logo";
+import { ProductImage } from "@/app/components/product-image";
 
 type FeaturedProduct = {
   id: string;
@@ -64,6 +65,7 @@ const QUICK_CATEGORIES = [
 
 export default function Home() {
   const router = useRouter();
+  const pathname = usePathname();
   const { items: bagItems } = useShoppingBag();
 
   const [featuredProducts, setFeaturedProducts] = useState<FeaturedProduct[]>([]);
@@ -107,8 +109,9 @@ export default function Home() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = searchQuery.trim();
-    if (!trimmed) return;
-    router.push(`/collection?q=${encodeURIComponent(trimmed)}`);
+    router.push(
+      trimmed ? `/collection?q=${encodeURIComponent(trimmed)}` : "/collection"
+    );
   };
 
   function handleQuickAdd(product: FeaturedProduct) {
@@ -185,6 +188,7 @@ export default function Home() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search..."
+                  aria-label="Search products"
                   className="w-full min-w-0 bg-transparent text-xs text-[#29251f] placeholder:text-[#806d53]/70 outline-none"
                 />
                 {searchQuery && (
@@ -212,13 +216,26 @@ export default function Home() {
             onSubmit={handleSearch}
             className="hidden max-w-xl flex-1 items-center gap-2 md:flex"
           >
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search clothes, artist merch, football styles..."
-              className="w-full rounded-full border border-[#29251f]/20 bg-white px-5 py-2 text-sm outline-none transition focus:border-[#343d30]"
-            />
+            <div className="flex w-full items-center rounded-full border border-[#29251f]/20 bg-white px-4 py-1.5 focus-within:border-[#343d30]">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search clothes, artist merch, football styles..."
+                aria-label="Search products"
+                className="w-full bg-transparent text-sm outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="ml-2 text-xs text-[#806d53] hover:text-[#29251f]"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
             <button
               type="submit"
               className="shrink-0 rounded-full bg-[#343d30] px-5 py-2 text-sm text-white transition hover:bg-[#252c22]"
@@ -235,17 +252,28 @@ export default function Home() {
         </div>
 
         {/* Category Strip */}
-        <nav className="border-t border-[#29251f]/5 bg-[#eee8dd]/70">
-          <div className="mx-auto flex max-w-7xl items-center gap-3 overflow-x-auto px-4 py-2.5 sm:px-10">
-            {QUICK_CATEGORIES.map((cat) => (
-              <Link
-                key={cat.href}
-                href={cat.href}
-                className="shrink-0 rounded-full bg-white/80 px-4 py-1.5 text-xs font-medium text-[#29251f] transition hover:bg-[#343d30] hover:text-white"
-              >
-                {cat.label}
-              </Link>
-            ))}
+        <nav
+          aria-label="Quick categories"
+          className="border-t border-[#29251f]/5 bg-[#eee8dd]/70"
+        >
+          <div className="mx-auto flex max-w-7xl items-center gap-2.5 overflow-x-auto px-4 py-2.5 sm:px-10">
+            {QUICK_CATEGORIES.map((cat) => {
+              const isActive = pathname === cat.href;
+              return (
+                <Link
+                  key={cat.href}
+                  href={cat.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                    isActive
+                      ? "bg-[#343d30] text-white"
+                      : "bg-white/80 text-[#29251f] hover:bg-[#343d30] hover:text-white"
+                  }`}
+                >
+                  {cat.label}
+                </Link>
+              );
+            })}
           </div>
         </nav>
       </header>
@@ -278,9 +306,10 @@ export default function Home() {
             </div>
 
             <div className="hidden justify-center md:flex">
-              <img
+              <ProductImage
                 src={slide.image}
                 alt={slide.title}
+                fallbackSrc="/dress.svg"
                 className="h-72 w-72 rounded-2xl bg-white/10 object-cover p-2 shadow-lg"
               />
             </div>
@@ -368,17 +397,12 @@ export default function Home() {
                     href={`/products/${product.id}`}
                     className="block overflow-hidden rounded-2xl bg-[#e8dfd1]"
                   >
-                    {product.image_url ? (
-                      <img
-                        src={product.image_url}
-                        alt={product.name}
-                        className="h-64 w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-                      />
-                    ) : (
-                      <div className="flex h-64 items-center justify-center text-sm text-stone-500">
-                        Image coming soon
-                      </div>
-                    )}
+                    <ProductImage
+                      src={product.image_url}
+                      alt={product.name}
+                      fallbackSrc="/IMG_9221.PNG"
+                      className="h-64 w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                    />
                   </Link>
                   <div className="flex flex-1 flex-col justify-between px-1 pb-1 pt-3">
                     <div>
