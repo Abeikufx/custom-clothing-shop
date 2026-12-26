@@ -47,6 +47,7 @@ function CollectionContent() {
     searchDraft.urlQuery === initialQuery ? searchDraft.value : initialQuery;
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [sizes, setSizes] = useState<Record<string, string>>({});
 
   useEffect(() => {
     let active = true;
@@ -127,7 +128,7 @@ function CollectionContent() {
       name: product.name,
       category: product.category || "MARS & CO.",
       price: `GHS ${Number(product.price).toFixed(2)}`,
-      size: "M",
+      size: sizes[product.id] as BagItem["size"],
       image: product.image_url ?? undefined,
     };
 
@@ -329,10 +330,31 @@ function CollectionContent() {
                     </div>
 
                     <div className="mt-3 space-y-2">
+                      <div role="group" aria-label={"Select size for " + product.name} className="flex gap-1">
+                        {["S", "M", "L", "XL", "2XL"].map((size) => (
+                          <button
+                            key={size}
+                            type="button"
+                            aria-pressed={sizes[product.id] === size}
+                            onClick={() => setSizes((prev) => ({ ...prev, [product.id]: size }))}
+                            className={
+                              "flex-1 rounded-full py-1 text-[11px] font-medium " +
+                              (sizes[product.id] === size ? "bg-[#29251f] text-white" : "bg-[#f7f3eb] text-[#6b655c]")
+                            }
+                          >
+                            {size}
+                          </button>
+                        ))}
+                      </div>
+                      {!sizes[product.id] && (
+                        <p className="text-[11px] text-[#806d53]">Choose a size to add to bag</p>
+                      )}
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => handleQuickAdd(product)}
+                          disabled={!sizes[product.id]}
+                          style={{ opacity: sizes[product.id] ? 1 : 0.5 }}
                           className="flex-1 rounded-full bg-[#343d30] px-4 py-2 text-center text-xs font-medium text-white transition hover:bg-[#252c22]"
                         >
                           {addedId === product.id
