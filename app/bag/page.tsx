@@ -13,6 +13,7 @@ import {
   useShoppingBag,
   type BagItem,
 } from "@/lib/shopping-bag";
+import { readConsent, saveConsent } from "@/lib/consent";
 
 function readSavedRaw() {
   try {
@@ -260,6 +261,16 @@ export default function BagPage() {
             </aside>
           </div>
         )}
+        {loaded && (
+          <label className="mt-8 flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              onChange={(event) => saveConsent({ ...readConsent(), abandonedCart: event.target.checked })}
+            />
+            Remind me if I leave items in my bag
+          </label>
+        )}
+
         {loaded && savedItems.length > 0 && (
           <section className="mt-10">
             <h2 className="font-serif text-2xl">Saved for later</h2>

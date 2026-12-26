@@ -23,8 +23,8 @@ export function FeaturedProductSpotlight({
 }: FeaturedProductSpotlightProps) {
   return (
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="grid items-center gap-8 rounded-2xl border border-neutral-200 bg-[#e8f4fc] p-6 shadow-sm md:grid-cols-2 md:p-10">
-        <div className="overflow-hidden rounded-xl bg-neutral-100">
+      <div className="grid items-center gap-8 rounded-2xl border border-[#0d6e8a]/15 bg-white p-6 shadow-sm md:grid-cols-2 md:p-10">
+        <div className="overflow-hidden rounded-xl bg-[#d7eef4]">
           <img
             src={imageSrc}
             alt={title}
@@ -33,22 +33,22 @@ export function FeaturedProductSpotlight({
         </div>
 
         <div className="space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-700">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#0d6e8a]">
             {subtitle}
           </p>
-          <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#072a4a] sm:text-4xl">
+          <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#062033] sm:text-4xl">
             {title}
           </h2>
           {priceLabel && (
-            <p className="text-sm font-medium text-neutral-700">{priceLabel}</p>
+            <p className="text-sm font-medium text-[#0c2430]">{priceLabel}</p>
           )}
-          <p className="text-sm leading-relaxed text-neutral-600 sm:text-base">
+          <p className="text-sm leading-relaxed text-[#4d6a78] sm:text-base">
             {description}
           </p>
           <div className="pt-2">
             <Link
               href={href}
-              className="inline-flex items-center rounded-full bg-neutral-950 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800"
+              className="inline-flex items-center rounded-full bg-[#0d6e8a] px-6 py-2.5 text-sm font-medium text-white transition hover:bg-[#0a3a52]"
             >
               {ctaLabel}
             </Link>

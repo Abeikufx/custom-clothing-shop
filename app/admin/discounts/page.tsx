@@ -9,6 +9,7 @@ type Code = {
   kind: "percent" | "fixed";
   value: number;
   expires_at: string | null;
+  starts_at?: string | null;
   max_uses: number | null;
   active: boolean;
 };
@@ -52,14 +53,26 @@ export default function DiscountsPage() {
     const form = e.currentTarget;
     const data = new FormData(form);
     const expiry = String(data.get("expiry") || "");
+    const starts = String(data.get("starts") || "");
 
-    const { error } = await supabase.from("discount_codes").insert({
+    const payload = {
       code: String(data.get("code")).trim().toUpperCase(),
       kind: String(data.get("kind")),
       value: Number(data.get("value")),
       expires_at: expiry ? expiry + "T23:59:59Z" : null,
+      starts_at: starts ? starts + "T00:00:00Z" : null,
       max_uses: Number(data.get("maxUses")) || null,
-    });
+    };
+    let { error } = await supabase.from("discount_codes").insert(payload);
+    if (error && /starts_at/i.test(error.message)) {
+      ({ error } = await supabase.from("discount_codes").insert({
+        code: payload.code,
+        kind: payload.kind,
+        value: payload.value,
+        expires_at: payload.expires_at,
+        max_uses: payload.max_uses,
+      }));
+    }
 
     if (error) return setMessage(error.message);
     form.reset();
@@ -90,6 +103,10 @@ export default function DiscountsPage() {
           <input name="value" required type="number" min="0.01" step="0.01" placeholder="Amount, e.g. 10" className={field} />
           <input name="maxUses" type="number" min="1" step="1" placeholder="Max uses (optional)" className={field} />
           <label className="text-sm">
+            Start date (optional)
+            <input name="starts" type="date" className={field + " mt-1 block w-full"} />
+          </label>
+          <label className="text-sm">
             Expiry date (optional)
             <input name="expiry" type="date" className={field + " mt-1 block w-full"} />
           </label>
@@ -111,9 +128,22 @@ export default function DiscountsPage() {
                   {c.expires_at ? " | until " + c.expires_at.slice(0, 10) : ""}
                 </p>
               </div>
-              <button type="button" onClick={() => void toggle(c)} className="rounded-full border border-black/20 px-4 py-2 text-sm">
-                {c.active ? "Switch off" : "Switch on"}
-              </button>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = window.prompt("Update discount value", String(c.value));
+                    if (!next) return;
+                    void supabase.from("discount_codes").update({ value: Number(next) }).eq("code", c.code).then(() => load());
+                  }}
+                  className="rounded-full border border-black/20 px-4 py-2 text-sm"
+                >
+                  Edit
+                </button>
+                <button type="button" onClick={() => void toggle(c)} className="rounded-full border border-black/20 px-4 py-2 text-sm">
+                  {c.active ? "Switch off" : "Switch on"}
+                </button>
+              </div>
             </li>
           ))}
         </ul>

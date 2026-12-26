@@ -1,175 +1,181 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { useEffect, useMemo, useState } from "react";
 import { AnnouncementBar } from "@/app/components/announcement-bar";
 import { HeroVideoBanner } from "@/app/components/hero-video-banner";
 import { CategoryShowcaseSection } from "@/app/components/category-showcase-section";
-import { FeaturedCollectionsSection } from "@/app/components/featured-collections-section";
+import { OccasionShowcaseSection } from "@/app/components/occasion-showcase-section";
+import { FeaturedProductSpotlight } from "@/app/components/featured-product-spotlight";
 import { NewArrivalsSection } from "@/app/components/new-arrivals-section";
 import { BestSellersSection } from "@/app/components/best-sellers-section";
 import { NewsletterSignupSection } from "@/app/components/newsletter-signup-section";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFaqSection } from "@/app/components/storefront-faq-section";
-
-type HomeProduct = {
-  id: string;
-  name: string;
-  category: string | null;
-  price: number;
-  image_url: string | null;
-  created_at: string | null;
-};
+import { HomeRecentlyViewed } from "@/app/components/home-recently-viewed";
+import { RecommendedProducts } from "@/app/components/recommended-products";
+import { loadCatalogProducts, type CatalogProduct } from "@/lib/catalog";
+import { formatPriceGhs } from "@/lib/format-price";
 
 export default function Home() {
-  const [products, setProducts] = useState<HomeProduct[]>([]);
+  const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-
-    async function loadProducts() {
-      const { data } = await supabase
-        .from("products")
-        .select("id, name, category, price, image_url, created_at")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false })
-        .limit(16);
-
+    void loadCatalogProducts({ limit: 24 }).then((rows) => {
       if (active) {
-        setProducts((data ?? []) as HomeProduct[]);
+        setProducts(rows);
         setLoading(false);
       }
-    }
-
-    void loadProducts();
+    });
     return () => {
       active = false;
     };
   }, []);
 
-  const arrivalProducts = products.map((p) => ({
-    id: p.id,
-    name: p.name,
-    price: p.price,
-    image_url: p.image_url,
-    created_at: p.created_at,
+  const arrivalProducts = products.map((product) => ({
+    id: product.id,
+    name: product.name,
+    price: product.price,
+    image_url: product.image_url,
+    created_at: product.created_at,
     is_published: true,
+    sales_count: product.popularity ?? 0,
   }));
+
+  const featured = useMemo(() => {
+    return (
+      products.find((product) => product.is_featured) ||
+      products.find((product) => /adwoa/i.test(product.name)) ||
+      products[0] ||
+      null
+    );
+  }, [products]);
+
+  const trending = products.filter((product) => product.is_trending).slice(0, 4);
+  const trendingFallback = trending.length ? trending : products.slice(4, 8);
+  const editors = products.filter((product) => product.is_editors_pick).slice(0, 4);
+  const editorsFallback = editors.length ? editors : products.slice(2, 6);
 
   return (
     <>
       <AnnouncementBar />
       <StorefrontHeader />
 
-      <main className="sea-page min-h-screen text-[#06243d]">
+      <main className="min-h-screen text-[#0c2430]">
         <HeroVideoBanner
           posterSrc="/hero/campaign.PNG"
           title="MARS & CO."
-          subtitle="Coastal atelier streetwear, artist capsules, and bespoke commissions — made in Ghana, shipped with care."
+          subtitle="Coastal tailoring, artist capsules, and bespoke commissions — made in Ghana, shipped with care."
           ctaLabel="Shop Collection"
           ctaHref="/collection"
         />
 
-        {/* Trust strip */}
-        <div className="border-b border-[#7ec4f0]/25 bg-[#0d5ea8] px-4 py-2.5 text-white">
+        <div className="border-b border-[#0d6e8a]/10 bg-[#e5f6f2] px-4 py-2.5 text-[#0f6b5c]">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] font-semibold sm:justify-between sm:text-xs">
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
               <span>✓ Made in Ghana</span>
-              <span className="hidden text-white/35 sm:inline">|</span>
+              <span className="hidden text-black/20 sm:inline">|</span>
               <span>✓ Nationwide delivery</span>
-              <span className="hidden text-white/35 sm:inline">|</span>
+              <span className="hidden text-black/20 sm:inline">|</span>
               <span>✓ Paystack protected</span>
             </div>
-            <a
-              href="/delivery-returns"
-              className="text-[#d6ebf8] underline-offset-2 hover:underline"
-            >
+            <a href="/delivery-returns" className="underline-offset-2 hover:underline">
               Delivery & returns
             </a>
           </div>
         </div>
 
-        <CategoryShowcaseSection />
+        {featured && (
+          <FeaturedProductSpotlight
+            title={featured.name}
+            subtitle="Featured spotlight"
+            description={
+              featured.description?.trim() ||
+              "The Adwoa Atelier piece leading this coastal drop — cut for ease, finished for the long wear."
+            }
+            imageSrc={featured.image_url || "/hero/campaign.PNG"}
+            priceLabel={formatPriceGhs(Number(featured.price))}
+            href={`/products/${featured.id}`}
+            ctaLabel="View this piece"
+          />
+        )}
 
-        <FeaturedCollectionsSection />
+        <CategoryShowcaseSection />
+        <OccasionShowcaseSection />
 
         {loading ? (
           <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-            <div className="mb-6 h-8 w-48 animate-pulse rounded bg-[#b9daf0]" />
+            <div className="mb-6 h-8 w-48 animate-pulse rounded bg-[#c5e4ee]" />
             <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
               {[1, 2, 3, 4].map((n) => (
-                <div
-                  key={n}
-                  className="animate-pulse overflow-hidden rounded-xl border border-[#072a4a]/8 bg-[#e8f4fc]"
-                >
-                  <div className="aspect-[4/5] w-full bg-[#c5e3f5]" />
-                  <div className="space-y-2 p-3.5">
-                    <div className="h-3 w-3/4 rounded bg-[#c5e3f5]" />
-                    <div className="h-3 w-1/2 rounded bg-[#c5e3f5]" />
-                  </div>
+                <div key={n} className="animate-pulse overflow-hidden rounded-xl border border-[#d7eef4] bg-white">
+                  <div className="aspect-[4/5] w-full bg-[#d7eef4]" />
                 </div>
               ))}
             </div>
           </section>
         ) : (
           <>
+            <NewArrivalsSection products={arrivalProducts} limit={8} title="New Arrivals" viewAllHref="/collection" />
+            <BestSellersSection products={arrivalProducts} limit={4} title="Best Sellers" viewAllHref="/collection?sort=popularity" />
             <NewArrivalsSection
-              products={arrivalProducts}
-              limit={8}
-              title="New Arrivals"
-              viewAllHref="/collection"
-            />
-            <BestSellersSection
-              products={arrivalProducts}
+              products={trendingFallback.map((product) => ({
+                id: product.id,
+                name: product.name,
+                price: product.price,
+                image_url: product.image_url,
+                created_at: product.created_at,
+                is_published: true,
+              }))}
               limit={4}
-              title="Best Sellers"
+              title="Trending now"
+              viewAllHref="/collection?sort=popularity"
+            />
+            <NewArrivalsSection
+              products={editorsFallback.map((product) => ({
+                id: product.id,
+                name: product.name,
+                price: product.price,
+                image_url: product.image_url,
+                created_at: product.created_at,
+                is_published: true,
+              }))}
+              limit={4}
+              title="Editor's picks"
               viewAllHref="/collection"
             />
           </>
         )}
 
-        {/* Brand story strip */}
-        <section
-          id="story"
-          className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8"
-        >
+        <HomeRecentlyViewed />
+        <RecommendedProducts />
+
+        <section id="story" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
             <div>
-              <p className="sea-eyebrow">
-                Our Approach
-              </p>
-              <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#072a4a] sm:text-4xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#4d6a78]">Our Approach</p>
+              <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#062033] sm:text-4xl">
                 Small-batch. Intentional. Rooted in Accra.
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[#2f5270] sm:text-base">
+              <p className="mt-4 text-sm leading-relaxed text-[#4d6a78] sm:text-base">
                 Every piece is designed and produced with care — from heavyweight
                 essentials to limited artist capsules and made-to-measure
                 commissions. We prioritise fit, fabric, and finish over volume.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <a
-                  href="/custom-order"
-                  className="rounded-full bg-[#072a4a] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#d7eefb] transition hover:bg-[#1470b8]"
-                >
+                <a href="/custom-order" className="rounded-full bg-[#062033] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-white">
                   Start a custom brief
                 </a>
-                <a
-                  href="/collection"
-                  className="rounded-full border border-[#072a4a]/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#072a4a] transition hover:bg-[#c5e3f5]"
-                >
-                  Browse collection
+                <a href="/quality-promise" className="rounded-full border border-[#0d6e8a]/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#062033]">
+                  Quality promise
                 </a>
               </div>
             </div>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-[#c5e3f5] lg:aspect-[5/6]">
-              <img
-                src="/hero/campaign.PNG"
-                alt="MARS & CO. studio work"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#041526]/70 via-transparent to-transparent" />
+            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-[#d7eef4] lg:aspect-[5/6]">
+              <img src="/hero/campaign.PNG" alt="MARS & CO. studio work" className="h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#062033]/50 via-transparent to-transparent" />
               <p className="absolute bottom-5 left-5 right-5 text-sm font-medium text-white">
                 Studio notes from Accra — limited runs, tracked dispatch.
               </p>

@@ -307,6 +307,10 @@ export default function CustomOrderPage() {
             <h1 className="mt-2 font-serif text-4xl sm:text-5xl">
               Create a custom print
             </h1>
+            <p className="mt-3 text-sm">
+              Want a live garment preview first?{" "}
+              <Link href="/custom-studio" className="underline">Open MARS Custom Studio</Link>.
+            </p>
 
             {loadingUser ? (
               <p className="mt-8 text-sm text-[#2f5270]">Loading your account...</p>

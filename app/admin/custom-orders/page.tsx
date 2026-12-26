@@ -51,7 +51,7 @@ export default function AdminCustomOrdersPage() {
         .single();
 
       if (!active) return;
-      if (profile?.role !== "admin") {
+      if (!["admin", "owner", "super_admin", "manager", "fulfilment", "support"].includes(profile?.role ?? "")) {
         router.replace("/dashboard");
         return;
       }
@@ -277,14 +277,19 @@ function CustomOrderCard({
           </label>
         </div>
 
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => void onSave(order.id, status, notes)}
-          className="mt-4 rounded-full bg-[#0d5ea8] px-5 py-2.5 text-sm text-white disabled:opacity-60"
-        >
-          {saving ? "Saving..." : "Save order"}
-        </button>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => void onSave(order.id, status, notes)}
+            className="rounded-full bg-[#0d5ea8] px-5 py-2.5 text-sm text-white disabled:opacity-60"
+          >
+            {saving ? "Saving..." : "Save order"}
+          </button>
+          <button type="button" onClick={() => void onSave(order.id, "reviewing", notes || "Proof ready")} className="rounded-full border px-4 py-2 text-sm">Send proof</button>
+          <button type="button" onClick={() => void onSave(order.id, "approved", notes)} className="rounded-full border px-4 py-2 text-sm">Mark approved</button>
+          <button type="button" onClick={() => void onSave(order.id, "in_production", notes)} className="rounded-full border px-4 py-2 text-sm">In production</button>
+        </div>
       </div>
     </article>
   );

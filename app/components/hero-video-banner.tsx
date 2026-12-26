@@ -16,7 +16,7 @@ export function HeroVideoBanner({
   videoSrc,
   posterSrc,
   title = "MARS & CO.",
-  subtitle = "Elevated streetwear & custom garments crafted in Ghana.",
+  subtitle = "Coastal tailoring and custom garments crafted in Ghana.",
   ctaLabel = "Shop Collection",
   ctaHref = "/collection",
 }: HeroVideoBannerProps) {
@@ -24,14 +24,14 @@ export function HeroVideoBanner({
   const showVideo = Boolean(videoSrc) && !videoFailed;
 
   return (
-    <section className="relative h-[88vh] min-h-[560px] w-full overflow-hidden bg-[#041526]">
+    <section className="relative h-[85vh] min-h-[520px] w-full overflow-hidden bg-[#062033]">
       <img
         src={posterSrc}
         alt={title}
-        className="absolute inset-0 h-full w-full object-cover opacity-90"
+        className="absolute inset-0 h-full w-full object-cover opacity-70"
       />
 
-      {showVideo && (
+      {showVideo ? (
         <video
           autoPlay
           loop
@@ -43,50 +43,31 @@ export function HeroVideoBanner({
         >
           <source src={videoSrc} type="video/mp4" />
         </video>
+      ) : (
+        <div className="pointer-events-none absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_20%_20%,rgba(26,166,201,0.22),transparent_42%),radial-gradient(circle_at_80%_10%,rgba(126,208,228,0.16),transparent_40%)]" />
       )}
 
-      <div className="absolute inset-0 bg-[#1a73c7]/40 mix-blend-screen" />
-      <div className="sea-hero-depth absolute inset-0" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#072a4a]/55 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#062033] via-[#062033]/45 to-transparent" />
+      <div className="sea-wave absolute inset-x-0 bottom-0 h-16 opacity-90" />
 
-      <div className="relative z-10 flex h-full flex-col items-start justify-end px-6 pb-28 sm:px-12 lg:px-20">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.28em] text-[#7ec4f0]">
-          Coastal Atelier · Accra
+      <div className="relative z-10 flex h-full flex-col items-start justify-end px-6 pb-20 sm:px-12 lg:px-20">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#7ed0e4]">
+          Coastal campaign
         </p>
-        <h1 className="max-w-2xl font-serif text-5xl font-semibold tracking-tight text-white sm:text-7xl">
+        <h1 className="max-w-xl font-serif text-4xl font-semibold tracking-tight text-white sm:text-6xl">
           {title}
         </h1>
-        <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#d6ebf8] sm:text-base">
+        <p className="mt-3 max-w-md text-sm text-white/80 sm:text-base">
           {subtitle}
         </p>
-        <div className="mt-7 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex items-center gap-3">
           <Link
             href={ctaHref}
-            className="rounded-full bg-[#1a73c7] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4aa3e0]"
+            className="rounded-full bg-[#1aa6c9] px-6 py-2.5 text-sm font-medium text-white transition hover:bg-[#1488a8]"
           >
             {ctaLabel}
           </Link>
-          <Link
-            href="/custom-order"
-            className="rounded-full border border-[#7ec4f0]/50 bg-[#072a4a]/50 px-6 py-2.5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-[#0d5ea8]/70"
-          >
-            Custom studio
-          </Link>
         </div>
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20">
-        <svg
-          className="sea-wave sea-tide text-[#d7eefb]"
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            fill="currentColor"
-            d="M0,64 C180,112 360,16 540,48 C720,80 900,112 1080,72 C1260,32 1350,56 1440,64 L1440,120 L0,120 Z"
-          />
-        </svg>
       </div>
     </section>
   );

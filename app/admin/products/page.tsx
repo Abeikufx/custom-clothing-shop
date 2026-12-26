@@ -20,6 +20,13 @@ type Product = {
   description: string;
   is_active: boolean;
   created_at: string;
+  occasion?: string | null;
+  colour?: string | null;
+  specs?: string | null;
+  stock_quantity?: number | null;
+  is_featured?: boolean | null;
+  is_editors_pick?: boolean | null;
+  is_limited?: boolean | null;
 };
 
 type ProductForm = {
@@ -35,6 +42,14 @@ type ProductForm = {
   image_urls: string;
   description: string;
   is_active: boolean;
+  occasion: string;
+  colour: string;
+  specs: string;
+  stock_quantity: string;
+  is_featured: boolean;
+  is_editors_pick: boolean;
+  is_limited: boolean;
+  sizes: string;
 };
 
 const emptyForm: ProductForm = {
@@ -50,6 +65,14 @@ const emptyForm: ProductForm = {
   image_urls: "",
   description: "",
   is_active: true,
+  occasion: "",
+  colour: "",
+  specs: "",
+  stock_quantity: "",
+  is_featured: false,
+  is_editors_pick: false,
+  is_limited: false,
+  sizes: "S, M, L, XL, 2XL",
 };
 
 export default function AdminProductsPage() {
@@ -86,7 +109,7 @@ export default function AdminProductsPage() {
 
       if (cancelled) return;
 
-      if (profileError || profile?.role !== "admin") {
+      if (profileError || !["admin", "owner", "super_admin", "manager"].includes(profile?.role ?? "")) {
         router.replace("/dashboard");
         return;
       }
@@ -129,6 +152,14 @@ export default function AdminProductsPage() {
           : product.image_url || "",
       description: product.description,
       is_active: product.is_active,
+      occasion: product.occasion ?? "",
+      colour: product.colour ?? "",
+      specs: product.specs ?? "",
+      stock_quantity: product.stock_quantity != null ? String(product.stock_quantity) : "",
+      is_featured: Boolean(product.is_featured),
+      is_editors_pick: Boolean(product.is_editors_pick),
+      is_limited: Boolean(product.is_limited),
+      sizes: "S, M, L, XL, 2XL",
       promo_code: "",
       promo_kind: "percent",
       promo_value: "",
@@ -195,14 +226,40 @@ export default function AdminProductsPage() {
       image_url: imageUrls[0] ?? "",
       description: form.description.trim(),
       is_active: form.is_active,
+      occasion: form.occasion.trim() || null,
+      colour: form.colour.trim() || null,
+      specs: form.specs.trim() || null,
+      stock_quantity: form.stock_quantity === "" ? null : Number(form.stock_quantity),
+      is_featured: form.is_featured,
+      is_editors_pick: form.is_editors_pick,
+      is_limited: form.is_limited,
+      available_sizes: form.sizes.trim() || null,
     };
 
-    const result = editingId
+    let result = editingId
       ? await supabase
           .from("products")
           .update(productData)
           .eq("id", editingId).select("id").single()
       : await supabase.from("products").insert(productData).select("id").single();
+
+    if (result.error && /occasion|colour|specs|stock_quantity|is_featured|is_editors_pick|is_limited|available_sizes/i.test(result.error.message)) {
+      const fallbackData = {
+        name: productData.name,
+        category: productData.category,
+        price: productData.price,
+        original_price: productData.original_price,
+        discount_percent: productData.discount_percent,
+        delivery_fee: productData.delivery_fee,
+        image_urls: productData.image_urls,
+        image_url: productData.image_url,
+        description: productData.description,
+        is_active: productData.is_active,
+      };
+      result = editingId
+        ? await supabase.from("products").update(fallbackData).eq("id", editingId).select("id").single()
+        : await supabase.from("products").insert(fallbackData).select("id").single();
+    }
 
     if (result.error) {
       setError(result.error.message);
@@ -476,6 +533,25 @@ export default function AdminProductsPage() {
                 className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3"
               />
             </label>
+
+            <label className="text-sm">Occasion
+              <input value={form.occasion} onChange={(event) => setForm({ ...form, occasion: event.target.value })} className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3" />
+            </label>
+            <label className="text-sm">Colour
+              <input value={form.colour} onChange={(event) => setForm({ ...form, colour: event.target.value })} className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3" />
+            </label>
+            <label className="text-sm">Sizes
+              <input value={form.sizes} onChange={(event) => setForm({ ...form, sizes: event.target.value })} className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3" />
+            </label>
+            <label className="text-sm">Stock quantity
+              <input type="number" min="0" value={form.stock_quantity} onChange={(event) => setForm({ ...form, stock_quantity: event.target.value })} className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3" />
+            </label>
+            <label className="text-sm sm:col-span-2">Specs
+              <textarea rows={2} value={form.specs} onChange={(event) => setForm({ ...form, specs: event.target.value })} className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3" />
+            </label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_featured} onChange={(event) => setForm({ ...form, is_featured: event.target.checked })} /> Featured</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_editors_pick} onChange={(event) => setForm({ ...form, is_editors_pick: event.target.checked })} /> Editor&apos;s pick</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_limited} onChange={(event) => setForm({ ...form, is_limited: event.target.checked })} /> Limited edition / drop</label>
 
             <label className="flex items-center gap-2 text-sm sm:col-span-2">
               <input

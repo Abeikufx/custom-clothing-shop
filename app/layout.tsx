@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { Fraunces, Geist_Mono, Outfit } from "next/font/google";
+import { StorefrontWidgets } from "@/app/components/storefront-widgets";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -19,9 +20,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MARS & CO.",
+  metadataBase: new URL("https://marsandco.vercel.app"),
+  title: {
+    default: "MARS & CO.",
+    template: "%s | MARS & CO.",
+  },
   description:
     "Thoughtful clothing, custom prints, artist merch, and football-inspired styles made in Ghana.",
+  openGraph: {
+    title: "MARS & CO.",
+    description:
+      "Thoughtful clothing, custom prints, artist merch, and football-inspired styles made in Ghana.",
+    siteName: "MARS & CO.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MARS & CO.",
+    description:
+      "Thoughtful clothing, custom prints, artist merch, and football-inspired styles made in Ghana.",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -30,7 +48,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       className={`${outfit.variable} ${fraunces.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans antialiased">{children}</body>
+      <body className="min-h-full flex flex-col font-sans antialiased">
+        {children}
+        <StorefrontWidgets />
+      </body>
     </html>
   );
 }

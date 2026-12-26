@@ -9,15 +9,9 @@ export async function POST(request: Request) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) {
-      return NextResponse.json(
-        { error: "Please sign in before paying." },
-        { status: 401 }
-      );
-    }
-
     const body = await request.json();
     const orderId = String(body.orderId || "").trim();
+    const guestToken = String(body.guestToken || "").trim();
 
     if (!orderId) {
       return NextResponse.json(
@@ -26,19 +20,47 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: order, error: orderError } = await supabase
-      .from("orders")
-      .select(
-        "id, user_id, total, status, payment_status, payment_reference, payment_authorization_url"
-      )
-      .eq("id", orderId)
-      .eq("user_id", user.id)
-      .single();
+    if (!user && !guestToken) {
+      return NextResponse.json(
+        { error: "Please sign in or continue as a guest before paying." },
+        { status: 401 }
+      );
+    }
+
+    const orderQuery = user
+      ? supabase
+          .from("orders")
+          .select("*")
+          .eq("id", orderId)
+          .eq("user_id", user.id)
+          .single()
+      : Promise.resolve({ data: null, error: null });
+
+    let { data: order, error: orderError } = await orderQuery;
+
+    if (!user && guestToken) {
+      const { getSupabaseAdmin } = await import("@/lib/supabase-admin");
+      const guestOrder = await getSupabaseAdmin()
+        .from("orders")
+        .select("*")
+        .eq("id", orderId)
+        .eq("guest_access_token", guestToken)
+        .maybeSingle();
+      order = guestOrder.data;
+      orderError = guestOrder.error;
+    }
 
     if (orderError || !order) {
       return NextResponse.json(
         { error: "Order not found." },
         { status: 404 }
+      );
+    }
+
+    if (order.payment_method === "bank_transfer") {
+      return NextResponse.json(
+        { error: "This order is awaiting bank transfer verification." },
+        { status: 409 }
       );
     }
 
@@ -99,14 +121,15 @@ export async function POST(request: Request) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: user.email,
+          email: user?.email || order.guest_email,
           amount: amountInPesewas,
           currency: "GHS",
           reference,
           callback_url: callbackUrl,
           metadata: {
             order_id: orderId,
-            user_id: user.id,
+            user_id: user?.id ?? null,
+            guest: !user,
           },
         }),
       }
@@ -130,12 +153,31 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: paymentDetailsSaved, error: paymentDetailsError } =
-      await supabase.rpc("set_order_payment_details", {
-        p_order_id: orderId,
-        p_payment_reference: reference,
-        p_payment_authorization_url: result.data.authorization_url,
-      });
+    const paymentWriter = user
+      ? supabase
+      : (await import("@/lib/supabase-admin")).getSupabaseAdmin();
+
+    const { data: paymentDetailsSaved, error: paymentDetailsError } = user
+      ? await supabase.rpc("set_order_payment_details", {
+          p_order_id: orderId,
+          p_payment_reference: reference,
+          p_payment_authorization_url: result.data.authorization_url,
+        })
+      : await paymentWriter
+          .from("orders")
+          .update({
+            payment_reference: reference,
+            payment_authorization_url: result.data.authorization_url,
+          })
+          .eq("id", orderId)
+          .eq("guest_access_token", guestToken)
+          .eq("payment_status", "pending")
+          .select("id")
+          .maybeSingle()
+          .then((result) => ({
+            data: Boolean(result.data),
+            error: result.error,
+          }));
 
     if (paymentDetailsError) {
       console.error(
@@ -149,12 +191,18 @@ export async function POST(request: Request) {
     }
 
     if (!paymentDetailsSaved) {
-      const { data: currentOrder, error: currentOrderError } = await supabase
+      const reloadClient = user
+        ? supabase
+        : (await import("@/lib/supabase-admin")).getSupabaseAdmin();
+      let reloadQuery = reloadClient
         .from("orders")
         .select("status, payment_status, payment_reference, payment_authorization_url")
-        .eq("id", orderId)
-        .eq("user_id", user.id)
-        .maybeSingle();
+        .eq("id", orderId);
+      reloadQuery = user
+        ? reloadQuery.eq("user_id", user.id)
+        : reloadQuery.eq("guest_access_token", guestToken);
+      const { data: currentOrder, error: currentOrderError } =
+        await reloadQuery.maybeSingle();
 
       if (currentOrderError) {
         console.error(

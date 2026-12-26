@@ -6,10 +6,20 @@ import { Suspense, useEffect, useState } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { RecentlyViewed } from "./recently-viewed";
+import { RecommendedProducts } from "@/app/components/recommended-products";
+import { ShareButtons } from "./share-buttons";
 import { StarRating, reviewWasEdited } from "@/app/components/star-rating";
+import { SizeGuideModal } from "@/app/components/size-guide-modal";
 import { supabase } from "@/lib/supabase";
 import { isUuid } from "@/lib/ids";
 import { toUserFacingError } from "@/lib/user-facing-error";
+import {
+  loadCatalogProduct,
+  stockForSize,
+  isSizeAvailable,
+  type CatalogProduct,
+} from "@/lib/catalog";
+import { rememberRecentlyViewed } from "@/lib/recently-viewed";
 import {
   clothingSizes,
   formatPriceGhs,
@@ -19,15 +29,7 @@ import {
   type BagItem,
 } from "@/lib/shopping-bag";
 
-type Product = {
-  id: string;
-  name: string;
-  category: string;
-  price: number;
-  image_url: string | null;
-  image_urls: string[] | null;
-  description: string | null;
-};
+type Product = CatalogProduct;
 
 type ProductReview = {
   id: string;
@@ -37,13 +39,15 @@ type ProductReview = {
   comment: string;
   created_at: string;
   updated_at: string;
+  photo_url?: string | null;
+  verified_purchase?: boolean | null;
 };
 
 export default function ProductDetailsPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#d7eefb] p-8 text-[#06243d]">
+        <main className="min-h-screen bg-[#eef6f9] p-8 text-[#0c2430]">
           Loading product...
         </main>
       }
@@ -75,6 +79,10 @@ function ProductDetailsContent() {
   const [reviewNotice, setReviewNotice] = useState("");
   const [wishlistSaved, setWishlistSaved] = useState(false);
   const [wishlistSaving, setWishlistSaving] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
+  const [mediaMode, setMediaMode] = useState<"gallery" | "video" | "spin">("gallery");
+  const [reviewPhoto, setReviewPhoto] = useState<File | null>(null);
+  const deliveryEstimate = "1–2 business days in Accra, 3–7 days elsewhere in Ghana";
 
   useEffect(() => {
     let cancelled = false;
@@ -90,12 +98,8 @@ function ProductDetailsContent() {
         return;
       }
 
-      const { data, error: productError } = await supabase
-        .from("products")
-        .select("id, name, category, price, image_url, image_urls, description")
-        .eq("id", id)
-        .eq("is_active", true)
-        .maybeSingle();
+      const { product: data, error: productError } = await loadCatalogProduct(id);
+      if (data) rememberRecentlyViewed(id);
 
       const [
         {
@@ -107,7 +111,7 @@ function ProductDetailsContent() {
         supabase.auth.getUser(),
         supabase
           .from("product_reviews")
-          .select("id, user_id, display_name, rating, comment, created_at, updated_at")
+          .select("id, user_id, display_name, rating, comment, created_at, updated_at, photo_url, verified_purchase")
           .eq("product_id", id)
           .order("created_at", { ascending: false }),
         supabase.auth.getUser().then(async ({ data: { user: wishlistUser } }) =>
@@ -160,9 +164,26 @@ function ProductDetailsContent() {
       }
 
       if (reviewsError) {
-        setReviewError(
-          toUserFacingError(reviewsError, "Could not load reviews. Please try again.")
-        );
+        const fallbackReviews = await supabase
+          .from("product_reviews")
+          .select("id, user_id, display_name, rating, comment, created_at, updated_at")
+          .eq("product_id", id)
+          .order("created_at", { ascending: false });
+        if (fallbackReviews.error) {
+          setReviewError(
+            toUserFacingError(reviewsError, "Could not load reviews. Please try again.")
+          );
+        } else {
+          const loadedReviews = (fallbackReviews.data ?? []) as ProductReview[];
+          setReviews(loadedReviews);
+          const existingReview = loadedReviews.find(
+            (review) => review.user_id === user?.id
+          );
+          if (existingReview) {
+            setReviewRating(existingReview.rating);
+            setReviewComment(existingReview.comment);
+          }
+        }
       } else {
         const loadedReviews = (reviewData ?? []) as ProductReview[];
         setReviews(loadedReviews);
@@ -233,21 +254,49 @@ function ProductDetailsContent() {
       "Customer";
 
     const alreadyHadReview = reviews.some((review) => review.user_id === user.id);
-    const { data, error: saveError } = await supabase
+    let photoUrl: string | null = null;
+    if (reviewPhoto) {
+      const path = `${user.id}/${id}-${Date.now()}-${reviewPhoto.name}`;
+      const uploaded = await supabase.storage
+        .from("review-photos")
+        .upload(path, reviewPhoto, { upsert: true });
+      if (!uploaded.error) {
+        photoUrl = supabase.storage.from("review-photos").getPublicUrl(path).data.publicUrl;
+      }
+    }
+    const payload = {
+      product_id: id,
+      user_id: user.id,
+      display_name: displayName,
+      rating: reviewRating,
+      comment,
+      verified_purchase: true,
+      ...(photoUrl ? { photo_url: photoUrl } : {}),
+      ...(alreadyHadReview ? { updated_at: new Date().toISOString() } : {}),
+    };
+    let saveResult = await supabase
       .from("product_reviews")
-      .upsert(
-        {
-          product_id: id,
-          user_id: user.id,
-          display_name: displayName,
-          rating: reviewRating,
-          comment,
-          ...(alreadyHadReview ? { updated_at: new Date().toISOString() } : {}),
-        },
-        { onConflict: "product_id,user_id" }
-      )
-      .select("id, user_id, display_name, rating, comment, created_at, updated_at")
+      .upsert(payload, { onConflict: "product_id,user_id" })
+      .select("id, user_id, display_name, rating, comment, created_at, updated_at, photo_url, verified_purchase")
       .single();
+    if (saveResult.error && /photo_url|verified_purchase/i.test(saveResult.error.message)) {
+      saveResult = await supabase
+        .from("product_reviews")
+        .upsert(
+          {
+            product_id: id,
+            user_id: user.id,
+            display_name: displayName,
+            rating: reviewRating,
+            comment,
+            ...(alreadyHadReview ? { updated_at: new Date().toISOString() } : {}),
+          },
+          { onConflict: "product_id,user_id" }
+        )
+        .select("id, user_id, display_name, rating, comment, created_at, updated_at")
+        .single();
+    }
+    const { data, error: saveError } = saveResult;
 
     if (saveError) {
       setReviewError(
@@ -274,7 +323,7 @@ function ProductDetailsContent() {
     const item: BagItem = {
       productId: product.id,
       name: product.name,
-      category: product.category,
+      category: product.category ?? undefined,
       priceValue: priceNum,
       price: formatPriceGhs(priceNum),
       image: product.image_url ?? undefined,
@@ -335,40 +384,55 @@ function ProductDetailsContent() {
   return (
     <>
       <StorefrontHeader />
-      <main className="sea-page min-h-screen pb-24 text-[#06243d] md:pb-0">
+      <main className="min-h-screen bg-[#eef6f9] pb-24 text-[#0c2430] md:pb-0">
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
         <Link
           href="/collection"
-          className="text-sm underline decoration-[#5b8fb3] underline-offset-4"
+          className="text-sm underline decoration-[#b6a58d] underline-offset-4"
         >
           Back to the collection
         </Link>
 
         {loading ? (
-          <p className="mt-10 text-sm text-[#2f5270]">Loading product...</p>
+          <p className="mt-10 text-sm text-stone-600">Loading product...</p>
         ) : error ? (
           <p className="mt-8 rounded-xl bg-red-50 p-4 text-sm text-red-700">
             {error}
           </p>
         ) : !product ? (
-          <section className="mt-10 rounded-2xl bg-[#e8f4fc] p-8">
+          <section className="mt-10 rounded-2xl bg-white p-8">
             <h1 className="font-serif text-3xl">Product not found</h1>
-            <p className="mt-3 text-sm text-[#2f5270]">
+            <p className="mt-3 text-sm text-stone-600">
               This item may have been removed or is no longer available.
             </p>
           </section>
         ) : (
           <section className="mt-8 grid gap-10 md:grid-cols-2 md:items-start md:gap-16">
             <div className="md:sticky md:top-24">
-              <div className="overflow-hidden rounded-[1.75rem] bg-[#c5e3f5] ring-1 ring-black/5">
-                {activeImage ? (
-                  <img
-                    src={activeImage}
-                    alt={product.name}
-                    className="aspect-[4/5] w-full object-cover"
-                  />
+              <div className="mb-3 flex flex-wrap gap-2">
+                <button type="button" onClick={() => setMediaMode("gallery")} className={`rounded-full px-3 py-1 text-xs ${mediaMode === "gallery" ? "bg-[#062033] text-white" : "bg-white"}`}>Photos</button>
+                {product.video_url ? (
+                  <button type="button" onClick={() => setMediaMode("video")} className={`rounded-full px-3 py-1 text-xs ${mediaMode === "video" ? "bg-[#062033] text-white" : "bg-white"}`}>Video</button>
+                ) : null}
+                {product.view_360_url ? (
+                  <button type="button" onClick={() => setMediaMode("spin")} className={`rounded-full px-3 py-1 text-xs ${mediaMode === "spin" ? "bg-[#062033] text-white" : "bg-white"}`}>360° view</button>
+                ) : null}
+              </div>
+              <div className="overflow-hidden rounded-[1.75rem] bg-[#d7eef4] ring-1 ring-black/5">
+                {mediaMode === "video" && product.video_url ? (
+                  <video src={product.video_url} controls className="aspect-[4/5] w-full object-cover" />
+                ) : mediaMode === "spin" && product.view_360_url ? (
+                  <iframe title={`${product.name} 360 view`} src={product.view_360_url} className="aspect-[4/5] w-full" />
+                ) : activeImage ? (
+                  <button type="button" onClick={() => setZoomed((value) => !value)} className="block w-full">
+                    <img
+                      src={activeImage}
+                      alt={product.name}
+                      className={`aspect-[4/5] w-full object-cover transition duration-300 ${zoomed ? "scale-150 cursor-zoom-out" : "cursor-zoom-in hover:scale-105"}`}
+                    />
+                  </button>
                 ) : (
-                  <div className="flex aspect-[4/5] items-center justify-center text-sm text-[#3a5d78]">
+                  <div className="flex aspect-[4/5] items-center justify-center text-sm text-stone-500">
                     Image coming soon
                   </div>
                 )}
@@ -384,7 +448,7 @@ function ProductDetailsContent() {
                       aria-pressed={activeImage === image}
                       className={`shrink-0 overflow-hidden rounded-xl border-2 transition ${
                         activeImage === image
-                          ? "border-[#0d5ea8]"
+                          ? "border-[#0d6e8a]"
                           : "border-transparent opacity-80 hover:opacity-100"
                       }`}
                     >
@@ -400,7 +464,7 @@ function ProductDetailsContent() {
             </div>
 
             <div className="py-2 md:py-8">
-              <p className="text-xs uppercase tracking-[0.2em] text-[#0d5ea8]">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#0d6e8a]">
                 {product.category}
               </p>
               <h1 className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">
@@ -426,19 +490,41 @@ function ProductDetailsContent() {
                   {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
                 </span>
               </a>
-              <div className="mt-6 border-y border-[#06243d]/10 py-6 text-sm leading-7 text-[#2f5270]">
+              <div className="mt-6 border-y border-[#0d6e8a]/10 py-6 text-sm leading-7 text-[#4d6a78]">
                 {product.description?.trim() || (
                   <p>
                     A thoughtfully made piece designed for comfort, personal
                     style, and everyday wear.
                   </p>
                 )}
+                <dl className="mt-4 grid gap-2 text-sm">
+                  {product.fabric && <div><dt className="font-medium text-[#062033]">Fabric</dt><dd>{product.fabric}</dd></div>}
+                  {product.material && <div><dt className="font-medium text-[#062033]">Material</dt><dd>{product.material}</dd></div>}
+                  {product.care_instructions && <div><dt className="font-medium text-[#062033]">Care</dt><dd>{product.care_instructions}</dd></div>}
+                  {product.specs && <div><dt className="font-medium text-[#062033]">Specs</dt><dd>{product.specs}</dd></div>}
+                  {(product.model_height || product.model_size) && (
+                    <div>
+                      <dt className="font-medium text-[#062033]">Model</dt>
+                      <dd>
+                        {[product.model_height && `Height ${product.model_height}`, product.model_size && `wears ${product.model_size}`]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+                <p className="mt-4 text-sm text-[#0d6e8a]">
+                  Estimated delivery: {deliveryEstimate}
+                </p>
               </div>
 
               <div className="mt-7">
-                <p className="text-sm font-medium text-neutral-900">
-                  Choose your size
-                </p>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-neutral-900">
+                    Choose your size
+                  </p>
+                  <SizeGuideModal />
+                </div>
                 <div
                   role="group"
                   aria-label={`Choose a size for ${product.name}`}
@@ -446,29 +532,43 @@ function ProductDetailsContent() {
                 >
                   {clothingSizes.map((size) => {
                     const active = selectedSize === size;
+                    const available = isSizeAvailable(product, size);
+                    const stock = stockForSize(product, size);
                     return (
                       <button
                         key={size}
                         type="button"
                         aria-pressed={active}
+                        disabled={!available}
                         onClick={() => {
                           setSelectedSize(size);
                           setNotice("");
                         }}
                         className={`min-w-[3.25rem] rounded-full px-4 py-2.5 text-sm font-medium transition ${
                           active
-                            ? "bg-[#072a4a] text-white"
-                            : "border border-[#06243d]/20 bg-[#e8f4fc] text-[#06243d] hover:bg-[#c5e3f5]"
+                            ? "bg-[#062033] text-white"
+                            : "border border-[#0c2430]/20 bg-white text-[#0c2430] hover:bg-[#d7eef4]"
                         }`}
                       >
                         {size}
+                        {stock !== null ? ` · ${stock} left` : ""}
                       </button>
                     );
                   })}
                 </div>
                 {!isClothingSize(selectedSize) && (
-                  <p className="mt-2 text-xs text-[#0d5ea8]">
+                  <p className="mt-2 text-xs text-[#0d6e8a]">
                     Select a size to continue
+                  </p>
+                )}
+                {isClothingSize(selectedSize) && (
+                  <p className="mt-2 text-xs text-[#4d6a78]">
+                    {(() => {
+                      const stock = stockForSize(product, selectedSize);
+                      if (stock === null) return "Availability confirmed at checkout.";
+                      if (stock <= 0) return "This size is currently sold out.";
+                      return `${stock} left in size ${selectedSize}.`;
+                    })()}
                   </p>
                 )}
               </div>
@@ -479,7 +579,7 @@ function ProductDetailsContent() {
                   type="button"
                   onClick={addToBag}
                   disabled={!isClothingSize(selectedSize)}
-                  className="w-full rounded-full bg-[#0d5ea8] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#0a4a86] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-full bg-[#0d6e8a] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#0a3a52] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Add to bag — {formatPriceGhs(Number(product.price))}
                 </button>
@@ -488,7 +588,7 @@ function ProductDetailsContent() {
                   type="button"
                   onClick={() => void toggleWishlist()}
                   disabled={wishlistSaving}
-                  className="w-full rounded-full border border-[#06243d]/25 px-6 py-3.5 text-sm transition hover:bg-[#e8f4fc] disabled:opacity-60"
+                  className="w-full rounded-full border border-[#0c2430]/25 px-6 py-3.5 text-sm transition hover:bg-white disabled:opacity-60"
                 >
                   {wishlistSaving
                     ? "Saving..."
@@ -499,7 +599,7 @@ function ProductDetailsContent() {
               </div>
 
               {notice && (
-                <p role="status" className="mt-4 text-sm text-[#0d5ea8]">
+                <p role="status" className="mt-4 text-sm text-[#0d6e8a]">
                   {notice}{" "}
                   <Link href="/bag" className="underline underline-offset-4">
                     View bag
@@ -507,7 +607,9 @@ function ProductDetailsContent() {
                 </p>
               )}
 
-              <p className="mt-6 text-xs leading-5 text-[#3a5d78]">
+              <ShareButtons />
+
+              <p className="mt-6 text-xs leading-5 text-stone-500">
                 Need a custom fit or have a question?{" "}
                 <a
                   href="mailto:skifx33@gmail.com"
@@ -523,13 +625,13 @@ function ProductDetailsContent() {
 
         {/* Sticky mobile purchase bar */}
         {!loading && product && (
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#7ec4f0]/30 bg-[#072a4a]/95 px-4 py-3 text-white backdrop-blur-md md:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-[#eef6f9]/95 px-4 py-3 backdrop-blur-md md:hidden">
             <div className="mx-auto flex max-w-6xl items-center gap-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-white">
+                <p className="truncate text-sm font-medium text-neutral-950">
                   {product.name}
                 </p>
-                <p className="text-xs text-[#d6ebf8]">
+                <p className="text-xs text-stone-600">
                   {formatPriceGhs(Number(product.price))}
                   {isClothingSize(selectedSize)
                     ? ` · Size ${selectedSize}`
@@ -540,7 +642,7 @@ function ProductDetailsContent() {
                 type="button"
                 onClick={addToBag}
                 disabled={!isClothingSize(selectedSize)}
-                className="shrink-0 rounded-full bg-[#0d5ea8] px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
+                className="shrink-0 rounded-full bg-[#0d6e8a] px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
               >
                 Add to bag
               </button>
@@ -551,11 +653,11 @@ function ProductDetailsContent() {
         {!loading && product && (
           <section
             id="reviews"
-            className="mt-16 border-t border-[#06243d]/10 pt-10"
+            className="mt-16 border-t border-[#0c2430]/10 pt-10"
           >
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-[#0d5ea8]">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#0d6e8a]">
                   Customer feedback
                 </p>
                 <h2 className="mt-2 font-serif text-3xl sm:text-4xl">
@@ -568,10 +670,10 @@ function ProductDetailsContent() {
                     reviews.reduce((sum, review) => sum + review.rating, 0) /
                     reviews.length
                   ).toFixed(1)}
-                  <span className="ml-2 text-[#c9845a]" aria-label="stars">
+                  <span className="ml-2 text-amber-600" aria-label="stars">
                     ★
                   </span>
-                  <span className="ml-2 text-sm text-[#3a5d78]">
+                  <span className="ml-2 text-sm text-stone-500">
                     ({reviews.length})
                   </span>
                 </p>
@@ -581,29 +683,37 @@ function ProductDetailsContent() {
             <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.7fr)]">
               <div className="space-y-4">
                 {reviewLoading ? (
-                  <p className="text-sm text-[#2f5270]">Loading reviews...</p>
+                  <p className="text-sm text-stone-600">Loading reviews...</p>
                 ) : reviewError && reviews.length === 0 ? (
                   <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
                     {reviewError}
                   </p>
                 ) : reviews.length === 0 ? (
-                  <p className="rounded-2xl bg-[#e8f4fc] p-6 text-sm text-[#2f5270]">
+                  <p className="rounded-2xl bg-white p-6 text-sm text-stone-600">
                     No reviews yet. Be the first to share what you think.
                   </p>
                 ) : (
                   reviews.map((review) => (
                     <article
                       key={review.id}
-                      className="rounded-2xl bg-[#e8f4fc] p-5"
+                      className="rounded-2xl bg-white p-5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="font-medium">{review.display_name}</h3>
                         <StarRating rating={review.rating} />
                       </div>
+                      {review.verified_purchase !== false && (
+                        <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0f6b5c]">
+                          Verified purchase
+                        </p>
+                      )}
                       <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#625b50]">
                         {review.comment}
                       </p>
-                      <p className="mt-3 text-xs text-[#3a5d78]">
+                      {review.photo_url ? (
+                        <img src={review.photo_url} alt="" className="mt-3 h-28 w-28 rounded-xl object-cover" />
+                      ) : null}
+                      <p className="mt-3 text-xs text-stone-500">
                         {new Date(review.updated_at).toLocaleDateString()}
                         {reviewWasEdited(review.created_at, review.updated_at)
                           ? " · Edited"
@@ -614,7 +724,7 @@ function ProductDetailsContent() {
                 )}
               </div>
 
-              <div className="h-fit rounded-2xl bg-[#e8f4fc] p-6">
+              <div className="h-fit rounded-2xl bg-white p-6">
                 <h3 className="font-serif text-2xl">
                   {reviews.some((review) => review.user_id === reviewUserId)
                     ? "Edit your review"
@@ -637,8 +747,8 @@ function ProductDetailsContent() {
                             onClick={() => setReviewRating(rating)}
                             className={`text-3xl ${
                               rating <= reviewRating
-                                ? "text-[#c9845a]"
-                                : "text-[#8fb6d4]"
+                                ? "text-amber-500"
+                                : "text-stone-300"
                             }`}
                             aria-label={`${rating} star${rating === 1 ? "" : "s"}`}
                             aria-pressed={reviewRating === rating}
@@ -648,6 +758,15 @@ function ProductDetailsContent() {
                         ))}
                       </div>
                     </fieldset>
+                    <label className="block text-sm">
+                      Photo (optional)
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(event) => setReviewPhoto(event.target.files?.[0] ?? null)}
+                        className="mt-2 block w-full text-xs"
+                      />
+                    </label>
                     <label className="block text-sm">
                       Comment
                       <textarea
@@ -660,7 +779,7 @@ function ProductDetailsContent() {
                         className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
                         placeholder="Share your experience with this item"
                       />
-                      <span className="mt-1 block text-right text-xs text-[#3a5d78]">
+                      <span className="mt-1 block text-right text-xs text-stone-500">
                         {reviewComment.length}/1000
                       </span>
                     </label>
@@ -678,7 +797,7 @@ function ProductDetailsContent() {
                     <button
                       type="submit"
                       disabled={reviewSaving}
-                      className="w-full rounded-full bg-[#0d5ea8] px-5 py-3 text-sm text-white disabled:opacity-60"
+                      className="w-full rounded-full bg-[#0d6e8a] px-5 py-3 text-sm text-white disabled:opacity-60"
                     >
                       {reviewSaving
                         ? reviews.some((review) => review.user_id === reviewUserId)
@@ -688,25 +807,25 @@ function ProductDetailsContent() {
                           ? "Update review"
                           : "Publish review"}
                     </button>
-                    <p className="text-xs text-[#3a5d78]">
+                    <p className="text-xs text-stone-500">
                       Reviews are published immediately. You can edit your
                       review later.
                     </p>
                   </form>
                 ) : reviewUserId ? (
-                  <p className="mt-4 text-sm leading-6 text-[#2f5270]">
+                  <p className="mt-4 text-sm leading-6 text-stone-600">
                     {reviewEligibilityError
                       ? `Could not confirm your purchase: ${reviewEligibilityError}`
                       : "Only customers with a paid order for this product can leave a review."}
                   </p>
                 ) : (
                   <div className="mt-4">
-                    <p className="text-sm leading-6 text-[#2f5270]">
+                    <p className="text-sm leading-6 text-stone-600">
                       Sign in to rate this product and leave a comment.
                     </p>
                     <Link
                       href="/account"
-                      className="mt-4 inline-block rounded-full bg-[#0d5ea8] px-5 py-3 text-sm text-white"
+                      className="mt-4 inline-block rounded-full bg-[#0d6e8a] px-5 py-3 text-sm text-white"
                     >
                       Sign in
                     </Link>
@@ -717,6 +836,7 @@ function ProductDetailsContent() {
           </section>
         )}
       </div>
+      {!loading && product && <RecommendedProducts title="You May Also Like" excludeId={product.id} />}
       {!loading && product && <RecentlyViewed />}
       </main>
       <StorefrontFooter />
