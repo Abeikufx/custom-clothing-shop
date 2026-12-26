@@ -1,4 +1,5 @@
-﻿import { FeaturedCollectionsSection } from "./components/featured-collections-section";
+﻿import { EditorialStoriesSection } from "./components/editorial-stories-section";
+import { FeaturedCollectionsSection } from "./components/featured-collections-section";
 import { CategoryShowcaseSection } from "./components/category-showcase-section";
 "use client";
 
@@ -546,7 +547,9 @@ export default function Home() {
       </footer>
           <FeaturedCollectionsSection />
       <CategoryShowcaseSection />
+          <EditorialStoriesSection />
     </main>
   );
 }
+
 
