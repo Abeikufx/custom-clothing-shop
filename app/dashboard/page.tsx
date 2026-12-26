@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { ReorderButton } from "./reorder-button";
+import { OrderProgress, ProfileName } from "./account-extras";
 
 type OrderItem = {
   product_id: string | null;
@@ -48,6 +49,7 @@ export default function CustomerDashboard() {
   const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [tab, setTab] = useState("orders");
 
   useEffect(() => {
     let active = true;
@@ -221,6 +223,21 @@ export default function CustomerDashboard() {
           </article>
         </section>
 
+        <nav className="mt-8 flex gap-2" aria-label="Account sections">
+          {["orders", "wishlist", "profile"].map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={tab === t}
+              onClick={() => setTab(t)}
+              className={"rounded-full px-5 py-2 text-sm capitalize " + (tab === t ? "bg-[#343d30] text-white" : "bg-white")}
+            >
+              {t}
+            </button>
+          ))}
+        </nav>
+
+        {tab === "wishlist" && (
         <section className="mt-8 rounded-2xl bg-white p-6 sm:p-8">
           <div className="flex items-center justify-between gap-4">
             <h2 className="font-serif text-2xl">Your wishlist</h2>
@@ -295,6 +312,9 @@ export default function CustomerDashboard() {
           )}
         </section>
 
+        )}
+
+        {tab === "orders" && (
         <section className="mt-8 rounded-2xl bg-white p-6 sm:p-8">
           <h2 className="font-serif text-2xl">Your recent orders</h2>
 
@@ -339,6 +359,7 @@ export default function CustomerDashboard() {
                   <p className="mt-3 text-xs text-stone-500">
                     {new Date(order.created_at).toLocaleString()}
                   </p>
+                  <OrderProgress status={order.status} />
 
                   <div className="mt-4 rounded-xl bg-[#f7f3eb] p-4 text-sm">
                     <p className="font-medium">Delivery details</p>
@@ -383,6 +404,11 @@ export default function CustomerDashboard() {
             </div>
           )}
         </section>
+        )}
+
+        {tab === "profile" && (
+          <ProfileName current={name} email={user?.email} onSaved={setUser} />
+        )}
       </div>
     </main>
   );
