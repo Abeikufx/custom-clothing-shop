@@ -9,6 +9,7 @@ import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
 import { ReorderButton } from "./reorder-button";
 import { formatPriceGhs } from "@/lib/format-price";
+import { accountHref } from "@/lib/safe-path";
 
 type Item = { product_id: string | null; product_name: string; unit_price: number; quantity: number; size?: string | null };
 type Order = {
@@ -40,7 +41,7 @@ export default function CustomerDashboard() {
     async function load() {
       const { data: { user: me } } = await supabase.auth.getUser();
       if (!active) return;
-      if (!me) return router.replace("/account");
+      if (!me) return router.replace(accountHref("/dashboard", "account"));
       const [o, w] = await Promise.all([
         supabase.from("orders").select("*, order_items(*)").eq("user_id", me.id).order("created_at", { ascending: false }),
         supabase.from("wishlist_items").select("id, products(id, name, price, image_url)").eq("user_id", me.id),
@@ -88,7 +89,15 @@ export default function CustomerDashboard() {
   }
 
   if (loading) {
-    return <main className="min-h-screen animate-pulse bg-[#f7f3eb] p-8 text-[#29251f]">Loading your account...</main>;
+    return (
+      <>
+        <StorefrontHeader showSearch={false} />
+        <main className="min-h-screen animate-pulse bg-[#f7f3eb] p-8 text-[#29251f]">
+          Loading your account...
+        </main>
+        <StorefrontFooter />
+      </>
+    );
   }
 
   const shown = orders.filter(

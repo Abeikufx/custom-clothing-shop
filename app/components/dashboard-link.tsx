@@ -60,7 +60,7 @@ export default function DashboardLink() {
   return (
     <Link
       href={destination.href}
-      className="text-sm underline underline-offset-4"
+      className="text-sm underline underline-offset-4 transition hover:text-[#806d53]"
     >
       {destination.label}
     </Link>

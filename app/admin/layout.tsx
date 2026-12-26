@@ -15,10 +15,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <AdminGuard>
       <div className="flex flex-wrap items-center justify-between gap-3 bg-[#f7f3eb] px-4 py-3">
-        <Link href="/" className="font-serif text-lg font-semibold tracking-tight text-[#141712]">
+        <Link href="/" className="font-serif text-lg font-semibold tracking-tight text-[#141712] transition hover:opacity-75">
           MARS &amp; <span className="italic">CO.</span>
         </Link>
-        <Link href="/" className="text-sm underline underline-offset-4">
+        <Link href="/" className="text-sm underline underline-offset-4 transition hover:text-[#806d53]">
           View storefront
         </Link>
       </div>
@@ -30,7 +30,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link
             key={link.href}
             href={link.href}
-            className="rounded-full bg-[#f7f3eb] px-4 py-2 text-sm font-medium text-[#29251f]"
+            className="rounded-full bg-[#f7f3eb] px-4 py-2 text-sm font-medium text-[#29251f] transition hover:bg-white hover:shadow-sm"
           >
             {link.label}
           </Link>

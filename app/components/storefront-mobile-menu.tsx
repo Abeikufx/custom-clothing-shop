@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import DashboardLink from "@/app/components/dashboard-link";
 
 export default function StorefrontMobileMenu({
@@ -9,7 +10,9 @@ export default function StorefrontMobileMenu({
 }: {
   bagItemCount: number;
 }) {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -30,6 +33,16 @@ export default function StorefrontMobileMenu({
     setIsOpen(false);
   }
 
+  function handleSearch(event: FormEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    const trimmed = searchQuery.trim();
+    closeMenu();
+    router.push(
+      trimmed ? `/collection?q=${encodeURIComponent(trimmed)}` : "/collection"
+    );
+  }
+
   return (
     <div className="relative md:hidden">
       <button
@@ -48,10 +61,35 @@ export default function StorefrontMobileMenu({
         id="storefront-mobile-menu"
         aria-label="Mobile navigation"
         onClick={closeMenu}
-        className={`absolute right-0 top-full z-50 mt-3 w-64 rounded-2xl border border-[#29251f]/10 bg-[#f7f3eb] p-3 text-[#29251f] shadow-lg ${
+        className={`absolute right-0 top-full z-50 mt-3 w-72 rounded-2xl border border-[#29251f]/10 bg-[#f7f3eb] p-3 text-[#29251f] shadow-lg ${
           isOpen ? "block" : "hidden"
         }`}
       >
+        <form
+          onSubmit={handleSearch}
+          onClick={(event) => event.stopPropagation()}
+          className="mb-2"
+        >
+          <label className="sr-only" htmlFor="mobile-menu-search">
+            Search products
+          </label>
+          <div className="flex items-center rounded-full border border-[#29251f]/15 bg-white py-0.5 pl-3 pr-1">
+            <input
+              id="mobile-menu-search"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search pieces…"
+              className="w-full min-w-0 bg-transparent py-1.5 text-sm outline-none placeholder:text-stone-400 focus-visible:outline-none"
+            />
+            <button
+              type="submit"
+              className="rounded-full px-3 py-1.5 text-xs font-medium text-[#141712] hover:bg-[#ebe6dc]"
+            >
+              Go
+            </button>
+          </div>
+        </form>
         <Link
           href="/collection"
           className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#e8dfd1]"

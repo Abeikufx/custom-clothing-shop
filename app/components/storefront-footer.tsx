@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StorefrontMobileNav } from "@/app/components/storefront-mobile-nav";
 
 interface StorefrontFooterProps {
   brandName?: string;
@@ -12,7 +13,8 @@ export function StorefrontFooter({
   const year = 2026;
 
   return (
-    <footer className="mt-16 border-t border-neutral-200 bg-[#141712] text-[#f5f1e8]">
+    <>
+    <footer className="mt-16 border-t border-neutral-200 bg-[#141712] pb-20 text-[#f5f1e8] md:pb-0">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -37,10 +39,10 @@ export function StorefrontFooter({
               Shop
             </p>
             <ul className="mt-4 space-y-2.5 text-sm text-neutral-200">
-              <li><Link href="/collection" className="hover:text-amber-200 hover:underline">All Collection</Link></li>
-              <li><Link href="/artist-merch" className="hover:text-amber-200 hover:underline">Artist Merch</Link></li>
-              <li><Link href="/footballers" className="hover:text-amber-200 hover:underline">Footballers</Link></li>
-              <li><Link href="/custom-order" className="hover:text-amber-200 hover:underline">Custom Orders</Link></li>
+              <li><Link href="/collection" className="inline-block py-1 hover:text-amber-200 hover:underline">All Collection</Link></li>
+              <li><Link href="/artist-merch" className="inline-block py-1 hover:text-amber-200 hover:underline">Artist Merch</Link></li>
+              <li><Link href="/footballers" className="inline-block py-1 hover:text-amber-200 hover:underline">Footballers</Link></li>
+              <li><Link href="/custom-order" className="inline-block py-1 hover:text-amber-200 hover:underline">Custom Orders</Link></li>
             </ul>
           </div>
 
@@ -49,11 +51,11 @@ export function StorefrontFooter({
               Client Care
             </p>
             <ul className="mt-4 space-y-2.5 text-sm text-neutral-200">
-              <li><Link href="/dashboard" className="hover:text-amber-200 hover:underline">Order Tracking</Link></li>
-              <li><Link href="/account" className="hover:text-amber-200 hover:underline">Account</Link></li>
-              <li><Link href="/bag" className="hover:text-amber-200 hover:underline">Shopping Bag</Link></li>
-              <li><Link href="/checkout" className="hover:text-amber-200 hover:underline">Checkout</Link></li>
-              <li><Link href="/delivery-returns" className="hover:text-amber-200 hover:underline">Delivery &amp; Returns</Link></li>
+              <li><Link href="/dashboard" className="inline-block py-1 hover:text-amber-200 hover:underline">Order Tracking</Link></li>
+              <li><Link href="/account" className="inline-block py-1 hover:text-amber-200 hover:underline">Account</Link></li>
+              <li><Link href="/bag" className="inline-block py-1 hover:text-amber-200 hover:underline">Shopping Bag</Link></li>
+              <li><Link href="/checkout" className="inline-block py-1 hover:text-amber-200 hover:underline">Checkout</Link></li>
+              <li><Link href="/delivery-returns" className="inline-block py-1 hover:text-amber-200 hover:underline">Delivery &amp; Returns</Link></li>
             </ul>
           </div>
         </div>
@@ -68,5 +70,7 @@ export function StorefrontFooter({
         </div>
       </div>
     </footer>
+    <StorefrontMobileNav />
+    </>
   );
 }

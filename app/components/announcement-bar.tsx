@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 export interface AnnouncementItem {
   id: string;
@@ -31,9 +31,38 @@ const DEFAULT_ITEMS: AnnouncementItem[] = [
   },
 ];
 
+const DISMISS_KEY = "mars-announcement-dismissed";
+const DISMISS_EVENT = "mars-announcement-dismiss";
+
+function subscribeDismiss(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(DISMISS_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(DISMISS_EVENT, onStoreChange);
+  };
+}
+
+function getDismissed() {
+  try {
+    return window.sessionStorage.getItem(DISMISS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function AnnouncementBar({ items = DEFAULT_ITEMS }: AnnouncementBarProps) {
-  const [dismissed, setDismissed] = useState(false);
+  const dismissed = useSyncExternalStore(subscribeDismiss, getDismissed, () => false);
   const [index, setIndex] = useState(0);
+
+  function dismiss() {
+    try {
+      window.sessionStorage.setItem(DISMISS_KEY, "1");
+      window.dispatchEvent(new Event(DISMISS_EVENT));
+    } catch {
+      window.dispatchEvent(new Event(DISMISS_EVENT));
+    }
+  }
 
   if (dismissed || items.length === 0) return null;
 
@@ -72,7 +101,7 @@ export function AnnouncementBar({ items = DEFAULT_ITEMS }: AnnouncementBarProps)
           </button>
           <button
             type="button"
-            onClick={() => setDismissed(true)}
+            onClick={dismiss}
             aria-label="Dismiss announcement"
             className="rounded px-1.5 py-0.5 text-neutral-400 transition hover:bg-white/10 hover:text-white"
           >

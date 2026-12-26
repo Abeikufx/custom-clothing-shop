@@ -30,7 +30,7 @@ export function CategoryShowcaseSection({ categories = DEFAULT_CATEGORIES, title
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {categories.map((category) => (
-          <Link key={category.href} href={category.href} className="group relative flex min-h-[190px] flex-col justify-end overflow-hidden rounded-2xl border border-neutral-200 bg-[#141712] p-5 text-white transition hover:border-amber-300/60">
+          <Link key={category.href} href={category.href} className="group relative flex min-h-[190px] flex-col justify-end overflow-hidden rounded-2xl border border-neutral-200 bg-[#141712] p-5 text-white shadow-sm transition hover:-translate-y-0.5 hover:border-amber-300/60 hover:shadow-lg">
             {category.imageSrc ? <img src={category.imageSrc} alt={category.title} className="absolute inset-0 h-full w-full object-cover opacity-80 transition duration-300 group-hover:scale-[1.04]" /> : null}
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
             <div className="relative z-10">

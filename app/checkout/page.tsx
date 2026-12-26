@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
+import { accountHref } from "@/lib/safe-path";
 import {
   formatPriceGhs,
   getBagItemKey,
@@ -43,7 +44,7 @@ export default function CheckoutPage() {
         if (authError && !isMissingAuthSession(authError)) {
           console.error("Could not confirm checkout sign-in:", authError);
         }
-        router.replace("/account");
+        router.replace(accountHref("/checkout", "checkout"));
         return;
       }
 
@@ -356,9 +357,13 @@ export default function CheckoutPage() {
 
   if (loading || !bagLoaded) {
     return (
-      <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
-        Loading checkout...
-      </main>
+      <>
+        <StorefrontHeader showSearch={false} />
+        <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+          Loading checkout...
+        </main>
+        <StorefrontFooter />
+      </>
     );
   }
 

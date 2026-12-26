@@ -1,15 +1,28 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
+import { safeInternalPath } from "@/lib/safe-path";
 
 type AccountTab = "signin" | "signup";
 
-export default function AccountPage() {
+const REASON_MESSAGES: Record<string, string> = {
+  wishlist: "Sign in to save this piece to your wishlist.",
+  checkout: "Sign in to complete checkout.",
+  custom: "Sign in so we can save and review your custom order.",
+  review: "Sign in to rate this product and leave a comment.",
+  account: "Sign in to view your account and orders.",
+};
+
+function AccountContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = safeInternalPath(searchParams.get("next"));
+  const reason = searchParams.get("reason") ?? "";
+  const reasonMessage = REASON_MESSAGES[reason] ?? "";
   const [tab, setTab] = useState<AccountTab>("signin");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -82,7 +95,9 @@ export default function AccountPage() {
 
         if (profileError) throw profileError;
 
-        router.replace(profile.role === "admin" ? "/admin" : "/dashboard");
+        router.replace(
+          profile.role === "admin" ? "/admin" : nextPath || "/dashboard"
+        );
       }
     } catch (caughtError) {
       setError(
@@ -127,7 +142,7 @@ export default function AccountPage() {
                   setError("");
                   setMessage("");
                 }}
-                className={`rounded-full px-3 py-2 ${
+                className={`rounded-full px-3 py-2 transition hover:bg-white/70 ${
                   tab === "signin" ? "bg-white shadow-sm" : ""
                 }`}
               >
@@ -140,7 +155,7 @@ export default function AccountPage() {
                   setError("");
                   setMessage("");
                 }}
-                className={`rounded-full px-3 py-2 ${
+                className={`rounded-full px-3 py-2 transition hover:bg-white/70 ${
                   tab === "signup" ? "bg-white shadow-sm" : ""
                 }`}
               >
@@ -152,9 +167,10 @@ export default function AccountPage() {
               {tab === "signup" ? "Create your account" : "Welcome back"}
             </h2>
             <p className="mt-2 text-sm leading-6 text-stone-600">
-              {tab === "signup"
-                ? "Join us to keep track of your orders."
-                : "Sign in to see your account and orders."}
+              {reasonMessage ||
+                (tab === "signup"
+                  ? "Join us to keep track of your orders."
+                  : "Sign in to see your account and orders.")}
             </p>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
@@ -226,5 +242,23 @@ export default function AccountPage() {
       </main>
       <StorefrontFooter />
     </>
+  );
+}
+
+export default function AccountPage() {
+  return (
+    <Suspense
+      fallback={
+        <>
+          <StorefrontHeader showSearch={false} />
+          <main className="min-h-screen bg-[#f7f3eb] px-6 py-12 text-sm text-stone-600">
+            Loading account...
+          </main>
+          <StorefrontFooter />
+        </>
+      }
+    >
+      <AccountContent />
+    </Suspense>
   );
 }

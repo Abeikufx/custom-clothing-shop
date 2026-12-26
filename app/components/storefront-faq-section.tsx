@@ -71,7 +71,7 @@ export function StorefrontFaqSection({
                   type="button"
                   onClick={() => setOpenId(isOpen ? null : item.id)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 text-left"
+                  className="flex w-full items-center justify-between gap-4 rounded-xl px-1 py-1 text-left transition hover:bg-[#f7f3eb]"
                 >
                   <span className="font-serif text-lg font-semibold text-neutral-950">
                     {item.question}

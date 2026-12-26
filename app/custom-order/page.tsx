@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
+import { accountHref } from "@/lib/safe-path";
 
 const whatsappNumber =
   process.env.NEXT_PUBLIC_CUSTOM_ORDER_WHATSAPP || "233533611142";
@@ -311,16 +312,32 @@ export default function CustomOrderPage() {
             {loadingUser ? (
               <p className="mt-8 text-sm text-stone-600">Loading your account...</p>
             ) : !user ? (
-              <div className="mt-8 rounded-2xl bg-[#eee8dd] p-6">
-                <p className="text-sm leading-6">
-                  Sign in so we can save and review your custom order.
-                </p>
-                <Link
-                  href="/account"
-                  className="mt-4 inline-block rounded-full bg-[#343d30] px-6 py-3 text-sm text-white"
-                >
-                  Sign in or create account
-                </Link>
+              <div className="mt-8 space-y-5">
+                <div className="rounded-2xl bg-[#eee8dd] p-6">
+                  <p className="text-sm leading-6">
+                    Sign in so we can save and review your custom order. You can
+                    still preview the brief below.
+                  </p>
+                  <Link
+                    href={accountHref("/custom-order", "custom")}
+                    className="mt-4 inline-block rounded-full bg-[#343d30] px-6 py-3 text-sm text-white transition hover:bg-[#252c22]"
+                  >
+                    Sign in or create account
+                  </Link>
+                </div>
+                <div className="rounded-2xl border border-dashed border-stone-300 p-5">
+                  <p className="text-xs uppercase tracking-[0.18em] text-[#806d53]">
+                    What the brief includes
+                  </p>
+                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-stone-600">
+                    <li>Your name, phone, and email</li>
+                    <li>Garment type and uploaded artwork</li>
+                    <li>Placement, print size, and optional print text</li>
+                  </ul>
+                  <p className="mt-3 text-sm text-stone-600">
+                    The live design preview stays on this page while you sign in.
+                  </p>
+                </div>
               </div>
             ) : (
               <form
@@ -459,7 +476,7 @@ export default function CustomOrderPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm text-white disabled:opacity-60"
+                  className="w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm text-white transition hover:bg-[#252c22] disabled:opacity-60"
                 >
                   {submitting ? "Submitting..." : "Submit custom order"}
                 </button>

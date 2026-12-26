@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ProductCard } from "@/app/components/product-card";
@@ -35,6 +36,13 @@ function CollectionContent() {
   const { items: bagItems } = useShoppingBag();
 
   const initialQuery = searchParams.get("q") ?? "";
+  const categoryParam = searchParams.get("category") ?? "All";
+  const selectedCategory = CATEGORIES.includes(categoryParam)
+    ? categoryParam
+    : "All";
+  const sortParam = searchParams.get("sort") ?? "newest";
+  const sort = ["newest", "low", "high"].includes(sortParam) ? sortParam : "newest";
+  const maxPrice = searchParams.get("max") ?? "";
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchDraft, setSearchDraft] = useState<{ urlQuery: string; value: string }>({
@@ -43,9 +51,28 @@ function CollectionContent() {
   });
   const searchInput =
     searchDraft.urlQuery === initialQuery ? searchDraft.value : initialQuery;
-  const [selectedCategory, setSelectedCategory] = useState("All");
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
   const [sizes, setSizes] = useState<Record<string, string>>({});
+
+  function collectionHref(next: {
+    q?: string;
+    category?: string;
+    sort?: string;
+    max?: string;
+  }) {
+    const params = new URLSearchParams();
+    const q = (next.q ?? searchInput).trim();
+    const category = next.category ?? selectedCategory;
+    const nextSort = next.sort ?? sort;
+    const nextMax = next.max ?? maxPrice;
+    if (q) params.set("q", q);
+    if (category && category !== "All") params.set("category", category);
+    if (nextSort && nextSort !== "newest") params.set("sort", nextSort);
+    if (nextMax) params.set("max", nextMax);
+    const query = params.toString();
+    return query ? `/collection?${query}` : "/collection";
+  }
 
   useEffect(() => {
     let active = true;
@@ -67,7 +94,7 @@ function CollectionContent() {
     };
   }, []);
 
-  const searchTerm = (searchParams.get("q") ?? "").trim();
+  const searchTerm = searchInput.trim();
 
   const filteredProducts = useMemo(() => {
     const q = searchTerm.toLowerCase();
@@ -86,8 +113,6 @@ function CollectionContent() {
     });
   }, [products, selectedCategory, searchTerm]);
 
-  const [sort, setSort] = useState("newest");
-  const [maxPrice, setMaxPrice] = useState("");
   const filterKey = `${selectedCategory}\0${searchTerm}\0${sort}\0${maxPrice}`;
   const [visibleState, setVisibleState] = useState({ key: filterKey, count: 12 });
   if (visibleState.key !== filterKey) {
@@ -108,20 +133,22 @@ function CollectionContent() {
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const trimmed = searchInput.trim();
-    router.push(
-      trimmed ? `/collection?q=${encodeURIComponent(trimmed)}` : "/collection"
-    );
+    router.push(collectionHref({ q: searchInput }));
   }
 
   function handleClearFilters() {
     setSearchDraft({ urlQuery: "", value: "" });
-    setSelectedCategory("All");
-    setMaxPrice("");
+    setNotice("");
     router.push("/collection");
   }
 
   function handleQuickAdd(product: Product) {
+    const size = sizes[product.id];
+    if (!size) {
+      setNotice(`Choose a size for ${product.name} first.`);
+      return;
+    }
+
     const priceNum = Number(product.price);
     const newItem: BagItem = {
       productId: product.id,
@@ -129,12 +156,13 @@ function CollectionContent() {
       category: product.category || "MARS & CO.",
       priceValue: priceNum,
       price: formatPriceGhs(priceNum),
-      size: sizes[product.id] as BagItem["size"],
+      size: size as BagItem["size"],
       image: product.image_url ?? undefined,
     };
 
     saveShoppingBag([...bagItems, newItem]);
     setAddedId(product.id);
+    setNotice(`${product.name}, size ${size}, added to your bag.`);
     window.setTimeout(() => {
       setAddedId((prev) => (prev === product.id ? null : prev));
     }, 1500);
@@ -171,7 +199,7 @@ function CollectionContent() {
 
           <form
             onSubmit={handleSearchSubmit}
-            className="flex w-full max-w-md items-center gap-2"
+            className="flex w-full max-w-md items-center gap-2 md:hidden"
           >
             <div className="flex w-full items-center rounded-full border border-[#29251f]/20 bg-white px-4 py-2 focus-within:border-[#343d30]">
               <input
@@ -181,14 +209,14 @@ function CollectionContent() {
                   setSearchDraft({ urlQuery: initialQuery, value: e.target.value })
                 }
                 placeholder="Search pieces..."
-                className="w-full bg-transparent text-sm outline-none"
+                className="w-full bg-transparent text-sm outline-none focus-visible:outline-none"
               />
               {searchInput && (
                 <button
                   type="button"
                   onClick={() => {
                     setSearchDraft({ urlQuery: initialQuery, value: "" });
-                    if (searchTerm) router.push("/collection");
+                    router.push(collectionHref({ q: "" }));
                   }}
                   aria-label="Clear search"
                   className="ml-2 text-xs text-[#806d53] hover:text-[#29251f]"
@@ -213,7 +241,7 @@ function CollectionContent() {
               <button
                 key={category}
                 type="button"
-                onClick={() => setSelectedCategory(category)}
+                onClick={() => router.push(collectionHref({ category }))}
                 className={`rounded-full px-4 py-2 text-xs font-medium transition ${
                   active
                     ? "bg-[#343d30] text-white"
@@ -230,7 +258,7 @@ function CollectionContent() {
           <select
             aria-label="Sort products"
             value={sort}
-            onChange={(e) => setSort(e.target.value)}
+            onChange={(e) => router.push(collectionHref({ sort: e.target.value }))}
             className="rounded-full border border-[#29251f]/20 bg-white px-4 py-2"
           >
             <option value="newest">Newest first</option>
@@ -243,10 +271,24 @@ function CollectionContent() {
             aria-label="Maximum price in GHS"
             placeholder="Max price (GHS)"
             value={maxPrice}
-            onChange={(e) => setMaxPrice(e.target.value)}
+            onChange={(e) => router.replace(collectionHref({ max: e.target.value }))}
             className="w-36 rounded-full border border-[#29251f]/20 bg-white px-4 py-2"
           />
         </div>
+
+        {notice && (
+          <p
+            role="status"
+            className="mt-4 rounded-2xl bg-[#eee8dd] px-4 py-3 text-sm text-[#343d30]"
+          >
+            {notice}{" "}
+            {notice.includes("added to your bag") ? (
+              <Link href="/bag" className="underline underline-offset-4">
+                View bag
+              </Link>
+            ) : null}
+          </p>
+        )}
 
         {loading ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -280,9 +322,10 @@ function CollectionContent() {
                 key={product.id}
                 product={product}
                 selectedSize={sizes[product.id] ?? ""}
-                onSizeChange={(size) =>
-                  setSizes((prev) => ({ ...prev, [product.id]: size }))
-                }
+                onSizeChange={(size) => {
+                  setSizes((prev) => ({ ...prev, [product.id]: size }));
+                  setNotice("");
+                }}
                 onAddToBag={() => handleQuickAdd(product)}
                 bagCount={getProductBagCount(product)}
                 justAdded={addedId === product.id}
@@ -301,13 +344,12 @@ function CollectionContent() {
                   count: current.count + 12,
                 }))
               }
-              className="rounded-full bg-[#343d30] px-6 py-3 text-sm text-white"
+              className="rounded-full bg-[#343d30] px-6 py-3 text-sm text-white transition hover:bg-[#252c22]"
             >
               Load more
             </button>
           </div>
         )}
-
       </section>
       </main>
       <StorefrontFooter />
@@ -319,9 +361,13 @@ export default function CollectionPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#f7f3eb] px-6 py-12 text-sm text-[#6b655c] sm:px-10">
-          Loading collection...
-        </main>
+        <>
+          <StorefrontHeader />
+          <main className="min-h-screen bg-[#f7f3eb] px-6 py-12 text-sm text-[#6b655c] sm:px-10">
+            Loading collection...
+          </main>
+          <StorefrontFooter />
+        </>
       }
     >
       <CollectionContent />
