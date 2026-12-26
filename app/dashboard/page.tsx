@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
+import { StorefrontHeader } from "@/app/components/storefront-header";
+import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
 import { ReorderButton } from "./reorder-button";
 
@@ -100,17 +102,22 @@ export default function CustomerDashboard() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-5 py-8 text-[#29251f]">
+    <>
+      <StorefrontHeader showSearch={false} />
+      <main className="min-h-screen bg-[#f7f3eb] px-4 py-8 text-[#29251f] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl">
-        <header className="flex items-center justify-between border-b border-black/10 pb-5">
-          <Link href="/" className="font-serif text-2xl">MARS &amp; CO.</Link>
-          <div className="flex gap-4 text-sm underline">
-            <Link href="/bag">Bag</Link>
-            <button type="button" onClick={() => void signOut()}>Sign out</button>
-          </div>
-        </header>
-
-        <h1 className="mt-8 font-serif text-4xl">Welcome, {user?.user_metadata?.name || user?.email?.split("@")[0]}</h1>
+        <div className="flex items-end justify-between gap-4 border-b border-black/10 pb-5">
+          <h1 className="font-serif text-3xl sm:text-4xl">
+            Welcome, {user?.user_metadata?.name || user?.email?.split("@")[0]}
+          </h1>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="shrink-0 rounded-full border border-black/15 px-4 py-2 text-sm transition hover:bg-[#ebe6dc]"
+          >
+            Sign out
+          </button>
+        </div>
 
         <div className="mt-6 grid grid-cols-3 gap-3">
           {cards.map((c) => (
@@ -220,6 +227,8 @@ export default function CustomerDashboard() {
           </form>
         )}
       </div>
-    </main>
+      </main>
+      <StorefrontFooter />
+    </>
   );
 }
