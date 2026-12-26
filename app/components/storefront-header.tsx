@@ -111,8 +111,8 @@ export function StorefrontHeader({
         )}
 
         <div
-          className={`flex items-center gap-1 sm:gap-2 ${
-            showSearch && variant === "default" ? "md:ml-2" : "ml-auto"
+          className={`ml-auto flex items-center gap-1 sm:gap-2 ${
+            showSearch && variant === "default" ? "md:ml-2" : ""
           }`}
         >
           <Link

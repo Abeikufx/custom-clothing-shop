@@ -34,7 +34,7 @@ export function FeaturedCollectionsSection({ collections = DEFAULT_COLLECTIONS, 
       </div>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {collections.map((item) => (
-          <Link key={item.id} href={item.href} className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-2xl border border-[#072a4a]/10 bg-[#072a4a] p-6 text-white transition hover:border-[#7ec4f0]/70">
+          <Link key={item.id} href={item.href} className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-2xl border border-[#072a4a]/10 bg-[#072a4a] p-6 text-white transition duration-300 hover:-translate-y-1 hover:border-[#7ec4f0]/80 hover:shadow-[0_16px_32px_-18px_rgba(7,42,74,0.55)]">
             {item.imageSrc ? <img src={item.imageSrc} alt={item.title} className="absolute inset-0 h-full w-full object-cover opacity-80 transition duration-300 group-hover:scale-[1.04]" /> : null}
             <div className="absolute inset-0 bg-gradient-to-t from-[#041526]/90 via-[#072a4a]/40 to-[#072a4a]/20" />
             <div className="relative z-10 flex justify-end">
