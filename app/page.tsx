@@ -14,6 +14,7 @@ import { supabase } from "@/lib/supabase";
 import { CartIcon } from "@/app/components/CartIcon";
 import { BrandLogo } from "@/app/components/brand-logo";
 import { ProductImage } from "@/app/components/product-image";
+import { BestSellersSection } from "./components/best-sellers-section";
 
 type FeaturedProduct = {
   id: string;
