@@ -1,3 +1,4 @@
+﻿import { CategoryShowcaseSection } from "./components/category-showcase-section";
 "use client";
 
 import Link from "next/link";
@@ -179,7 +180,7 @@ export default function Home() {
     <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
       {/* Top Announcement Bar */}
       <div className="bg-[#343d30] px-4 py-2 text-center text-xs tracking-wide text-white">
-        Thoughtfully made in Ghana · Delivered across Ghana · Orders crafted with care
+        Thoughtfully made in Ghana Â· Delivered across Ghana Â· Orders crafted with care
       </div>
 
       {/* Main Header */}
@@ -220,7 +221,7 @@ export default function Home() {
                     aria-label="Clear search"
                     className="text-[11px] text-[#806d53] hover:text-[#29251f]"
                   >
-                    ✕
+                    âœ•
                   </button>
                 )}
                 <button
@@ -254,7 +255,7 @@ export default function Home() {
                   aria-label="Clear search"
                   className="ml-2 text-xs text-[#806d53] hover:text-[#29251f]"
                 >
-                  ✕
+                  âœ•
                 </button>
               )}
             </div>
@@ -323,7 +324,7 @@ export default function Home() {
                 href={slide.ctaHref}
                 className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#f7f3eb] px-6 py-3 text-sm font-medium text-[#29251f] transition hover:bg-white"
               >
-                {slide.ctaText} →
+                {slide.ctaText} â†’
               </Link>
             </div>
 
@@ -343,7 +344,7 @@ export default function Home() {
             aria-label="Previous slide"
             className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/25 text-lg text-white transition hover:bg-black/50"
           >
-            ‹
+            â€¹
           </button>
           <button
             type="button"
@@ -351,7 +352,7 @@ export default function Home() {
             aria-label="Next slide"
             className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/25 text-lg text-white transition hover:bg-black/50"
           >
-            ›
+            â€º
           </button>
 
           <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/20 px-3 py-1.5">
@@ -387,7 +388,7 @@ export default function Home() {
             href="/collection"
             className="w-fit text-sm underline decoration-[#b6a58d] underline-offset-4"
           >
-            Shop all products →
+            Shop all products â†’
           </Link>
         </div>
 
@@ -479,7 +480,7 @@ export default function Home() {
                           className="flex-1 rounded-full bg-[#343d30] px-4 py-2 text-center text-xs font-medium text-white transition hover:bg-[#252c22]"
                         >
                           {addedId === product.id
-                            ? `Added (${selectedSize}) ✓`
+                            ? `Added (${selectedSize}) âœ“`
                             : productCount > 0
                               ? `Add ${selectedSize} (${productCount})`
                               : `Add ${selectedSize} to bag`}
@@ -524,7 +525,7 @@ export default function Home() {
               Something special starts with you.
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-6 text-white/75">
-              Tell us what you have in mind and let’s make a piece that feels truly yours.
+              Tell us what you have in mind and letâ€™s make a piece that feels truly yours.
             </p>
           </div>
           <Link
@@ -539,9 +540,10 @@ export default function Home() {
       <footer className="mt-16 border-t border-[#29251f]/10 px-6 py-8 sm:px-10">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 text-sm text-[#6b655c] sm:flex-row sm:items-center sm:justify-between">
           <BrandLogo src="/logo.jpeg" size="sm" showWordmark={false} />
-          <p>© 2026 MARS &amp; CO.</p>
+          <p>Â© 2026 MARS &amp; CO.</p>
         </div>
       </footer>
+          <CategoryShowcaseSection />
     </main>
   );
 }
