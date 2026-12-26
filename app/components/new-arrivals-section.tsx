@@ -1,0 +1,97 @@
+import Link from "next/link";
+
+export interface ArrivalProduct {
+  id: string;
+  name: string;
+  slug?: string | null;
+  price?: number | null;
+  currency?: string | null;
+  image_url?: string | null;
+  created_at?: string | null;
+}
+
+interface NewArrivalsSectionProps {
+  products: ArrivalProduct[];
+  limit?: number;
+  title?: string;
+  viewAllHref?: string;
+}
+
+export function NewArrivalsSection({
+  products,
+  limit = 4,
+  title = "New Arrivals",
+  viewAllHref = "/shop",
+}: NewArrivalsSectionProps) {
+  const items = [...products]
+    .sort((a, b) => {
+      const aTime = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const bTime = b.created_at ? new Date(b.created_at).getTime() : 0;
+      return bTime - aTime;
+    })
+    .slice(0, limit);
+
+  if (items.length === 0) return null;
+
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mb-6 flex items-end justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-neutral-500">
+            Just Dropped
+          </p>
+          <h2 className="mt-1 font-serif text-2xl font-semibold text-neutral-950 sm:text-3xl">
+            {title}
+          </h2>
+        </div>
+        <Link
+          href={viewAllHref}
+          className="text-sm font-medium text-neutral-800 underline-offset-4 hover:underline"
+        >
+          View all
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        {items.map((product) => {
+          const href = product.slug
+            ? `/product/${product.slug}`
+            : `/product/${product.id}`;
+          const currency = product.currency || "GHS";
+          const formattedPrice =
+            typeof product.price === "number"
+              ? `${currency} ${product.price.toFixed(2)}`
+              : null;
+
+          return (
+            <Link
+              key={product.id}
+              href={href}
+              className="group overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:border-neutral-300"
+            >
+              <div className="aspect-[4/5] w-full overflow-hidden bg-neutral-100">
+                {product.image_url ? (
+                  <img
+                    src={product.image_url}
+                    alt={product.name}
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                  />
+                ) : null}
+              </div>
+              <div className="p-3.5">
+                <p className="truncate text-sm font-medium text-neutral-950">
+                  {product.name}
+                </p>
+                {formattedPrice && (
+                  <p className="mt-1 text-xs text-neutral-600">
+                    {formattedPrice}
+                  </p>
+                )}
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
