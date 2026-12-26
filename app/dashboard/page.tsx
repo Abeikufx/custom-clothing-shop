@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { ReorderButton } from "./reorder-button";
 
 type OrderItem = {
+  product_id: string | null;
   product_name: string;
   unit_price: number;
   quantity: number;
@@ -67,7 +69,7 @@ export default function CustomerDashboard() {
       const { data, error: ordersError } = await supabase
         .from("orders")
         .select(
-          "id, status, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity)"
+          "id, status, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_id, product_name, unit_price, quantity)"
         )
         .eq("user_id", signedInUser.id)
         .order("created_at", { ascending: false });
@@ -374,6 +376,7 @@ export default function CustomerDashboard() {
                       </li>
                     ))}
                   </ul>
+                  <ReorderButton order={order} />
                 </article>
               ))}
             </div>
