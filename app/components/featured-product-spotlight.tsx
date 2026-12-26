@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 interface FeaturedProductSpotlightProps {
   title?: string;
   subtitle?: string;
   description?: string;
   imageSrc: string;
-  priceLabel?: string;
+  priceLabel?: ReactNode;
   href: string;
   ctaLabel?: string;
 }

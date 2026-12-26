@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadCatalogProducts, inferOccasion, type CatalogProduct } from "@/lib/catalog";
 import { readRecentlyViewedIds } from "@/lib/recently-viewed";
-import { formatPriceGhs } from "@/lib/format-price";
+import { DisplayPrice } from "@/app/components/display-price";
 import { supabase } from "@/lib/supabase";
 
 export function RecommendedProducts({
@@ -67,7 +67,7 @@ export function RecommendedProducts({
           <Link key={product.id} href={`/products/${product.id}`} className="rounded-2xl bg-[#e8f4fc] p-3">
             <img src={product.image_url || "/logo.jpeg"} alt={product.name} className="h-40 w-full rounded-xl object-cover" />
             <p className="mt-2 text-sm">{product.name}</p>
-            <p className="text-sm font-medium">{formatPriceGhs(Number(product.price))}</p>
+            <p className="text-sm font-medium"><DisplayPrice amount={Number(product.price)} /></p>
           </Link>
         ))}
       </div>

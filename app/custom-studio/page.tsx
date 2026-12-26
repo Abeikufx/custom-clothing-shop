@@ -192,7 +192,7 @@ export default function CustomStudioPage() {
                 }
               />
             </div>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 mb-16 flex flex-wrap gap-2">
               <button type="button" onClick={() => setFlip((value) => !value)} className="rounded-full bg-[#072a4a] px-4 py-2 text-xs text-white">
                 {flip ? "Hide flip preview" : "Flip preview"}
               </button>

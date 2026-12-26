@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatPriceGhs } from "@/lib/format-price";
+import { DisplayPrice } from "@/app/components/display-price";
 
 export interface BestSellerProduct {
   id: string;
@@ -55,9 +55,9 @@ export function BestSellersSection({
         {items.map((product) => {
           const href = `/products/${product.id}`;
           const formattedPrice =
-            typeof product.price === "number"
-              ? formatPriceGhs(product.price)
-              : null;
+            typeof product.price === "number" ? (
+              <DisplayPrice amount={product.price} />
+            ) : null;
 
           return (
             <Link
