@@ -8,6 +8,7 @@ import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
 import { formatPriceGhs } from "@/lib/format-price";
 import { BANK_TRANSFER_DETAILS } from "@/lib/store-contact";
+import { InvoicePrint } from "@/app/components/invoice-print";
 
 type OrderItem = {
   product_name: string;
@@ -167,6 +168,16 @@ function ConfirmationContent() {
               </p>
               <p className="whitespace-pre-line text-[#4d6a78]">{order.delivery_notes}</p>
               <p className="font-medium">Total {formatPriceGhs(Number(order.total))}</p>
+              <InvoicePrint
+                orderId={order.id}
+                customerName={order.customer_name}
+                phone={order.phone}
+                address={[order.address, order.city, order.region].filter(Boolean).join(", ")}
+                items={items}
+                total={Number(order.total)}
+                deliveryFee={order.delivery_fee}
+                paymentStatus={order.payment_status}
+              />
               <div className="flex flex-wrap gap-3">
                 <Link href={`/orders/track?order=${order.id}`} className="rounded-full bg-[#0d6e8a] px-5 py-2 text-white">
                   Track order

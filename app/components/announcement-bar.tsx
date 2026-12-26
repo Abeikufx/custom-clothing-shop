@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { supabase } from "@/lib/supabase";
+import { isMissingFunctionError, isMissingRelationError } from "@/lib/schema-fallback";
 
 export interface AnnouncementItem {
   id: string;
@@ -49,17 +51,50 @@ function readDismissed() {
 export function AnnouncementBar({ items = DEFAULT_ITEMS }: AnnouncementBarProps) {
   const dismissed = useSyncExternalStore(subscribeDismissed, readDismissed, () => false);
   const [index, setIndex] = useState(0);
+  const [managed, setManaged] = useState<AnnouncementItem[] | null>(null);
 
-  if (dismissed || items.length === 0) return null;
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const rpc = await supabase.rpc("get_storefront_announcement");
+      if (!active) return;
+      if (!rpc.error && Array.isArray(rpc.data) && rpc.data[0]) {
+        const row = rpc.data[0] as { message?: string; href?: string; active?: boolean };
+        if (row.active === false) {
+          setManaged([]);
+          return;
+        }
+        setManaged([
+          {
+            id: "managed",
+            label: row.message || DEFAULT_ITEMS[0].label,
+            href: row.href || "/delivery-returns",
+          },
+          ...DEFAULT_ITEMS.slice(1),
+        ]);
+        return;
+      }
+      if (rpc.error && (isMissingFunctionError(rpc.error) || isMissingRelationError(rpc.error))) {
+        setManaged(null);
+      }
+    }
+    void load();
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const current = items[index % items.length];
+  const visibleItems = managed ?? items;
+  if (dismissed || visibleItems.length === 0) return null;
+
+  const current = visibleItems[index % visibleItems.length];
 
   return (
     <div className="border-b border-white/10 bg-[#0a3a52] text-[#eef6f9]">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6 lg:px-8">
         <button
           type="button"
-          onClick={() => setIndex((prev) => (prev - 1 + items.length) % items.length)}
+          onClick={() => setIndex((prev) => (prev - 1 + visibleItems.length) % visibleItems.length)}
           aria-label="Previous announcement"
           className="rounded px-1.5 py-0.5 text-white/70 hover:bg-white/10 hover:text-white"
         >
@@ -79,7 +114,7 @@ export function AnnouncementBar({ items = DEFAULT_ITEMS }: AnnouncementBarProps)
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => setIndex((prev) => (prev + 1) % items.length)}
+            onClick={() => setIndex((prev) => (prev + 1) % visibleItems.length)}
             aria-label="Next announcement"
             className="rounded px-1.5 py-0.5 text-white/70 hover:bg-white/10 hover:text-white"
           >

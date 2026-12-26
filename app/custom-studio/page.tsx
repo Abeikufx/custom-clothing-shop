@@ -5,20 +5,33 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { StudioPreview } from "@/app/components/studio-preview";
+import { MeasurementProfiles } from "@/app/components/measurement-profiles";
 import { supabase } from "@/lib/supabase";
 import { formatPriceGhs } from "@/lib/format-price";
 import { isMissingRelationError } from "@/lib/schema-fallback";
+import { exportStudioMockup } from "@/lib/studio-export";
 import {
   DEFAULT_DESIGN,
+  FABRICS,
   GARMENT_COLOURS,
   GARMENTS,
   PLACEMENTS,
+  PRINT_METHODS,
+  STARTER_TEMPLATES,
   STUDIO_FONTS,
-  quoteDesign,
+  STUDIO_SIZES,
+  activePlacements,
+  clampRotation,
+  clampScale,
+  normalizeDesign,
   parseLocalDesigns,
+  quoteDesign,
   readLocalDesignsRaw,
   saveLocalDesign,
   subscribeLocalDesigns,
+  syncLegacyFields,
+  type Placement,
+  type SideDesign,
   type StudioDesign,
 } from "@/lib/studio";
 
@@ -26,38 +39,74 @@ export default function CustomStudioPage() {
   const [design, setDesign] = useState<StudioDesign>(DEFAULT_DESIGN);
   const [name, setName] = useState("Studio draft");
   const [message, setMessage] = useState("");
+  const [flip, setFlip] = useState(false);
   const savedRaw = useSyncExternalStore(subscribeLocalDesigns, readLocalDesignsRaw, () => "[]");
   const saved = useMemo(() => parseLocalDesigns(savedRaw), [savedRaw]);
   const quote = useMemo(() => quoteDesign(design), [design]);
+  const activeSides = activePlacements(design);
+  const side = design.sides[design.placement];
 
   function update<K extends keyof StudioDesign>(key: K, value: StudioDesign[K]) {
-    setDesign((current) => ({ ...current, [key]: value }));
+    setDesign((current) => syncLegacyFields({ ...current, [key]: value }));
+  }
+
+  function updateSide(patch: Partial<SideDesign>) {
+    setDesign((current) =>
+      syncLegacyFields({
+        ...current,
+        sides: {
+          ...current.sides,
+          [current.placement]: { ...current.sides[current.placement], ...patch },
+        },
+      })
+    );
   }
 
   function onArtwork(file: File | undefined) {
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => update("artworkDataUrl", String(reader.result || ""));
+    reader.onload = () => updateSide({ artworkDataUrl: String(reader.result || "") });
     reader.readAsDataURL(file);
+  }
+
+  function applyTemplate(id: string) {
+    const template = STARTER_TEMPLATES.find((item) => item.id === id);
+    if (!template) return;
+    setDesign((current) => normalizeDesign({ ...current, ...template.apply(), placement: "Front" }));
+    setMessage(`${template.label} loaded. Flip through each side to refine it.`);
+  }
+
+  function resetSide() {
+    updateSide({
+      artworkX: 0,
+      artworkY: 0,
+      artworkScale: 1,
+      artworkRotation: 0,
+      textX: 0,
+      textY: 28,
+      textScale: 1,
+      textRotation: 0,
+    });
   }
 
   async function saveDesign() {
     setMessage("");
+    const payload = normalizeDesign(design);
     const {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
-      saveLocalDesign(name, design);
+      saveLocalDesign(name, payload);
       setMessage("Saved on this device. Sign in to keep designs in your account.");
       return;
     }
     const { error } = await supabase.from("custom_designs").insert({
       user_id: user.id,
       name,
-      payload: design,
+      payload,
     });
     if (error) {
-      saveLocalDesign(name, design);
+      saveLocalDesign(name, payload);
       setMessage(
         isMissingRelationError(error)
           ? "Saved locally until the studio migration is applied."
@@ -70,6 +119,7 @@ export default function CustomStudioPage() {
 
   async function submitQuote() {
     setMessage("");
+    const payload = normalizeDesign(design);
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -77,19 +127,20 @@ export default function CustomStudioPage() {
       setMessage("Sign in to request a quote. Your design can stay saved on this device.");
       return;
     }
+    const placements = activePlacements(payload);
     const { error } = await supabase.from("custom_orders").insert({
       user_id: user.id,
       customer_name: user.user_metadata?.name || "Studio customer",
       phone: "pending",
       email: user.email,
-      garment_type: design.garment,
-      print_placement: design.placement,
-      print_text: design.text,
+      garment_type: payload.garment,
+      print_placement: placements.join(", ") || payload.placement,
+      print_text: placements.map((placement) => payload.sides[placement].text).filter(Boolean).join(" / "),
       print_size: "Medium",
       proof_status: "Quote Requested",
       quote_amount: quote.total,
-      design_payload: design,
-      measurements: design.measurements,
+      design_payload: payload,
+      measurements: payload.measurements,
     });
     if (error) {
       setMessage(
@@ -97,7 +148,7 @@ export default function CustomStudioPage() {
           ? "Quote saved locally. The studio table is not migrated yet."
           : "Could not submit the quote request."
       );
-      saveLocalDesign(name, design);
+      saveLocalDesign(name, payload);
       return;
     }
     setMessage("Quote requested. Track proof status from your dashboard.");
@@ -109,15 +160,60 @@ export default function CustomStudioPage() {
       <main className="min-h-screen px-4 py-8 text-[#06243d] sm:px-6">
         <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1fr_1.1fr]">
           <section>
-            <p className="text-xs uppercase tracking-[0.22em] text-[#0d5ea8]">MARS Custom Studio</p>
-            <h1 className="mt-2 font-serif text-4xl">Design your piece</h1>
+            <p className="text-xs uppercase tracking-[0.22em] text-[#0d5ea8]">MARS Custom Studio v2</p>
+            <h1 className="mt-2 font-serif text-4xl">Design every side</h1>
             <p className="mt-3 text-sm text-[#2f5270]">
-              Live preview, artwork, type, colour, placement, and made-to-order measurements.
+              Front, back, chest, and sleeves in one quote. Drag artwork, set fabric, and price a team run.
               Prefer the classic brief? <Link href="/custom-order" className="underline">Open custom orders</Link>.
             </p>
-            <div className="mt-6">
-              <StudioPreview design={design} />
+            <div className="mt-4 flex flex-wrap gap-2">
+              {STARTER_TEMPLATES.map((template) => (
+                <button
+                  key={template.id}
+                  type="button"
+                  onClick={() => applyTemplate(template.id)}
+                  className="rounded-full bg-white px-3 py-1.5 text-xs"
+                >
+                  {template.label}
+                </button>
+              ))}
             </div>
+            <div className="mt-6">
+              <StudioPreview
+                design={design}
+                placement={design.placement}
+                interactive
+                onMove={(target, next) =>
+                  updateSide(
+                    target === "artwork"
+                      ? { artworkX: next.x, artworkY: next.y }
+                      : { textX: next.x, textY: next.y }
+                  )
+                }
+              />
+            </div>
+            <div className="mt-4 mb-16 flex flex-wrap gap-2">
+              <button type="button" onClick={() => setFlip((value) => !value)} className="rounded-full bg-[#072a4a] px-4 py-2 text-xs text-white">
+                {flip ? "Hide flip preview" : "Flip preview"}
+              </button>
+              <button
+                type="button"
+                onClick={() => void exportStudioMockup(design, design.placement)}
+                className="rounded-full bg-white px-4 py-2 text-xs"
+              >
+                Download Mockup PNG
+              </button>
+            </div>
+            {flip && (
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {PLACEMENTS.map((placement) => (
+                  <button key={placement} type="button" onClick={() => update("placement", placement)} className="rounded-2xl bg-white p-2 text-left">
+                    <StudioPreview design={design} placement={placement} />
+                    <p className="mt-1 text-center text-[11px]">{placement}</p>
+                  </button>
+                ))}
+              </div>
+            )}
           </section>
 
           <section className="space-y-4 rounded-3xl bg-[#e8f4fc] p-5 sm:p-6">
@@ -134,6 +230,20 @@ export default function CustomStudioPage() {
               ))}
             </div>
 
+            <div className="flex flex-wrap gap-2">
+              {PLACEMENTS.map((placement) => (
+                <button
+                  key={placement}
+                  type="button"
+                  onClick={() => update("placement", placement as Placement)}
+                  className={`rounded-full px-3 py-1.5 text-xs ${design.placement === placement ? "bg-[#072a4a] text-white" : "bg-white"}`}
+                >
+                  {placement}
+                  {activeSides.includes(placement) ? " · on" : ""}
+                </button>
+              ))}
+            </div>
+
             <label
               className="block rounded-2xl border border-dashed border-[#0d5ea8]/40 bg-white p-4 text-sm"
               onDragOver={(event) => event.preventDefault()}
@@ -142,29 +252,37 @@ export default function CustomStudioPage() {
                 onArtwork(event.dataTransfer.files?.[0]);
               }}
             >
-              Upload artwork
+              Upload artwork for {design.placement}
               <input type="file" accept="image/*" className="mt-2 block w-full text-xs" onChange={(event) => onArtwork(event.target.files?.[0])} />
             </label>
-            <label className="block text-sm">
-              Artwork scale
-              <input type="range" min={0.5} max={1.8} step={0.1} value={design.artworkScale} onChange={(event) => update("artworkScale", Number(event.target.value))} className="mt-2 w-full" />
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              <label className="text-sm">Horizontal
-                <input type="range" min={-40} max={40} value={design.artworkX} onChange={(event) => update("artworkX", Number(event.target.value))} className="mt-2 w-full" />
-              </label>
-              <label className="text-sm">Vertical
-                <input type="range" min={-40} max={40} value={design.artworkY} onChange={(event) => update("artworkY", Number(event.target.value))} className="mt-2 w-full" />
-              </label>
-            </div>
 
             <label className="block text-sm">
-              Custom text
-              <input value={design.text} onChange={(event) => update("text", event.target.value)} className="mt-2 w-full rounded-xl border px-4 py-3" placeholder="Name, number, or message" />
+              Artwork scale ({Math.round(side.artworkScale * 100)}%)
+              <input type="range" min={0.5} max={1.8} step={0.05} value={side.artworkScale} onChange={(event) => updateSide({ artworkScale: clampScale(Number(event.target.value)) })} className="mt-2 w-full" />
             </label>
+            <label className="block text-sm">
+              Artwork rotation ({side.artworkRotation}°)
+              <input type="range" min={-45} max={45} step={1} value={side.artworkRotation} onChange={(event) => updateSide({ artworkRotation: clampRotation(Number(event.target.value)) })} className="mt-2 w-full" />
+            </label>
+            <label className="block text-sm">
+              Custom text
+              <input value={side.text} onChange={(event) => updateSide({ text: event.target.value })} className="mt-2 w-full rounded-xl border px-4 py-3" placeholder="Name, number, or message" />
+            </label>
+            <label className="block text-sm">
+              Text scale ({Math.round(side.textScale * 100)}%)
+              <input type="range" min={0.5} max={1.8} step={0.05} value={side.textScale} onChange={(event) => updateSide({ textScale: clampScale(Number(event.target.value)) })} className="mt-2 w-full" />
+            </label>
+            <label className="block text-sm">
+              Text rotation ({side.textRotation}°)
+              <input type="range" min={-45} max={45} step={1} value={side.textRotation} onChange={(event) => updateSide({ textRotation: clampRotation(Number(event.target.value)) })} className="mt-2 w-full" />
+            </label>
+            <button type="button" onClick={resetSide} className="rounded-full bg-white px-4 py-2 text-xs">
+              Center / Reset
+            </button>
+
             <div className="flex flex-wrap gap-2">
               {STUDIO_FONTS.map((font) => (
-                <button key={font.id} type="button" onClick={() => update("font", font.id)} className={`rounded-full px-3 py-1.5 text-sm ${design.font === font.id ? "bg-[#0d5ea8] text-white" : "bg-white"}`} style={{ fontFamily: font.family }}>
+                <button key={font.id} type="button" onClick={() => updateSide({ font: font.id })} className={`rounded-full px-3 py-1.5 text-sm ${side.font === font.id ? "bg-[#0d5ea8] text-white" : "bg-white"}`} style={{ fontFamily: font.family }}>
                   {font.label}
                 </button>
               ))}
@@ -180,26 +298,61 @@ export default function CustomStudioPage() {
             </div>
             <label className="block text-sm">
               Print / text colour
-              <input type="color" value={design.printColour} onChange={(event) => update("printColour", event.target.value)} className="mt-2 h-10 w-20" />
+              <input type="color" value={side.printColour} onChange={(event) => updateSide({ printColour: event.target.value })} className="mt-2 h-10 w-20" />
             </label>
 
-            <div className="flex flex-wrap gap-2">
-              {PLACEMENTS.map((placement) => (
-                <button key={placement} type="button" onClick={() => update("placement", placement)} className={`rounded-full px-3 py-1.5 text-xs ${design.placement === placement ? "bg-[#072a4a] text-white" : "bg-white"}`}>
-                  {placement}
-                </button>
-              ))}
+            <div>
+              <p className="text-sm font-medium">Fabric weight</p>
+              <div className="mt-2 grid gap-2">
+                {FABRICS.map((fabric) => (
+                  <button key={fabric.id} type="button" onClick={() => update("fabric", fabric.id)} className={`rounded-xl px-3 py-2 text-left text-sm ${design.fabric === fabric.id ? "bg-[#072a4a] text-white" : "bg-white"}`}>
+                    {fabric.label}{fabric.fee ? ` (+${formatPriceGhs(fabric.fee)})` : ""}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-sm font-medium">Print method</p>
+              <div className="mt-2 grid gap-2">
+                {PRINT_METHODS.map((method) => (
+                  <button key={method.id} type="button" onClick={() => update("printMethod", method.id)} className={`rounded-xl px-3 py-2 text-left text-sm ${design.printMethod === method.id ? "bg-[#0d5ea8] text-white" : "bg-white"}`}>
+                    {method.label}{method.fee ? ` (+${formatPriceGhs(method.fee)})` : ""}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="flex gap-2">
-              <button type="button" onClick={() => update("finish", "print")} className={`rounded-full px-3 py-1.5 text-xs ${design.finish === "print" ? "bg-[#0d5ea8] text-white" : "bg-white"}`}>Print</button>
-              <button type="button" onClick={() => update("finish", "embroidery")} className={`rounded-full px-3 py-1.5 text-xs ${design.finish === "embroidery" ? "bg-[#0d5ea8] text-white" : "bg-white"}`}>Embroidery</button>
-              <button type="button" onClick={() => update("rush", !design.rush)} className={`rounded-full px-3 py-1.5 text-xs ${design.rush ? "bg-[#0d5ea8] text-white" : "bg-white"}`}>Rush</button>
+            <button type="button" onClick={() => update("rush", !design.rush)} className={`rounded-full px-3 py-1.5 text-xs ${design.rush ? "bg-[#0d5ea8] text-white" : "bg-white"}`}>
+              Rush production
+            </button>
+
+            <div>
+              <p className="text-sm font-medium">Size matrix · single or bulk</p>
+              <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-7">
+                {STUDIO_SIZES.map((size) => (
+                  <label key={size} className="text-center text-xs">
+                    {size}
+                    <input
+                      type="number"
+                      min={0}
+                      max={200}
+                      value={design.sizeMatrix[size]}
+                      onChange={(event) =>
+                        update("sizeMatrix", {
+                          ...design.sizeMatrix,
+                          [size]: Math.max(0, Number(event.target.value) || 0),
+                        })
+                      }
+                      className="mt-1 w-full rounded-xl border px-2 py-2 text-center"
+                    />
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-[#2f5270]">
+                {quote.quantity} units
+                {quote.discountRate ? ` · ${Math.round(quote.discountRate * 100)}% volume discount` : " · 10+ units unlock 10% off"}
+              </p>
             </div>
-            <label className="block text-sm">
-              Quantity
-              <input type="number" min={1} max={50} value={design.quantity} onChange={(event) => update("quantity", Number(event.target.value) || 1)} className="mt-2 w-28 rounded-xl border px-3 py-2" />
-            </label>
 
             <div>
               <div className="flex items-center justify-between">
@@ -221,13 +374,31 @@ export default function CustomStudioPage() {
                   />
                 ))}
               </div>
+              <div className="mt-3">
+                <MeasurementProfiles
+                  unit={design.unit}
+                  measurements={design.measurements}
+                  onLoad={(profile) => {
+                    setDesign((current) =>
+                      syncLegacyFields({
+                        ...current,
+                        unit: profile.unit,
+                        measurements: { ...current.measurements, ...profile.measurements },
+                      })
+                    );
+                  }}
+                />
+              </div>
             </div>
 
             <div className="rounded-2xl bg-[#072a4a] p-4 text-sm text-white">
               <p>Garment {formatPriceGhs(quote.garment)}</p>
-              <p>Placement {formatPriceGhs(quote.placement)}</p>
-              <p>Finish {formatPriceGhs(quote.finish)}</p>
+              <p>Active print sides {quote.sides} · placement {formatPriceGhs(quote.placement)}</p>
+              <p>Print / finish {formatPriceGhs(quote.finish)}</p>
+              <p>Fabric {formatPriceGhs(quote.fabric)}</p>
               <p>Rush {formatPriceGhs(quote.rush)}</p>
+              <p>Lead time {quote.leadTime}</p>
+              {quote.discount > 0 && <p>Volume discount −{formatPriceGhs(quote.discount)}</p>}
               <p className="mt-2 font-semibold">Estimated total {formatPriceGhs(quote.total)}</p>
             </div>
 
@@ -241,7 +412,7 @@ export default function CustomStudioPage() {
                 <p className="font-medium">Reload a saved design</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {saved.map((item) => (
-                    <button key={item.id} type="button" onClick={() => { setDesign(item.payload); setName(item.name); }} className="rounded-full bg-white px-3 py-1.5 text-xs">
+                    <button key={item.id} type="button" onClick={() => { setDesign(normalizeDesign(item.payload)); setName(item.name); }} className="rounded-full bg-white px-3 py-1.5 text-xs">
                       {item.name}
                     </button>
                   ))}

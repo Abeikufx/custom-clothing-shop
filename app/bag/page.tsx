@@ -249,7 +249,7 @@ export default function BagPage() {
                 <strong>{formatPriceGhs(subtotal)}</strong>
               </div>
               <p className="mt-3 text-xs text-white/65">
-                Delivery and payment charges will be shown at checkout.
+                Delivery and payment charges will be shown at checkout. Paystack settles in GHS.
               </p>
               <Link
   href="/checkout"

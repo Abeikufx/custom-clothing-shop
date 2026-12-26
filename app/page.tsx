@@ -15,7 +15,7 @@ import { StorefrontFaqSection } from "@/app/components/storefront-faq-section";
 import { HomeRecentlyViewed } from "@/app/components/home-recently-viewed";
 import { RecommendedProducts } from "@/app/components/recommended-products";
 import { loadCatalogProducts, type CatalogProduct } from "@/lib/catalog";
-import { formatPriceGhs } from "@/lib/format-price";
+import { DisplayPrice } from "@/app/components/display-price";
 
 export default function Home() {
   const [products, setProducts] = useState<CatalogProduct[]>([]);
@@ -96,7 +96,7 @@ export default function Home() {
               "The Adwoa Atelier piece leading this coastal drop — cut for ease, finished for the long wear."
             }
             imageSrc={featured.image_url || "/hero/campaign.PNG"}
-            priceLabel={formatPriceGhs(Number(featured.price))}
+            priceLabel={<DisplayPrice amount={Number(featured.price)} />}
             href={`/products/${featured.id}`}
             ctaLabel="View this piece"
           />

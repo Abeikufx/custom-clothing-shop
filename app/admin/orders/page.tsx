@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { formatPriceGhs } from "@/lib/format-price";
+import { downloadCsv, toCsv } from "@/lib/csv";
 
 type OrderItem = {
   product_name: string;
@@ -194,9 +195,34 @@ export default function AdminOrdersPage() {
             <h1 className="mt-3 font-serif text-4xl">Orders</h1>
           </div>
 
-          <Link href="/admin/products" className="text-sm underline underline-offset-4">
-            Manage products
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() =>
+                downloadCsv(
+                  "mars-orders.csv",
+                  toCsv(
+                    orders.map((order) => ({
+                      id: order.id,
+                      status: order.status,
+                      payment_status: order.payment_status,
+                      payment_method: order.payment_method ?? "",
+                      total: order.total,
+                      customer_name: order.customer_name ?? "",
+                      phone: order.phone ?? "",
+                      created_at: order.created_at,
+                    }))
+                  )
+                )
+              }
+              className="rounded-full bg-[#0d5ea8] px-4 py-2 text-sm text-white"
+            >
+              Export orders CSV
+            </button>
+            <Link href="/admin/products" className="text-sm underline underline-offset-4">
+              Manage products
+            </Link>
+          </div>
         </header>
 
         {error && (

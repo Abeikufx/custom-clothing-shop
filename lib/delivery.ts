@@ -3,6 +3,7 @@ export type DeliveryZoneId =
   | "tema"
   | "kumasi"
   | "takoradi"
+  | "central"
   | "other";
 
 export type DeliveryZone = {
@@ -53,6 +54,15 @@ export const DELIVERY_ZONES: DeliveryZone[] = [
     regions: ["Western"],
   },
   {
+    id: "central",
+    label: "Central Region (Free Delivery — GHS 0)",
+    fee: 0,
+    window: "2–4 business days",
+    minDays: 2,
+    maxDays: 4,
+    regions: ["Central"],
+  },
+  {
     id: "other",
     label: "Other Ghana regions",
     fee: 60,
@@ -64,7 +74,15 @@ export const DELIVERY_ZONES: DeliveryZone[] = [
 ];
 
 export function getDeliveryZone(id: string | null | undefined): DeliveryZone {
-  return DELIVERY_ZONES.find((zone) => zone.id === id) ?? DELIVERY_ZONES[4];
+  return (
+    DELIVERY_ZONES.find((zone) => zone.id === id) ??
+    DELIVERY_ZONES.find((zone) => zone.id === "other") ??
+    DELIVERY_ZONES[0]
+  );
+}
+
+export function formatDeliveryFeeLabel(fee: number) {
+  return fee === 0 ? "Free Delivery — GHS 0" : `GHS ${fee.toFixed(2)}`;
 }
 
 export function inferDeliveryZone(city: string, region: string): DeliveryZoneId {
@@ -78,6 +96,17 @@ export function inferDeliveryZone(city: string, region: string): DeliveryZoneId 
   }
   if (haystack.includes("takoradi") || haystack.includes("sekondi")) {
     return "takoradi";
+  }
+  if (
+    haystack.includes("central") ||
+    haystack.includes("cape coast") ||
+    haystack.includes("kasoa") ||
+    haystack.includes("winneba") ||
+    haystack.includes("mankessim") ||
+    haystack.includes("saltpond") ||
+    haystack.includes("elmina")
+  ) {
+    return "central";
   }
   return "other";
 }

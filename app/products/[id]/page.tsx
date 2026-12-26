@@ -10,6 +10,9 @@ import { RecommendedProducts } from "@/app/components/recommended-products";
 import { ShareButtons } from "./share-buttons";
 import { StarRating, reviewWasEdited } from "@/app/components/star-rating";
 import { SizeGuideModal } from "@/app/components/size-guide-modal";
+import { NotifyMeForm } from "@/app/components/notify-me-form";
+import { CompleteTheLook } from "@/app/components/complete-the-look";
+import { DisplayPrice } from "@/app/components/display-price";
 import { supabase } from "@/lib/supabase";
 import { isUuid } from "@/lib/ids";
 import { toUserFacingError } from "@/lib/user-facing-error";
@@ -471,7 +474,7 @@ function ProductDetailsContent() {
                 {product.name}
               </h1>
               <p className="mt-5 text-lg">
-                {formatPriceGhs(Number(product.price))}
+                <DisplayPrice amount={Number(product.price)} />
               </p>
               <a
                 href="#reviews"
@@ -581,7 +584,7 @@ function ProductDetailsContent() {
                   disabled={!isClothingSize(selectedSize)}
                   className="w-full rounded-full bg-[#0d6e8a] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#0a3a52] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Add to bag — {formatPriceGhs(Number(product.price))}
+                  Add to bag — <DisplayPrice amount={Number(product.price)} />
                 </button>
 
                 <button
@@ -605,6 +608,11 @@ function ProductDetailsContent() {
                     View bag
                   </Link>
                 </p>
+              )}
+
+              {(clothingSizes.every((size) => !isSizeAvailable(product, size)) ||
+                (isClothingSize(selectedSize) && !isSizeAvailable(product, selectedSize))) && (
+                <NotifyMeForm productId={product.id} size={selectedSize || undefined} />
               )}
 
               <ShareButtons />
@@ -632,7 +640,7 @@ function ProductDetailsContent() {
                   {product.name}
                 </p>
                 <p className="text-xs text-stone-600">
-                  {formatPriceGhs(Number(product.price))}
+                  <DisplayPrice amount={Number(product.price)} />
                   {isClothingSize(selectedSize)
                     ? ` · Size ${selectedSize}`
                     : " · Select size"}
@@ -649,6 +657,8 @@ function ProductDetailsContent() {
             </div>
           </div>
         )}
+
+        {!loading && product && <CompleteTheLook product={product} />}
 
         {!loading && product && (
           <section

@@ -218,3 +218,26 @@ img {
     animation: none;
   }
 }
+
+@media print {
+  body {
+    background: white !important;
+    color: #06243d !important;
+    padding: 0 !important;
+  }
+
+  header,
+  footer,
+  nav,
+  .print-hidden,
+  button,
+  a[href="/dashboard"] {
+    display: none !important;
+  }
+
+  .invoice-sheet {
+    display: block !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+}

@@ -9,6 +9,7 @@ const STATIC_PATHS = [
   "/footballers",
   "/custom-order",
   "/custom-studio",
+  "/bundles",
   "/drops",
   "/gift-cards",
   "/community",

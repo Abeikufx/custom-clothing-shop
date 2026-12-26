@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { clothingSizes, formatPriceGhs, isClothingSize } from "@/lib/shopping-bag";
+import { clothingSizes, isClothingSize } from "@/lib/shopping-bag";
 import { ProductImage } from "@/app/components/product-image";
+import { DisplayPrice } from "@/app/components/display-price";
 
 export type ProductCardData = {
   id: string;
@@ -39,7 +40,7 @@ export function ProductCard({
   variant = "grid",
   className = "",
 }: ProductCardProps) {
-  const priceLabel = formatPriceGhs(Number(product.price) || 0);
+  const priceValue = Number(product.price) || 0;
   const canAdd = isClothingSize(selectedSize);
   const imageHeight = variant === "compact" ? "h-56" : "h-64 sm:h-72";
 
@@ -77,7 +78,7 @@ export function ProductCard({
               </Link>
             </h2>
             <span className="shrink-0 pt-0.5 text-sm font-medium text-neutral-900">
-              {priceLabel}
+              <DisplayPrice amount={priceValue} />
             </span>
           </div>
         </div>

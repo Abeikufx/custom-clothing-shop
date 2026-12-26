@@ -16,6 +16,15 @@ export async function POST(request: Request) {
       );
     }
 
+    if (paymentReference.startsWith("custom-")) {
+      const { verifyAndUpdateCustomOrderPayment } = await import("@/lib/paystack-custom-order");
+      const customResult = await verifyAndUpdateCustomOrderPayment(paymentReference);
+      return NextResponse.json({
+        ...customResult,
+        status: customResult.success ? "paid" : customResult.pending ? "pending" : "failed",
+      });
+    }
+
     const result = await verifyAndUpdatePaystackPayment(paymentReference);
 
     return NextResponse.json({

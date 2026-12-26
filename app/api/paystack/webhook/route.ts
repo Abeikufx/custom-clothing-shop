@@ -61,6 +61,11 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (reference.startsWith("custom-")) {
+      const { verifyAndUpdateCustomOrderPayment } = await import("@/lib/paystack-custom-order");
+      const customResult = await verifyAndUpdateCustomOrderPayment(reference);
+      return NextResponse.json({ received: true, ...customResult });
+    }
     if (reference.startsWith("gift-")) {
       const verify = await fetch(`${new URL(request.url).origin}/api/gift-cards/verify`, {
         method: "POST",

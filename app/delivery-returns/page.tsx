@@ -5,8 +5,13 @@ import { StorefrontFooter } from "@/app/components/storefront-footer";
 export const metadata = { title: "Delivery & Returns" };
 
 const times = [
-  { place: "Accra", days: "1–2 business days" },
-  { place: "Other Ghana regions", days: "3–7 business days" },
+  { place: "Accra", days: "1–2 business days", note: "Any delivery fee is shown before you pay." },
+  {
+    place: "Central Region",
+    days: "Free Delivery — GHS 0",
+    note: "Cape Coast, Kasoa, Winneba, Mankessim and the rest of Central Region ship free in 2–4 business days.",
+  },
+  { place: "Other Ghana regions", days: "3–7 business days", note: "Any delivery fee is shown before you pay." },
 ];
 
 const steps = [
@@ -37,7 +42,7 @@ export default function DeliveryReturnsPage() {
         </header>
 
         <div className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6">
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {times.map((t) => (
               <section key={t.place} className={card}>
                 <p className="text-xs uppercase tracking-[0.2em] text-[#0d5ea8]">
@@ -45,7 +50,7 @@ export default function DeliveryReturnsPage() {
                 </p>
                 <p className="mt-3 font-serif text-4xl">{t.days}</p>
                 <p className="mt-2 text-sm text-[#2f5270]">
-                  Any delivery fee is shown before you pay.
+                  {t.note}
                 </p>
               </section>
             ))}

@@ -19,6 +19,7 @@ export type BagItem = {
   price?: string;
   image?: string;
   size?: string;
+  bundleId?: string;
 };
 
 const storageKey = "mars-co-bag";

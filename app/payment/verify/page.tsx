@@ -50,7 +50,9 @@ function PaymentVerifyContent() {
         } else {
           setSuccess(true);
           setMessage("Payment verified successfully.");
-          if (result.orderId) {
+          if (result.customOrder) {
+            window.location.assign("/dashboard");
+          } else if (result.orderId) {
             window.location.assign(
               `/orders/confirmation?order=${encodeURIComponent(result.orderId)}&reference=${encodeURIComponent(paymentReference)}`
             );
