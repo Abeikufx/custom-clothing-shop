@@ -39,13 +39,14 @@ function CollectionContent() {
   const initialQuery = searchParams.get("q") ?? "";
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchInput, setSearchInput] = useState(initialQuery);
+  const [searchDraft, setSearchDraft] = useState<{ urlQuery: string; value: string }>({
+    urlQuery: initialQuery,
+    value: initialQuery,
+  });
+  const searchInput =
+    searchDraft.urlQuery === initialQuery ? searchDraft.value : initialQuery;
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [addedId, setAddedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    setSearchInput(searchParams.get("q") ?? "");
-  }, [searchParams]);
 
   useEffect(() => {
     let active = true;
@@ -95,7 +96,7 @@ function CollectionContent() {
   }
 
   function handleClearFilters() {
-    setSearchInput("");
+    setSearchDraft({ urlQuery: "", value: "" });
     setSelectedCategory("All");
     router.push("/collection");
   }
@@ -169,7 +170,9 @@ function CollectionContent() {
               <input
                 type="text"
                 value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
+                onChange={(e) =>
+                  setSearchDraft({ urlQuery: initialQuery, value: e.target.value })
+                }
                 placeholder="Search pieces..."
                 className="w-full bg-transparent text-sm outline-none"
               />
@@ -177,7 +180,7 @@ function CollectionContent() {
                 <button
                   type="button"
                   onClick={() => {
-                    setSearchInput("");
+                    setSearchDraft({ urlQuery: initialQuery, value: "" });
                     if (searchTerm) router.push("/collection");
                   }}
                   aria-label="Clear search"

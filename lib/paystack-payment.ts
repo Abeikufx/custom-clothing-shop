@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 type PaystackVerificationResponse = {
   status: boolean;
@@ -67,7 +67,7 @@ export async function verifyAndUpdatePaystackPayment(
     );
   }
 
-  const { data: order, error: orderError } = await supabaseAdmin
+  const { data: order, error: orderError } = await getSupabaseAdmin()
     .from("orders")
     .select("id, total, payment_status, payment_reference, paid_at")
     .eq("id", orderId)
@@ -93,7 +93,7 @@ export async function verifyAndUpdatePaystackPayment(
     }
 
     if (order.payment_status === "paid" && transaction.status === "reversed") {
-      const { error: reversalError } = await supabaseAdmin
+      const { error: reversalError } = await getSupabaseAdmin()
         .from("orders")
         .update({
           payment_status: "failed",
@@ -110,7 +110,7 @@ export async function verifyAndUpdatePaystackPayment(
         );
       }
     } else if (order.payment_status !== "paid") {
-      const { data: failedOrder, error: updateError } = await supabaseAdmin
+      const { data: failedOrder, error: updateError } = await getSupabaseAdmin()
         .from("orders")
         .update({
           payment_status: "failed",
@@ -131,7 +131,7 @@ export async function verifyAndUpdatePaystackPayment(
 
       if (!failedOrder) {
         const { data: currentOrder, error: currentOrderError } =
-          await supabaseAdmin
+          await getSupabaseAdmin()
             .from("orders")
             .select("payment_status, payment_reference")
             .eq("id", orderId)
@@ -179,7 +179,7 @@ export async function verifyAndUpdatePaystackPayment(
   }
 
   if (order.payment_status !== "paid") {
-    const { data: updatedOrder, error: updateError } = await supabaseAdmin
+    const { data: updatedOrder, error: updateError } = await getSupabaseAdmin()
       .from("orders")
       .update({
         payment_status: "paid",
@@ -202,7 +202,7 @@ export async function verifyAndUpdatePaystackPayment(
 
     if (!updatedOrder) {
       const { data: currentOrder, error: currentOrderError } =
-        await supabaseAdmin
+        await getSupabaseAdmin()
           .from("orders")
           .select("payment_status, payment_reference")
           .eq("id", orderId)
@@ -226,7 +226,7 @@ export async function verifyAndUpdatePaystackPayment(
       }
     }
   } else if (!order.paid_at) {
-    const { error: timestampError } = await supabaseAdmin
+    const { error: timestampError } = await getSupabaseAdmin()
       .from("orders")
       .update({ paid_at: new Date().toISOString() })
       .eq("id", orderId)

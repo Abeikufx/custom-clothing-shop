@@ -153,14 +153,18 @@ export function AdminDashboardClient({
   const isDark = theme === "dark";
 
   useEffect(() => {
+    let frame = 0;
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
       if (saved === "dark" || saved === "light") {
-        setTheme(saved);
+        frame = window.requestAnimationFrame(() => setTheme(saved));
       }
     } catch {
       // Ignore storage access errors
     }
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   function updateTheme(next: ThemeMode) {

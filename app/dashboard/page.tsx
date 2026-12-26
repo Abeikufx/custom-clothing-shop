@@ -12,6 +12,7 @@ type OrderItem = {
   product_name: string;
   unit_price: number;
   quantity: number;
+  size: string | null;
 };
 
 type Order = {
@@ -69,7 +70,7 @@ export default function CustomerDashboard() {
       const { data, error: ordersError } = await supabase
         .from("orders")
         .select(
-          "id, status, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_id, product_name, unit_price, quantity)"
+          "id, status, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_id, product_name, unit_price, quantity, size)"
         )
         .eq("user_id", signedInUser.id)
         .order("created_at", { ascending: false });
@@ -364,7 +365,7 @@ export default function CustomerDashboard() {
                         className="flex justify-between gap-4 py-3 text-sm"
                       >
                         <span>
-                          {item.quantity} × {item.product_name}
+                          {item.quantity} × {item.product_name}{item.size ? ` · Size ${item.size}` : ""}
                         </span>
                         <span>
                           GHS{" "}

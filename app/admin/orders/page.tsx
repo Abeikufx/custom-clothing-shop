@@ -9,6 +9,7 @@ type OrderItem = {
   product_name: string;
   unit_price: number;
   quantity: number;
+  size: string | null;
 };
 
 type Order = {
@@ -94,7 +95,7 @@ export default function AdminOrdersPage() {
       const { data, error: ordersError } = await supabase
         .from("orders")
         .select(
-          "id, status, payment_status, payment_reference, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity)"
+          "id, status, payment_status, payment_reference, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity, size)"
         )
         .order("created_at", { ascending: false });
 
@@ -259,7 +260,7 @@ export default function AdminOrdersPage() {
                           className="flex justify-between gap-4 py-3 text-sm"
                         >
                           <span>
-                            {item.quantity} × {item.product_name}
+                            {item.quantity} × {item.product_name}{item.size ? ` · Size ${item.size}` : ""}
                           </span>
                           <span>
                             GHS{" "}

@@ -74,12 +74,16 @@ export default function CheckoutPage() {
     return total + Number(amount || 0);
   }, 0);
 
-  const [deliveryFee, setDeliveryFee] = useState<number | null>(null);
+  const [deliveryFeeResult, setDeliveryFeeResult] = useState<{
+    productIds: string;
+    fee: number;
+  } | null>(null);
   const productIds = items.map((item) => item.productId).filter(Boolean).join(",");
+  const deliveryFee =
+    deliveryFeeResult?.productIds === productIds ? deliveryFeeResult.fee : null;
 
   useEffect(() => {
     let active = true;
-    setDeliveryFee(null);
     if (!productIds) return;
 
     async function loadDeliveryFee() {
@@ -88,7 +92,10 @@ export default function CheckoutPage() {
         .select("delivery_fee")
         .in("id", productIds.split(","));
       if (active && !error && data) {
-        setDeliveryFee(Math.max(0, ...data.map((p) => Number(p.delivery_fee))));
+        setDeliveryFeeResult({
+          productIds,
+          fee: Math.max(0, ...data.map((p) => Number(p.delivery_fee))),
+        });
       }
     }
 
@@ -188,10 +195,9 @@ export default function CheckoutPage() {
       return;
     }
 
-    const quantities = new Map<string, number>();
-    const sizeQuantities = new Map<
+    const variantQuantities = new Map<
       string,
-      { name: string; size: string; quantity: number }
+      { product_id: string; size: string; quantity: number }
     >();
 
     for (const item of items) {
@@ -209,34 +215,17 @@ export default function CheckoutPage() {
         return;
       }
 
-      quantities.set(
-        item.productId,
-        (quantities.get(item.productId) || 0) + 1
-      );
-
-      const sizeKey = getBagItemKey(item);
-      const sizeItem = sizeQuantities.get(sizeKey);
-      sizeQuantities.set(sizeKey, {
-        name: item.name,
+      const key = getBagItemKey(item);
+      const existing = variantQuantities.get(key);
+      variantQuantities.set(key, {
+        product_id: item.productId,
         size: item.size,
-        quantity: (sizeItem?.quantity ?? 0) + 1,
+        quantity: (existing?.quantity ?? 0) + 1,
       });
     }
 
-    const orderItems = Array.from(quantities, ([product_id, quantity]) => ({
-      product_id,
-      quantity,
-    }));
-    const sizeNotes = Array.from(sizeQuantities.values()).map(
-      ({ name, size, quantity }) =>
-        `- ${name} — size ${size}${quantity > 1 ? ` × ${quantity}` : ""}`
-    );
-    const orderNotes = [
-      `Selected sizes:\n${sizeNotes.join("\n")}`,
-      deliveryNotes ? `Delivery notes:\n${deliveryNotes}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n\n");
+    const orderItems = Array.from(variantQuantities.values());
+    const orderNotes = deliveryNotes ? `Delivery notes:\n${deliveryNotes}` : "";
 
     setPlacingOrder(true);
 

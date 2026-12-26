@@ -1,9 +1,11 @@
+/**
+ * Shared-secret guard for server-only admin endpoints.
+ * Missing configuration must deny access, never silently grant it.
+ * Prefer Supabase role checks for user-facing admin operations.
+ */
 export function isAdminRequest(req: Request): boolean {
   const configuredToken = process.env.ADMIN_API_TOKEN?.trim();
-  if (!configuredToken) {
-    // Allow in local/unconfigured setups until ADMIN_API_TOKEN is set in env
-    return true;
-  }
+  if (!configuredToken) return false;
 
   const authHeader = req.headers.get("authorization") || "";
   const bearerToken = authHeader.startsWith("Bearer ")

@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type ProductImageProps = {
   src: string | null | undefined;
@@ -15,22 +15,22 @@ export function ProductImage({
   className = "h-64 w-full object-cover",
   fallbackSrc = "/IMG_9221.PNG",
 }: ProductImageProps) {
-  const [currentSrc, setCurrentSrc] = useState<string | null>(src?.trim() || null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setCurrentSrc(src?.trim() || null);
-    setFailed(false);
-  }, [src]);
+  const normalizedSrc = src?.trim() || null;
+  const [failedSource, setFailedSource] = useState<string | null>(null);
+  const [fallbackFailed, setFallbackFailed] = useState(false);
+  const currentSrc =
+    normalizedSrc && failedSource !== normalizedSrc
+      ? normalizedSrc
+      : fallbackFailed
+        ? null
+        : fallbackSrc;
 
   function handleError() {
-    if (!failed && fallbackSrc && currentSrc !== fallbackSrc) {
-      setCurrentSrc(fallbackSrc);
-      setFailed(true);
+    if (normalizedSrc && failedSource !== normalizedSrc) {
+      setFailedSource(normalizedSrc);
       return;
     }
-    setCurrentSrc(null);
-    setFailed(true);
+    setFallbackFailed(true);
   }
 
   if (!currentSrc) {
