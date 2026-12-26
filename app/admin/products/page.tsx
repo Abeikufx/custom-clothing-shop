@@ -11,6 +11,8 @@ type Product = {
   name: string;
   category: string;
   price: number;
+  original_price?: number | null;
+  discount_percent?: number;
   delivery_fee?: number;
   image_url: string;
   image_urls?: string[] | null;
@@ -23,6 +25,7 @@ type ProductForm = {
   name: string;
   category: string;
   price: string;
+  discount_percent: string;
   delivery_fee: string;
   free_delivery: boolean;
   image_urls: string;
@@ -34,6 +37,7 @@ const emptyForm: ProductForm = {
   name: "",
   category: "",
   price: "",
+  discount_percent: "",
   delivery_fee: "",
   free_delivery: true,
   image_urls: "",
@@ -108,7 +112,8 @@ export default function AdminProductsPage() {
     setForm({
       name: product.name,
       category: product.category,
-      price: String(product.price),
+      price: String(product.original_price ?? product.price),
+      discount_percent: Number(product.discount_percent) > 0 ? String(product.discount_percent) : "",
       delivery_fee: Number(product.delivery_fee) > 0 ? String(product.delivery_fee) : "",
       free_delivery: !(Number(product.delivery_fee) > 0),
       image_urls:
@@ -147,6 +152,12 @@ export default function AdminProductsPage() {
       return;
     }
 
+    const discountPercent = Number(form.discount_percent || 0);
+    if (!(discountPercent >= 0 && discountPercent <= 90)) {
+      setError("Discount must be between 0 and 90.");
+      return;
+    }
+    const salePrice = Math.round(price * (100 - discountPercent)) / 100;
     setSaving(true);
 
     const imageUrls = Array.from(
@@ -160,7 +171,9 @@ export default function AdminProductsPage() {
     const productData = {
       name: form.name.trim(),
       category: form.category.trim(),
-      price,
+      price: salePrice,
+      original_price: price,
+      discount_percent: discountPercent,
       delivery_fee: deliveryFee,
       image_urls: imageUrls,
       image_url: imageUrls[0] ?? "",
@@ -363,6 +376,21 @@ export default function AdminProductsPage() {
               </label>
             )}
 
+            <label className="text-sm">
+              Discount % (optional)
+              <input
+                type="number"
+                min="0"
+                max="90"
+                step="0.01"
+                value={form.discount_percent}
+                onChange={(event) =>
+                  setForm({ ...form, discount_percent: event.target.value })
+                }
+                className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+              />
+            </label>
+
             <label className="text-sm sm:col-span-2">
               Product photo URLs (one per line)
               <textarea
@@ -461,7 +489,7 @@ export default function AdminProductsPage() {
                     </p>
                     <h3 className="mt-1 font-serif text-xl">{product.name}</h3>
                     <p className="mt-1 text-sm">
-                      GHS {Number(product.price).toFixed(2)}
+                      GHS {Number(product.price).toFixed(2)}{Number(product.discount_percent) > 0 ? ` (${Number(product.discount_percent)}% off GHS ${Number(product.original_price).toFixed(2)})` : ""}
                     </p>
                     <p className="mt-1 text-xs text-stone-500">
                       {Number(product.delivery_fee) > 0
