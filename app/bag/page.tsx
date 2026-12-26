@@ -82,6 +82,15 @@ export default function BagPage() {
     (item, index) => saved.findIndex((o) => getBagItemKey(o) === getBagItemKey(item)) === index
   );
 
+  function changeSize(item: BagItem, size: string) {
+    const key = getBagItemKey(item);
+    saveShoppingBag(
+      bagItems.map((i) =>
+        getBagItemKey(i) === key ? { ...i, size: size as BagItem["size"] } : i
+      )
+    );
+  }
+
   const uniqueItems = bagItems.filter(
     (item, index, items) =>
       items.findIndex(
@@ -151,9 +160,20 @@ export default function BagPage() {
                       </p>
                       <h2 className="mt-1 text-lg font-medium">{item.name}</h2>
                       <p className="mt-1 text-sm">{item.price}</p>
-                      <p className="mt-1 text-sm">
-                        Size: {item.size || "not selected"}
-                      </p>
+                      <label className="mt-1 flex items-center gap-2 text-sm">
+                        Size:
+                        <select
+                          value={item.size || ""}
+                          onChange={(e) => changeSize(item, e.target.value)}
+                          aria-label={"Size for " + item.name}
+                          className="rounded-full border border-black/15 bg-white px-3 py-1"
+                        >
+                          <option value="" disabled>Choose</option>
+                          {["S", "M", "L", "XL", "2XL"].map((s) => (
+                            <option key={s} value={s}>{s}</option>
+                          ))}
+                        </select>
+                      </label>
                     </div>
 
                     <div className="flex items-center justify-between">
