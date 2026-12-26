@@ -25,6 +25,7 @@ import {
   getDeliveryZone,
 } from "@/lib/delivery";
 import { BANK_TRANSFER_DETAILS } from "@/lib/store-contact";
+import { readConsent, saveConsent } from "@/lib/consent";
 
 type CheckoutMode = "account" | "guest";
 type PaymentMethod = "paystack" | "bank_transfer";
@@ -41,6 +42,11 @@ export default function CheckoutPage() {
   const [signedIn, setSignedIn] = useState(false);
   const [zoneId, setZoneId] = useState("accra");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("paystack");
+  const [giftCode, setGiftCode] = useState("");
+  const [giftBalance, setGiftBalance] = useState(0);
+  const [giftMessage, setGiftMessage] = useState("");
+  const [whatsappOptIn, setWhatsappOptIn] = useState(false);
+  const [cartOptIn, setCartOptIn] = useState(false);
   const { items, loaded: bagLoaded } = useShoppingBag();
 
   useEffect(() => {
@@ -104,7 +110,7 @@ export default function CheckoutPage() {
   const [discountMessage, setDiscountMessage] = useState("");
   const zone = getDeliveryZone(zoneId);
   const deliveryFee = zone.fee;
-  const grandTotal = Math.max(0, estimatedTotal - discount + deliveryFee);
+  const grandTotal = Math.max(0, estimatedTotal - discount - giftBalance + deliveryFee);
 
   async function applyCode() {
     const code = discountInput.trim().toUpperCase();
@@ -452,6 +458,24 @@ export default function CheckoutPage() {
                   </label>
 
                   <fieldset className="rounded-2xl bg-[#eef6f9] p-4">
+                    <legend className="text-sm font-medium">Order updates</legend>
+                    <label className="mt-3 flex items-center gap-2 text-sm">
+                      <input type="checkbox" checked={whatsappOptIn} onChange={(event) => {
+                        setWhatsappOptIn(event.target.checked);
+                        saveConsent({ ...readConsent(), whatsapp: event.target.checked });
+                      }} />
+                      Send WhatsApp order notifications
+                    </label>
+                    <label className="mt-2 flex items-center gap-2 text-sm">
+                      <input type="checkbox" checked={cartOptIn} onChange={(event) => {
+                        setCartOptIn(event.target.checked);
+                        saveConsent({ ...readConsent(), abandonedCart: event.target.checked });
+                      }} />
+                      Remind me if I leave items in my bag
+                    </label>
+                  </fieldset>
+
+                  <fieldset className="rounded-2xl bg-[#eef6f9] p-4">
                     <legend className="text-sm font-medium">Payment method</legend>
                     <label className="mt-3 flex items-start gap-2 text-sm">
                       <input type="radio" checked={paymentMethod === "paystack"} onChange={() => setPaymentMethod("paystack")} />
@@ -502,11 +526,27 @@ export default function CheckoutPage() {
                     <button type="button" onClick={() => void applyCode()} className="rounded-full bg-[#1aa6c9] px-4 py-2 text-sm">Apply</button>
                   </div>
                   {discountMessage && <p className="mt-2 text-xs">{discountMessage}</p>}
+                  <div className="mt-3 flex gap-2">
+                    <input value={giftCode} onChange={(event) => setGiftCode(event.target.value)} placeholder="Gift card code" className="min-w-0 flex-1 rounded-full bg-white px-4 py-2 text-sm text-[#0c2430]" />
+                    <button type="button" onClick={() => {
+                      void supabase.rpc("gift_card_balance", { p_code: giftCode }).then(({ data, error }) => {
+                        if (error || data == null) {
+                          setGiftBalance(0);
+                          setGiftMessage("No active gift card balance found.");
+                          return;
+                        }
+                        setGiftBalance(Math.min(Number(data), estimatedTotal - discount + deliveryFee));
+                        setGiftMessage("Gift card applied to this preview total. Final payment is still verified server-side.");
+                      });
+                    }} className="rounded-full bg-[#1aa6c9] px-4 py-2 text-sm">Apply</button>
+                  </div>
+                  {giftMessage && <p className="mt-2 text-xs">{giftMessage}</p>}
                 </div>
               )}
               <div className="mt-4 space-y-2 border-t border-white/20 pt-5 text-sm">
                 <div className="flex justify-between"><span>Subtotal</span><span>{formatPriceGhs(estimatedTotal)}</span></div>
                 {discount > 0 && <div className="flex justify-between"><span>Discount</span><span>- {formatPriceGhs(discount)}</span></div>}
+                {giftBalance > 0 && <div className="flex justify-between"><span>Gift card</span><span>- {formatPriceGhs(giftBalance)}</span></div>}
                 <div className="flex justify-between"><span>Delivery · {zone.label}</span><span>{formatPriceGhs(deliveryFee)}</span></div>
                 <div className="flex justify-between text-base"><span>Total</span><strong>{formatPriceGhs(grandTotal)}</strong></div>
               </div>

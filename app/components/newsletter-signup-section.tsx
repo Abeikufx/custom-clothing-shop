@@ -16,6 +16,7 @@ export function NewsletterSignupSection({
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [consent, setConsent] = useState(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -23,6 +24,11 @@ export function NewsletterSignupSection({
     if (!trimmed || !trimmed.includes("@")) {
       setStatus("error");
       setMessage("Enter a valid email address.");
+      return;
+    }
+    if (!consent) {
+      setStatus("error");
+      setMessage("Confirm consent to receive studio emails.");
       return;
     }
 
@@ -33,7 +39,7 @@ export function NewsletterSignupSection({
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmed }),
+        body: JSON.stringify({ email: trimmed, consent: true }),
       });
 
       if (res.ok) {
@@ -51,7 +57,7 @@ export function NewsletterSignupSection({
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    <section id="newsletter" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="overflow-hidden rounded-3xl border border-[#072a4a]/10 bg-[#072a4a] p-6 text-white sm:p-10">
         <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
           <div className="lg:col-span-6">
@@ -85,6 +91,10 @@ export function NewsletterSignupSection({
                 {status === "submitting" ? "Joining..." : "Join List"}
               </button>
             </div>
+            <label className="mt-3 flex items-center gap-2 text-xs text-[#c5e3f5]">
+              <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+              I agree to receive MARS & CO. emails. I can unsubscribe later.
+            </label>
             {message ? (
               <p
                 className={`mt-2.5 text-xs font-medium ${

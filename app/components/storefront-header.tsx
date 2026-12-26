@@ -6,6 +6,7 @@ import { useShoppingBag } from "@/lib/shopping-bag";
 import StorefrontMobileMenu from "@/app/components/storefront-mobile-menu";
 import { CartIcon } from "@/app/components/CartIcon";
 import { LiveSearch } from "@/app/components/live-search";
+import { ExploreMenu } from "@/app/components/explore-menu";
 
 const NAV_LINKS = [
   { label: "Collection", href: "/collection" },
@@ -55,6 +56,7 @@ export function StorefrontHeader({
               </Link>
             );
           })}
+          <ExploreMenu />
         </nav>
 
         {showSearch && variant === "default" && <LiveSearch />}

@@ -19,6 +19,9 @@ export async function POST(request: Request) {
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return fail("Enter a valid email address.", 400);
   }
+  if (body?.consent !== true) {
+    return fail("Confirm consent to receive studio emails.", 400);
+  }
 
   const supabase = db();
   const { data: existing } = await supabase
@@ -28,7 +31,15 @@ export async function POST(request: Request) {
     .limit(1);
   if (existing?.length) return NextResponse.json({ ok: true });
 
-  const { error } = await supabase.from("newsletter_subscribers").insert({ email });
+  const insert = await supabase.from("newsletter_subscribers").insert({
+    email,
+    consent: true,
+    consented_at: new Date().toISOString(),
+  });
+  const { error } =
+    insert.error && /consent/i.test(insert.error.message)
+      ? await supabase.from("newsletter_subscribers").insert({ email })
+      : insert;
   if (error && error.code !== "23505") return fail("Could not save your email.", 500);
   return NextResponse.json({ ok: true });
 }

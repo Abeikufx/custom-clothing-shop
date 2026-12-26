@@ -9,6 +9,7 @@ import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
 import { ReorderButton } from "./reorder-button";
 import { AddressBook } from "./address-book";
+import { StudioProofs } from "./studio-proofs";
 import { formatPriceGhs } from "@/lib/format-price";
 import { parseSavedForLater, readSavedForLaterRaw, subscribeSavedForLater } from "@/lib/saved-for-later";
 
@@ -106,6 +107,8 @@ export default function CustomerDashboard() {
     { key: "saved", label: "Saved", value: savedItems.length },
     { key: "addresses", label: "Addresses", value: "Book" },
     { key: "profile", label: "Profile", value: "Edit" },
+    { key: "studio", label: "Studio", value: "Proofs" },
+    { key: "rewards", label: "Rewards", value: "VIP" },
   ];
 
   return (
@@ -126,7 +129,7 @@ export default function CustomerDashboard() {
           </button>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
           {cards.map((c) => (
             <button key={c.key} type="button" aria-pressed={tab === c.key} onClick={() => { setTab(c.key); setMessage(""); }}
               className={"rounded-2xl p-4 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md " + (tab === c.key ? "bg-[#0d6e8a] text-white" : "bg-white")}>
@@ -236,6 +239,15 @@ export default function CustomerDashboard() {
         )}
 
         {tab === "addresses" && user && <AddressBook userId={user.id} />}
+
+        {tab === "studio" && user && <StudioProofs userId={user.id} />}
+
+        {tab === "rewards" && (
+          <section className="mt-6 rounded-2xl bg-white p-6 text-sm">
+            <p>View points, VIP progress, referrals, and birthday rewards.</p>
+            <a href="/rewards" className="mt-3 inline-block underline">Open MARS Rewards</a>
+          </section>
+        )}
 
         {tab === "profile" && (
           <form onSubmit={saveName} className="mt-6 rounded-2xl bg-white p-6">

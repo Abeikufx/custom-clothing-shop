@@ -61,6 +61,15 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (reference.startsWith("gift-")) {
+      const verify = await fetch(`${new URL(request.url).origin}/api/gift-cards/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reference }),
+      });
+      const result = await verify.json();
+      return NextResponse.json({ received: true, ...result }, { status: verify.ok ? 200 : verify.status });
+    }
     const result = await verifyAndUpdatePaystackPayment(reference);
     return NextResponse.json({ received: true, ...result });
   } catch (error) {

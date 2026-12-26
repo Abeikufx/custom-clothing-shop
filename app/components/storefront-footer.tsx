@@ -41,6 +41,9 @@ export function StorefrontFooter({
               <li><Link href="/artist-merch" className="hover:text-[#b7e7f2] hover:underline">Artist Merch</Link></li>
               <li><Link href="/footballers" className="hover:text-[#b7e7f2] hover:underline">Footballers</Link></li>
               <li><Link href="/custom-order" className="hover:text-[#b7e7f2] hover:underline">Custom Orders</Link></li>
+              <li><Link href="/custom-studio" className="hover:text-[#b7e7f2] hover:underline">Custom Studio</Link></li>
+              <li><Link href="/drops" className="hover:text-[#b7e7f2] hover:underline">Drops</Link></li>
+              <li><Link href="/gift-cards" className="hover:text-[#b7e7f2] hover:underline">Gift Cards</Link></li>
             </ul>
           </div>
 
@@ -55,6 +58,9 @@ export function StorefrontFooter({
               <li><Link href="/delivery-returns" className="hover:text-[#b7e7f2] hover:underline">Delivery &amp; Returns</Link></li>
               <li><Link href="/quality-promise" className="hover:text-[#b7e7f2] hover:underline">Quality Promise</Link></li>
               <li><Link href="/returns" className="hover:text-[#b7e7f2] hover:underline">Returns portal</Link></li>
+              <li><Link href="/community" className="hover:text-[#b7e7f2] hover:underline">Community</Link></li>
+              <li><Link href="/style-assistant" className="hover:text-[#b7e7f2] hover:underline">Style Assistant</Link></li>
+              <li><Link href="/rewards" className="hover:text-[#b7e7f2] hover:underline">Rewards</Link></li>
             </ul>
           </div>
         </div>
