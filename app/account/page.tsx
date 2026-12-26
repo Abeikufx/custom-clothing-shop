@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { StorefrontHeader } from "@/app/components/storefront-header";
+import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
 
 type AccountTab = "signin" | "signup";
@@ -69,18 +71,11 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-5 py-8 text-[#29251f] sm:px-8">
+    <>
+      <StorefrontHeader showSearch={false} />
+      <main className="min-h-screen bg-[#f7f3eb] px-4 py-8 text-[#29251f] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
-        <header className="flex items-center justify-between">
-          <Link href="/" className="font-serif text-2xl">
-            MARS & <span className="italic">C0.</span>
-          </Link>
-          <Link href="/" className="text-sm underline underline-offset-4">
-            Back to shop
-          </Link>
-        </header>
-
-        <div className="mx-auto mt-12 grid max-w-4xl overflow-hidden rounded-[2rem] bg-white shadow-sm md:grid-cols-2">
+        <div className="mx-auto mt-4 grid max-w-4xl overflow-hidden rounded-[2rem] bg-white shadow-sm md:grid-cols-2">
           <section className="flex min-h-80 flex-col justify-between bg-[#343d30] p-8 text-white sm:p-10">
             <p className="text-xs uppercase tracking-[0.2em] text-[#d4c4a8]">
               Welcome to MARS & CO.
@@ -206,6 +201,8 @@ export default function AccountPage() {
           </section>
         </div>
       </div>
-    </main>
+      </main>
+      <StorefrontFooter />
+    </>
   );
 }

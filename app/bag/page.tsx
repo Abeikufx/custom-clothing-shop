@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { StorefrontHeader } from "@/app/components/storefront-header";
+import { StorefrontFooter } from "@/app/components/storefront-footer";
 import {
+  formatPriceGhs,
   getBagItemKey,
+  getBagItemPrice,
   isClothingSize,
   saveShoppingBag,
   useShoppingBag,
@@ -20,8 +24,7 @@ export default function BagPage() {
   }
 
   function getPrice(item: BagItem) {
-    const amount = item.price?.match(/[\d,.]+/)?.[0].replace(/,/g, "");
-    return Number(amount || 0);
+    return getBagItemPrice(item);
   }
 
   function increaseQuantity(item: BagItem) {
@@ -104,26 +107,19 @@ export default function BagPage() {
   );
 
   return (
-    <main className="min-h-screen bg-[#f5f1e8] px-6 py-8 text-[#1c1917] sm:px-10">
+    <>
+      <StorefrontHeader showSearch={false} />
+      <main className="min-h-screen bg-[#f7f3eb] px-4 py-8 text-[#29251f] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
-        <header className="flex items-center justify-between border-b border-black/10 pb-6">
+        <div className="flex items-end justify-between gap-4">
+          <h1 className="font-serif text-4xl sm:text-5xl">Your bag</h1>
           <Link
-            href="/"
-            className="font-serif text-2xl font-semibold"
-            aria-label="Return to the homepage"
-          >
-            MARS &amp; CO.
-          </Link>
-
-          <Link
-            href="/"
-            className="rounded-full border border-black/20 px-5 py-2 text-sm"
+            href="/collection"
+            className="shrink-0 rounded-full border border-black/20 px-5 py-2 text-sm transition hover:bg-[#ebe6dc]"
           >
             Continue shopping
           </Link>
-        </header>
-
-        <h1 className="mt-10 font-serif text-4xl sm:text-5xl">Your bag</h1>
+        </div>
 
         {!loaded ? (
           <p className="mt-12 text-stone-600">Loading your bag...</p>
@@ -159,7 +155,7 @@ export default function BagPage() {
                         {item.category || "MARS & CO."}
                       </p>
                       <h2 className="mt-1 text-lg font-medium">{item.name}</h2>
-                      <p className="mt-1 text-sm">{item.price}</p>
+                      <p className="mt-1 text-sm font-medium">{formatPriceGhs(getPrice(item))}</p>
                       <label className="mt-1 flex items-center gap-2 text-sm">
                         Size:
                         <select
@@ -247,7 +243,7 @@ export default function BagPage() {
               {savedItems.map((item) => (
                 <li key={getBagItemKey(item)} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 text-sm">
                   <span>
-                    {item.name} (size {item.size || "not selected"}) - {item.price}
+                    {item.name} (size {item.size || "not selected"}) — {formatPriceGhs(getPrice(item))}
                   </span>
                   <span className="flex gap-4">
                     <button type="button" onClick={() => moveToBag(item)} className="underline">
@@ -268,6 +264,8 @@ export default function BagPage() {
         )}
 
       </div>
-    </main>
+      </main>
+      <StorefrontFooter />
+    </>
   );
 }

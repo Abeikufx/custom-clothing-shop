@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -49,7 +49,7 @@ export function CartIcon({ count }: CartIconProps) {
 
         {count > 0 && (
           <span
-            className={`absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#e67e22] px-1 text-[11px] font-bold leading-none text-white shadow-sm transition-transform duration-300 ${
+            className={`absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#b46e4d] px-1 text-[11px] font-bold leading-none text-white shadow-sm transition-transform duration-300 ${
               animate ? "scale-125" : "scale-100"
             }`}
           >

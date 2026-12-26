@@ -18,7 +18,7 @@ export function HeroVideoBanner({
   title = "MARS & CO.",
   subtitle = "Elevated streetwear & custom garments crafted in Ghana.",
   ctaLabel = "Shop Collection",
-  ctaHref = "/shop",
+  ctaHref = "/collection",
 }: HeroVideoBannerProps) {
   const [videoFailed, setVideoFailed] = useState(false);
   const showVideo = Boolean(videoSrc) && !videoFailed;

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { StorefrontHeader } from "@/app/components/storefront-header";
+import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
 import {
   getBagItemKey,
@@ -42,7 +44,7 @@ export default function CheckoutPage() {
         return;
       }
 
-      const storageKey = `adwoa-checkout-order:${user.id}`;
+      const storageKey = `mars-co-checkout-order:${user.id}`;
       setCheckoutStorageKey(storageKey);
 
       try {
@@ -324,18 +326,18 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f] sm:px-10">
+    <>
+      <StorefrontHeader showSearch={false} />
+      <main className="min-h-screen bg-[#f7f3eb] px-4 py-8 text-[#29251f] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
-        <header className="flex items-center justify-between border-b border-black/10 pb-5">
-          <Link href="/" className="font-serif text-2xl">
-            MARS &amp; CO.
-          </Link>
+        <div className="mb-6 flex items-center justify-between">
+          <p className="text-sm text-stone-600">Secure checkout</p>
           <Link href="/bag" className="text-sm underline underline-offset-4">
             Back to bag
           </Link>
-        </header>
+        </div>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_340px]">
+        <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
           <section className="rounded-3xl bg-white p-6 sm:p-8">
             <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
               Checkout
@@ -564,6 +566,8 @@ export default function CheckoutPage() {
           </aside>
         </div>
       </div>
-    </main>
+      </main>
+      <StorefrontFooter />
+    </>
   );
 }

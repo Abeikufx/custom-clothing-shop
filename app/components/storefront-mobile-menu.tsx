@@ -71,10 +71,10 @@ export default function StorefrontMobileMenu({
           Footballers
         </Link>
         <Link
-          href="/#made-for-you"
+          href="/custom-order"
           className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#e8dfd1]"
         >
-          Made for you
+          Custom Orders
         </Link>
         <Link
           href="/#story"

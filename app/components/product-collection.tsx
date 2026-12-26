@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import DashboardLink from "@/app/components/dashboard-link";
-import StorefrontMobileMenu from "@/app/components/storefront-mobile-menu";
+import { ProductCard } from "@/app/components/product-card";
+import { StorefrontHeader } from "@/app/components/storefront-header";
+import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
 import {
-  clothingSizes,
+  formatPriceGhs,
   isClothingSize,
   saveShoppingBag,
   useShoppingBag,
@@ -114,11 +115,13 @@ export default function ProductCollection({
     const size = selectedSizes[product.id];
     if (!isClothingSize(size)) return;
 
+    const priceNum = Number(product.price);
     const item: BagItem = {
       productId: product.id,
       name: product.name,
       category: product.category,
-      price: `GHS ${Number(product.price).toFixed(2)}`,
+      priceValue: priceNum,
+      price: formatPriceGhs(priceNum),
       image: product.image_url ?? undefined,
       size,
     };
@@ -128,39 +131,15 @@ export default function ProductCollection({
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
-      <div className="bg-[#343d30] px-4 py-2 text-center text-xs tracking-wide text-white">
-        Thoughtfully made in Ghana · Orders crafted with care
-      </div>
-
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 sm:px-10">
-        <Link href="/" className="font-serif text-2xl tracking-tight">
-          MARS & <span className="italic">CO.</span>
-        </Link>
-        <nav className="hidden items-center gap-4 text-sm md:flex sm:gap-6">
-          <Link href="/collection" className="hover:text-[#806d53]">
-            Collection
-          </Link>
-          <Link href="/artist-merch" className="hover:text-[#806d53]">
-            Artist Merch
-          </Link>
-          <Link href="/footballers" className="hover:text-[#806d53]">
-            Footballers
-          </Link>
-          <DashboardLink />
-          <Link href="/bag" className="underline underline-offset-4">
-            Bag ({bagItems.length})
-          </Link>
-        </nav>
-        <StorefrontMobileMenu bagItemCount={bagItems.length} />
-      </header>
-
-      <section className="mx-auto max-w-7xl px-6 pb-16 pt-8 sm:px-10">
+    <>
+      <StorefrontHeader />
+      <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
+      <section className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
         <Link
-          href="/"
+          href="/collection"
           className="text-sm underline decoration-[#b6a58d] underline-offset-4"
         >
-          Back to shop
+          Back to collection
         </Link>
         <p className="mt-10 text-xs uppercase tracking-[0.24em] text-[#806d53]">
           MARS & CO. collections
@@ -252,76 +231,21 @@ export default function ProductCollection({
             No products match those filters. Try changing or clearing them.
           </p>
         ) : (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredProducts.map((product) => (
-              <article key={product.id} className="group">
-                <Link
-                  href={`/products/${product.id}`}
-                  aria-label={`View details for ${product.name}`}
-                  className="block overflow-hidden rounded-[1.5rem] bg-[#e8dfd1]"
-                >
-                  {product.image_url ? (
-                    <img
-                      src={product.image_url}
-                      alt={product.name}
-                      className="h-80 w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex h-80 items-center justify-center text-sm text-stone-500">
-                      Image coming soon
-                    </div>
-                  )}
-                </Link>
-
-                <div className="flex items-start justify-between gap-4 pt-4">
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.16em] text-[#806d53]">
-                      {product.category}
-                    </p>
-                    <h2 className="mt-1 font-serif text-2xl transition hover:text-[#806d53]">
-                      <Link href={`/products/${product.id}`}>
-                        {product.name}
-                      </Link>
-                    </h2>
-                  </div>
-                  <span className="pt-1 text-sm">
-                    GHS {Number(product.price).toFixed(2)}
-                  </span>
-                </div>
-
-                <label className="mt-4 block text-sm">
-                  Size
-                  <select
-                    value={selectedSizes[product.id] ?? ""}
-                    onChange={(event) => {
-                      setSelectedSizes((current) => ({
-                        ...current,
-                        [product.id]: event.target.value,
-                      }));
-                      setNotice("");
-                    }}
-                    className="mt-2 w-full rounded-full border border-[#29251f]/25 bg-transparent px-5 py-3"
-                    aria-label={`Choose a size for ${product.name}`}
-                  >
-                    <option value="" disabled>
-                      Select a size
-                    </option>
-                    {clothingSizes.map((size) => (
-                      <option key={size} value={size}>
-                        {size}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  onClick={() => addToBag(product)}
-                  disabled={!isClothingSize(selectedSizes[product.id])}
-                  className="mt-3 w-full rounded-full border border-[#29251f]/25 px-5 py-3 text-sm transition hover:bg-[#343d30] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Add to bag
-                </button>
-              </article>
+              <ProductCard
+                key={product.id}
+                product={product}
+                selectedSize={selectedSizes[product.id] ?? ""}
+                onSizeChange={(size) => {
+                  setSelectedSizes((current) => ({
+                    ...current,
+                    [product.id]: size,
+                  }));
+                  setNotice("");
+                }}
+                onAddToBag={() => addToBag(product)}
+              />
             ))}
           </div>
         )}
@@ -335,6 +259,8 @@ export default function ProductCollection({
           </p>
         )}
       </section>
-    </main>
+      </main>
+      <StorefrontFooter />
+    </>
   );
 }

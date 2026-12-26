@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 
 export interface BestSellerProduct {
   id: string;
@@ -22,7 +22,7 @@ export function BestSellersSection({
   products,
   limit = 4,
   title = "Best Sellers",
-  viewAllHref = "/shop",
+  viewAllHref = "/collection",
 }: BestSellersSectionProps) {
   const items = products
     .filter((p) => p.is_published !== false)
@@ -52,9 +52,7 @@ export function BestSellersSection({
 
       <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
         {items.map((product) => {
-          const href = product.slug
-            ? `/product/${product.slug}`
-            : `/product/${product.id}`;
+          const href = `/products/${product.id}`;
           const currency = product.currency || "GHS";
           const formattedPrice =
             typeof product.price === "number"
@@ -65,23 +63,27 @@ export function BestSellersSection({
             <Link
               key={product.id}
               href={href}
-              className="group overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:border-neutral-300"
+              className="group overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:border-neutral-300 hover:shadow-sm"
             >
-              <div className="aspect-[4/5] w-full overflow-hidden bg-neutral-100">
+              <div className="aspect-[4/5] w-full overflow-hidden bg-[#ebe6dc]">
                 {product.image_url ? (
                   <img
                     src={product.image_url}
                     alt={product.name}
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                   />
-                ) : null}
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-xs text-neutral-500">
+                    Image soon
+                  </div>
+                )}
               </div>
               <div className="p-3.5">
                 <p className="truncate text-sm font-medium text-neutral-950">
                   {product.name}
                 </p>
                 {formattedPrice && (
-                  <p className="mt-1 text-xs text-neutral-600">
+                  <p className="mt-1 text-xs font-medium text-neutral-700">
                     {formattedPrice}
                   </p>
                 )}

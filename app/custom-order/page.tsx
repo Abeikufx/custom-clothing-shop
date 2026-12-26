@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { StorefrontHeader } from "@/app/components/storefront-header";
+import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
 
 const whatsappNumber =
@@ -278,18 +280,11 @@ export default function CustomOrderPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f] sm:px-10">
+    <>
+      <StorefrontHeader showSearch={false} />
+      <main className="min-h-screen bg-[#f7f3eb] px-4 py-8 text-[#29251f] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <header className="flex items-center justify-between border-b border-black/10 pb-5">
-          <Link href="/" className="font-serif text-2xl">
-            MARS & <span className="italic">CO.</span>
-          </Link>
-          <Link href="/" className="text-sm underline underline-offset-4">
-            Back to shop
-          </Link>
-        </header>
-
-        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_420px]">
+        <div className="mt-2 grid gap-8 lg:grid-cols-[1fr_420px]">
           <section className="rounded-3xl bg-white p-6 sm:p-8">
             <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
               Made for you
@@ -498,6 +493,8 @@ export default function CustomOrderPage() {
           </aside>
         </div>
       </div>
-    </main>
+      </main>
+      <StorefrontFooter />
+    </>
   );
 }

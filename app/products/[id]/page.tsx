@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import DashboardLink from "@/app/components/dashboard-link";
-import StorefrontMobileMenu from "@/app/components/storefront-mobile-menu";
+import { StorefrontHeader } from "@/app/components/storefront-header";
+import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
 import {
   clothingSizes,
+  formatPriceGhs,
   isClothingSize,
   saveShoppingBag,
   useShoppingBag,
@@ -228,11 +229,13 @@ function ProductDetailsContent() {
   function addToBag() {
     if (!product || !isClothingSize(selectedSize)) return;
 
+    const priceNum = Number(product.price);
     const item: BagItem = {
       productId: product.id,
       name: product.name,
       category: product.category,
-      price: `GHS ${Number(product.price).toFixed(2)}`,
+      priceValue: priceNum,
+      price: formatPriceGhs(priceNum),
       image: product.image_url ?? undefined,
       size: selectedSize,
     };
@@ -289,31 +292,12 @@ function ProductDetailsContent() {
     galleryImages[0];
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
-      <div className="bg-[#343d30] px-4 py-2 text-center text-xs tracking-wide text-white">
-        Thoughtfully made in Ghana · Orders crafted with care
-      </div>
-
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 sm:px-10">
-        <Link href="/" className="font-serif text-2xl tracking-tight">
-          MARS & <span className="italic">CO.</span>
-        </Link>
-        <div className="hidden items-center gap-4 md:flex">
-          <DashboardLink />
-          <Link
-            href="/bag"
-            className="rounded-full border border-[#29251f]/25 px-4 py-2 text-sm transition hover:bg-[#29251f] hover:text-white"
-            aria-label={`Shopping bag with ${bagItems.length} items`}
-          >
-            Bag ({bagItems.length})
-          </Link>
-        </div>
-        <StorefrontMobileMenu bagItemCount={bagItems.length} />
-      </header>
-
-      <div className="mx-auto max-w-7xl px-6 pb-16 sm:px-10">
+    <>
+      <StorefrontHeader />
+      <main className="min-h-screen bg-[#f7f3eb] pb-24 text-[#29251f] md:pb-0">
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
         <Link
-          href="/#collection"
+          href="/collection"
           className="text-sm underline decoration-[#b6a58d] underline-offset-4"
         >
           Back to the collection
@@ -334,22 +318,22 @@ function ProductDetailsContent() {
           </section>
         ) : (
           <section className="mt-8 grid gap-10 md:grid-cols-2 md:items-start md:gap-16">
-            <div>
-              <div className="overflow-hidden rounded-[2rem] bg-[#e8dfd1]">
+            <div className="md:sticky md:top-24">
+              <div className="overflow-hidden rounded-[1.75rem] bg-[#e8dfd1] ring-1 ring-black/5">
                 {activeImage ? (
                   <img
                     src={activeImage}
                     alt={product.name}
-                    className="max-h-[720px] min-h-[360px] w-full object-cover md:min-h-[560px]"
+                    className="aspect-[4/5] w-full object-cover"
                   />
                 ) : (
-                  <div className="flex min-h-[360px] items-center justify-center text-sm text-stone-500 md:min-h-[560px]">
+                  <div className="flex aspect-[4/5] items-center justify-center text-sm text-stone-500">
                     Image coming soon
                   </div>
                 )}
               </div>
               {galleryImages.length > 1 && (
-                <div className="mt-4 flex flex-wrap gap-3">
+                <div className="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-1">
                   {galleryImages.map((image, index) => (
                     <button
                       key={image}
@@ -357,16 +341,16 @@ function ProductDetailsContent() {
                       onClick={() => setSelectedImageUrl(image)}
                       aria-label={`Show product photo ${index + 1}`}
                       aria-pressed={activeImage === image}
-                      className={`overflow-hidden rounded-xl border-2 ${
+                      className={`shrink-0 overflow-hidden rounded-xl border-2 transition ${
                         activeImage === image
                           ? "border-[#343d30]"
-                          : "border-transparent"
+                          : "border-transparent opacity-80 hover:opacity-100"
                       }`}
                     >
                       <img
                         src={image}
                         alt=""
-                        className="h-20 w-20 object-cover"
+                        className="h-16 w-16 object-cover sm:h-20 sm:w-20"
                       />
                     </button>
                   ))}
@@ -410,49 +394,68 @@ function ProductDetailsContent() {
                 )}
               </div>
 
-              <label className="mt-7 block text-sm">
-                Choose your size
-                <select
-                  value={selectedSize}
-                  onChange={(event) => {
-                    setSelectedSize(event.target.value);
-                    setNotice("");
-                  }}
-                  className="mt-2 w-full rounded-full border border-[#29251f]/25 bg-transparent px-5 py-3"
+              <div className="mt-7">
+                <p className="text-sm font-medium text-neutral-900">
+                  Choose your size
+                </p>
+                <div
+                  role="group"
                   aria-label={`Choose a size for ${product.name}`}
+                  className="mt-3 flex flex-wrap gap-2"
                 >
-                  <option value="" disabled>
-                    Select a size
-                  </option>
-                  {clothingSizes.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  {clothingSizes.map((size) => {
+                    const active = selectedSize === size;
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setSelectedSize(size);
+                          setNotice("");
+                        }}
+                        className={`min-w-[3.25rem] rounded-full px-4 py-2.5 text-sm font-medium transition ${
+                          active
+                            ? "bg-[#141712] text-white"
+                            : "border border-[#29251f]/20 bg-white text-[#29251f] hover:bg-[#ebe6dc]"
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    );
+                  })}
+                </div>
+                {!isClothingSize(selectedSize) && (
+                  <p className="mt-2 text-xs text-[#806d53]">
+                    Select a size to continue
+                  </p>
+                )}
+              </div>
 
-              <button
-                type="button"
-                onClick={addToBag}
-                disabled={!isClothingSize(selectedSize)}
-                className="mt-4 w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm text-white transition hover:bg-[#252c22] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Add to bag
-              </button>
+              {/* Desktop / tablet actions */}
+              <div className="mt-5 hidden space-y-3 md:block">
+                <button
+                  type="button"
+                  onClick={addToBag}
+                  disabled={!isClothingSize(selectedSize)}
+                  className="w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#252c22] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Add to bag — GHS {Number(product.price).toFixed(2)}
+                </button>
 
-              <button
-                type="button"
-                onClick={() => void toggleWishlist()}
-                disabled={wishlistSaving}
-                className="mt-3 w-full rounded-full border border-[#29251f]/25 px-6 py-3.5 text-sm transition hover:bg-white disabled:opacity-60"
-              >
-                {wishlistSaving
-                  ? "Saving..."
-                  : wishlistSaved
-                    ? "Remove from wishlist"
-                    : "Save to wishlist"}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => void toggleWishlist()}
+                  disabled={wishlistSaving}
+                  className="w-full rounded-full border border-[#29251f]/25 px-6 py-3.5 text-sm transition hover:bg-white disabled:opacity-60"
+                >
+                  {wishlistSaving
+                    ? "Saving..."
+                    : wishlistSaved
+                      ? "Remove from wishlist"
+                      : "Save to wishlist"}
+                </button>
+              </div>
 
               {notice && (
                 <p role="status" className="mt-4 text-sm text-[#343d30]">
@@ -475,6 +478,33 @@ function ProductDetailsContent() {
               </p>
             </div>
           </section>
+        )}
+
+        {/* Sticky mobile purchase bar */}
+        {!loading && product && (
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-[#f7f3eb]/95 px-4 py-3 backdrop-blur-md md:hidden">
+            <div className="mx-auto flex max-w-6xl items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-neutral-950">
+                  {product.name}
+                </p>
+                <p className="text-xs text-stone-600">
+                  GHS {Number(product.price).toFixed(2)}
+                  {isClothingSize(selectedSize)
+                    ? ` · Size ${selectedSize}`
+                    : " · Select size"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={addToBag}
+                disabled={!isClothingSize(selectedSize)}
+                className="shrink-0 rounded-full bg-[#343d30] px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
+              >
+                Add to bag
+              </button>
+            </div>
+          </div>
         )}
 
         {!loading && product && (
@@ -645,6 +675,8 @@ function ProductDetailsContent() {
           </section>
         )}
       </div>
-    </main>
+      </main>
+      <StorefrontFooter />
+    </>
   );
 }

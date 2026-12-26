@@ -1,26 +1,81 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #000000;
+  /* Brand palette */
+  --mars-ink: #141712;
+  --mars-ink-soft: #1f1f1f;
+  --mars-forest: #343d30;
+  --mars-forest-deep: #191d16;
+  --mars-cream: #f7f3eb;
+  --mars-cream-soft: #f5f1e8;
+  --mars-sand: #ebe6dc;
+  --mars-stone: #e8dfd1;
+  --mars-text: #29251f;
+  --mars-muted: #6b6560;
+  --mars-amber: #e8c47a;
+  --mars-amber-bright: #f0d78c;
+  --mars-accent: #b46e4d;
+  --mars-success: #1b6b29;
+  --mars-success-bg: #eef7ee;
+
+  --background: var(--mars-cream);
+  --foreground: var(--mars-text);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #000000;
-    --foreground: #ededed;
-  }
+  --color-mars-ink: var(--mars-ink);
+  --color-mars-ink-soft: var(--mars-ink-soft);
+  --color-mars-forest: var(--mars-forest);
+  --color-mars-forest-deep: var(--mars-forest-deep);
+  --color-mars-cream: var(--mars-cream);
+  --color-mars-cream-soft: var(--mars-cream-soft);
+  --color-mars-sand: var(--mars-sand);
+  --color-mars-stone: var(--mars-stone);
+  --color-mars-text: var(--mars-text);
+  --color-mars-muted: var(--mars-muted);
+  --color-mars-amber: var(--mars-amber);
+  --color-mars-amber-bright: var(--mars-amber-bright);
+  --color-mars-accent: var(--mars-accent);
+  --color-mars-success: var(--mars-success);
+  --color-mars-success-bg: var(--mars-success-bg);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: ui-serif, Georgia, "Times New Roman", serif;
 }
 
 body {
-  background: #f7f3eb;
-  color: #29251f;
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--mars-cream);
+  color: var(--mars-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Focus ring for accessibility */
+:focus-visible {
+  outline: 2px solid var(--mars-ink);
+  outline-offset: 2px;
+}
+
+/* Subtle selection */
+::selection {
+  background: color-mix(in srgb, var(--mars-amber) 40%, transparent);
+  color: var(--mars-ink);
+}
+
+/* Smooth image loading */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Utility: hide scrollbar while keeping scroll */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

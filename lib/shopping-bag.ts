@@ -10,13 +10,17 @@ export type BagItem = {
   productId?: string;
   name: string;
   category?: string;
+  /** Numeric price in GHS. Prefer this over the legacy string form. */
+  priceValue?: number;
+  /** @deprecated Prefer priceValue. Kept for backward compatibility with existing localStorage. */
   price?: string;
   image?: string;
   size?: string;
 };
 
-const storageKey = "adwoa-bag";
-const bagChangedEvent = "adwoa-bag-change";
+const storageKey = "mars-co-bag";
+const legacyStorageKey = "adwoa-bag";
+const bagChangedEvent = "mars-co-bag-change";
 
 export function isClothingSize(value: string | undefined): value is ClothingSize {
   return clothingSizes.some((size) => size === value);
@@ -26,13 +30,48 @@ export function getBagItemKey(item: BagItem) {
   return `${item.productId ?? item.name}::${item.size ?? ""}`;
 }
 
+/** Resolve a display price from either the numeric or legacy string field. */
+export function getBagItemPrice(item: BagItem): number {
+  if (typeof item.priceValue === "number" && Number.isFinite(item.priceValue)) {
+    return item.priceValue;
+  }
+  if (typeof item.price === "string") {
+    const parsed = Number(item.price.replace(/[^\d.]/g, ""));
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  return 0;
+}
+
+export function formatPriceGhs(amount: number): string {
+  return `GHS ${amount.toFixed(2)}`;
+}
+
 function isBagItem(value: unknown): value is BagItem {
   return (
     typeof value === "object" &&
     value !== null &&
     "name" in value &&
-    typeof value.name === "string"
+    typeof (value as { name: unknown }).name === "string"
   );
+}
+
+function readRawBag(): string {
+  try {
+    const current = window.localStorage.getItem(storageKey);
+    if (current !== null) return current;
+
+    // One-time migration from the old "adwoa-bag" key
+    const legacy = window.localStorage.getItem(legacyStorageKey);
+    if (legacy !== null) {
+      window.localStorage.setItem(storageKey, legacy);
+      window.localStorage.removeItem(legacyStorageKey);
+      return legacy;
+    }
+    return "[]";
+  } catch (error) {
+    console.error("Could not read the saved bag:", error);
+    return "[]";
+  }
 }
 
 function subscribe(onStoreChange: () => void) {
@@ -46,12 +85,7 @@ function subscribe(onStoreChange: () => void) {
 }
 
 function getSnapshot() {
-  try {
-    return window.localStorage.getItem(storageKey) ?? "[]";
-  } catch (error) {
-    console.error("Could not read the saved bag:", error);
-    return "[]";
-  }
+  return readRawBag();
 }
 
 function getServerSnapshot() {
@@ -80,6 +114,10 @@ export function useShoppingBag() {
 }
 
 export function saveShoppingBag(items: BagItem[]) {
-  window.localStorage.setItem(storageKey, JSON.stringify(items));
-  window.dispatchEvent(new Event(bagChangedEvent));
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(items));
+    window.dispatchEvent(new Event(bagChangedEvent));
+  } catch (error) {
+    console.error("Could not save the bag:", error);
+  }
 }

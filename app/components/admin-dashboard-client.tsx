@@ -1154,7 +1154,7 @@ export function AdminDashboardClient({
                           }`}
                         >
                           <img
-                            src={item.image_url || "/IMG_9221.PNG"}
+                            src={item.image_url || "/logo.jpeg"}
                             alt={item.product_name}
                             className="h-full w-full object-cover"
                           />

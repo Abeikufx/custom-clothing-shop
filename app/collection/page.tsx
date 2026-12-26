@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import DashboardLink from "@/app/components/dashboard-link";
-import StorefrontMobileMenu from "@/app/components/storefront-mobile-menu";
-import { CartIcon } from "@/app/components/CartIcon";
-import { BrandLogo } from "@/app/components/brand-logo";
-import { ProductImage } from "@/app/components/product-image";
+import { ProductCard } from "@/app/components/product-card";
+import { StorefrontHeader } from "@/app/components/storefront-header";
+import { StorefrontFooter } from "@/app/components/storefront-footer";
 import {
+  formatPriceGhs,
   saveShoppingBag,
   useShoppingBag,
   type BagItem,
@@ -123,11 +122,13 @@ function CollectionContent() {
   }
 
   function handleQuickAdd(product: Product) {
+    const priceNum = Number(product.price);
     const newItem: BagItem = {
       productId: product.id,
       name: product.name,
       category: product.category || "MARS & CO.",
-      price: `GHS ${Number(product.price).toFixed(2)}`,
+      priceValue: priceNum,
+      price: formatPriceGhs(priceNum),
       size: sizes[product.id] as BagItem["size"],
       image: product.image_url ?? undefined,
     };
@@ -153,26 +154,11 @@ function CollectionContent() {
     saveShoppingBag(bagItems.filter((_, idx) => idx !== index));
   }
 
-  const bagCount = bagItems.length;
-
   return (
-    <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
-      <header className="border-b border-[#29251f]/10 bg-[#f7f3eb]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4 sm:px-10">
-          <BrandLogo src="/logo.jpeg" size="lg" showWordmark={false} />
-
-          <div className="hidden items-center gap-4 md:flex">
-            <Link href="/" className="text-sm hover:underline">
-              Home
-            </Link>
-            <DashboardLink />
-            <CartIcon count={bagCount} />
-          </div>
-          <StorefrontMobileMenu bagItemCount={bagCount} />
-        </div>
-      </header>
-
-      <section className="mx-auto max-w-7xl px-6 py-12 sm:px-10">
+    <>
+      <StorefrontHeader />
+      <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="text-xs uppercase tracking-[0.24em] text-[#806d53]">
@@ -288,103 +274,21 @@ function CollectionContent() {
             </button>
           </div>
         ) : (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {shownProducts.map((product) => {
-              const productCount = getProductBagCount(product);
-
-              return (
-                <article
-                  key={product.id}
-                  className="group flex flex-col rounded-[1.5rem] bg-white p-3 shadow-sm transition hover:shadow-md"
-                >
-                  <Link
-                    href={`/products/${product.id}`}
-                    className="block overflow-hidden rounded-2xl bg-[#e8dfd1]"
-                  >
-                    <ProductImage
-                      src={product.image_url}
-                      alt={product.name}
-                      fallbackSrc="/IMG_9221.PNG"
-                      className="h-64 w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-                    />
-                  </Link>
-
-                  <div className="flex flex-1 flex-col justify-between px-1 pb-1 pt-3">
-                    <div>
-                      <p className="text-[11px] uppercase tracking-[0.16em] text-[#806d53]">
-                        {product.category}
-                      </p>
-                      <div className="mt-1 flex items-start justify-between gap-2">
-                        <h2 className="font-serif text-lg leading-snug">
-                          <Link
-                            href={`/products/${product.id}`}
-                            className="hover:text-[#806d53]"
-                          >
-                            {product.name}
-                          </Link>
-                        </h2>
-                        <span className="shrink-0 text-sm font-medium">
-                          GHS {Number(product.price).toFixed(2)}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 space-y-2">
-                      <div role="group" aria-label={"Select size for " + product.name} className="flex gap-1">
-                        {["S", "M", "L", "XL", "2XL"].map((size) => (
-                          <button
-                            key={size}
-                            type="button"
-                            aria-pressed={sizes[product.id] === size}
-                            onClick={() => setSizes((prev) => ({ ...prev, [product.id]: size }))}
-                            className={
-                              "flex-1 rounded-full py-1 text-[11px] font-medium " +
-                              (sizes[product.id] === size ? "bg-[#29251f] text-white" : "bg-[#f7f3eb] text-[#6b655c]")
-                            }
-                          >
-                            {size}
-                          </button>
-                        ))}
-                      </div>
-                      {!sizes[product.id] && (
-                        <p className="text-[11px] text-[#806d53]">Choose a size to add to bag</p>
-                      )}
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleQuickAdd(product)}
-                          disabled={!sizes[product.id]}
-                          style={{ opacity: sizes[product.id] ? 1 : 0.5 }}
-                          className="flex-1 rounded-full bg-[#343d30] px-4 py-2 text-center text-xs font-medium text-white transition hover:bg-[#252c22]"
-                        >
-                          {addedId === product.id
-                            ? "Added ✓"
-                            : productCount > 0
-                              ? `Add to bag (${productCount})`
-                              : "Add to bag"}
-                        </button>
-                        <Link
-                          href={`/products/${product.id}`}
-                          className="rounded-full border border-[#29251f]/20 px-3 py-2 text-xs text-[#29251f] transition hover:bg-[#f7f3eb]"
-                        >
-                          Details
-                        </Link>
-                      </div>
-
-                      {productCount > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveFromBag(product)}
-                          className="w-full rounded-full border border-[#29251f]/15 px-3 py-1.5 text-[11px] font-medium text-[#6b655c] transition hover:border-[#29251f]/35 hover:text-[#29251f]"
-                        >
-                          Remove from bag
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {shownProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                selectedSize={sizes[product.id] ?? ""}
+                onSizeChange={(size) =>
+                  setSizes((prev) => ({ ...prev, [product.id]: size }))
+                }
+                onAddToBag={() => handleQuickAdd(product)}
+                bagCount={getProductBagCount(product)}
+                justAdded={addedId === product.id}
+                onRemoveFromBag={() => handleRemoveFromBag(product)}
+              />
+            ))}
           </div>
         )}
         {!loading && sortedProducts.length > visible && (
@@ -400,7 +304,9 @@ function CollectionContent() {
         )}
 
       </section>
-    </main>
+      </main>
+      <StorefrontFooter />
+    </>
   );
 }
 

@@ -9,15 +9,18 @@ type ProductImageProps = {
   fallbackSrc?: string;
 };
 
+const DEFAULT_FALLBACK = "/logo.jpeg";
+
 export function ProductImage({
   src,
   alt,
   className = "h-64 w-full object-cover",
-  fallbackSrc = "/IMG_9221.PNG",
+  fallbackSrc = DEFAULT_FALLBACK,
 }: ProductImageProps) {
   const normalizedSrc = src?.trim() || null;
   const [failedSource, setFailedSource] = useState<string | null>(null);
   const [fallbackFailed, setFallbackFailed] = useState(false);
+
   const currentSrc =
     normalizedSrc && failedSource !== normalizedSrc
       ? normalizedSrc
@@ -35,7 +38,11 @@ export function ProductImage({
 
   if (!currentSrc) {
     return (
-      <div className="flex h-64 w-full items-center justify-center bg-[#e8dfd1] text-sm text-stone-500">
+      <div
+        className={`flex items-center justify-center bg-[#e8dfd1] text-sm text-stone-500 ${className}`}
+        role="img"
+        aria-label={alt}
+      >
         Image coming soon
       </div>
     );
@@ -47,6 +54,8 @@ export function ProductImage({
       alt={alt}
       onError={handleError}
       className={className}
+      loading="lazy"
+      decoding="async"
     />
   );
 }
