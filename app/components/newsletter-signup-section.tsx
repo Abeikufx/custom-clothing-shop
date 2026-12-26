@@ -10,7 +10,7 @@ interface NewsletterSignupSectionProps {
 
 export function NewsletterSignupSection({
   eyebrow = "Private Access",
-  heading = "Drops, Restocks & Atelier Notes",
+  heading = "Drops, Restocks & Studio Notes",
   description = "Early links for limited capsules, custom tailoring slots, and seasonal lookbooks.",
 }: NewsletterSignupSectionProps) {
   const [email, setEmail] = useState("");
