@@ -40,11 +40,14 @@ export type CatalogProduct = {
   is_editors_pick?: boolean | null;
   popularity?: number | null;
   keywords?: string | null;
+  available_sizes?: string | null;
+  ratingValue?: number | null;
+  ratingCount?: number | null;
 };
 
 const BASE_SELECT =
   "id, name, category, price, image_url, image_urls, description, created_at, delivery_fee";
-const FULL_SELECT = `${BASE_SELECT}, occasion, colour, fabric, material, care_instructions, specs, model_height, model_size, video_url, view_360_url, stock_quantity, stock_by_size, is_featured, is_trending, is_editors_pick, popularity, keywords`;
+const FULL_SELECT = `${BASE_SELECT}, occasion, colour, fabric, material, care_instructions, specs, model_height, model_size, video_url, view_360_url, stock_quantity, stock_by_size, is_featured, is_trending, is_editors_pick, popularity, keywords, available_sizes`;
 
 export function inferOccasion(product: CatalogProduct): string {
   if (product.occasion?.trim()) return product.occasion.trim();

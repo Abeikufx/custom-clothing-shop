@@ -205,10 +205,10 @@ export default function CustomStudioPage() {
               </button>
             </div>
             {flip && (
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="mt-4 mb-16 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {PLACEMENTS.map((placement) => (
                   <button key={placement} type="button" onClick={() => update("placement", placement)} className="rounded-2xl bg-white p-2 text-left">
-                    <StudioPreview design={design} placement={placement} />
+                    <StudioPreview design={design} placement={placement} compact />
                     <p className="mt-1 text-center text-[11px]">{placement}</p>
                   </button>
                 ))}

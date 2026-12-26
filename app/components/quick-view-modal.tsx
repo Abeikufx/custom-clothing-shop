@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   clothingSizes,
-  formatPriceGhs,
   isClothingSize,
   saveShoppingBag,
   useShoppingBag,
@@ -12,6 +11,8 @@ import {
 } from "@/lib/shopping-bag";
 import { isSizeAvailable, stockForSize, type CatalogProduct } from "@/lib/catalog";
 import { openMiniCart } from "@/lib/mini-cart";
+import { DisplayPrice } from "@/app/components/display-price";
+import { formatPriceGhs } from "@/lib/format-price";
 
 export function QuickViewModal({
   product,
@@ -59,7 +60,7 @@ export function QuickViewModal({
               {product.category}
             </p>
             <h2 className="mt-2 font-serif text-3xl">{product.name}</h2>
-            <p className="mt-3">{formatPriceGhs(Number(product.price))}</p>
+            <p className="mt-3"><DisplayPrice amount={Number(product.price)} /></p>
             <p className="mt-4 text-sm leading-6 text-[#4d6a78]">
               {product.description?.trim() ||
                 "A MARS & CO. piece made for everyday wear."}

@@ -16,11 +16,13 @@ export function StudioPreview({
   design,
   placement,
   interactive = false,
+  compact = false,
   onMove,
 }: {
   design: StudioDesign;
   placement?: Placement;
   interactive?: boolean;
+  compact?: boolean;
   onMove?: (target: DragTarget, next: { x: number; y: number }) => void;
 }) {
   const view = placement ?? design.placement;
@@ -101,7 +103,7 @@ export function StudioPreview({
           src={side.artworkDataUrl}
           alt={`${view} artwork`}
           onPointerDown={(event) => startDrag("artwork", event)}
-          className={`absolute left-1/2 top-1/2 max-h-28 max-w-28 object-contain ${interactive ? "cursor-grab" : ""}`}
+          className={`absolute left-1/2 top-1/2 object-contain ${compact ? "max-h-12 max-w-12" : "max-h-28 max-w-28"} ${interactive ? "cursor-grab" : ""}`}
           style={{
             transform: `translate(calc(-50% + ${side.artworkX + (chest ? -28 : sleeve ? 36 : 0)}px), calc(-50% + ${side.artworkY + (showBack ? 12 : chest ? -36 : 0)}px)) scale(${clampScale(side.artworkScale)}) rotate(${clampRotation(side.artworkRotation)}deg)`,
           }}
@@ -111,7 +113,7 @@ export function StudioPreview({
       {side.text ? (
         <p
           onPointerDown={(event) => startDrag("text", event)}
-          className={`absolute left-1/2 top-1/2 max-w-[70%] text-center text-lg font-semibold ${interactive ? "cursor-grab" : ""}`}
+          className={`absolute left-1/2 top-[46%] z-10 max-w-[62%] break-words text-center font-semibold leading-tight ${compact ? "text-[10px]" : "text-lg"} ${interactive ? "cursor-grab" : ""}`}
           style={{
             color: side.printColour,
             fontFamily: font,
@@ -123,12 +125,12 @@ export function StudioPreview({
       ) : null}
 
       {!isSideActive(side) && (
-        <p className="absolute inset-x-0 top-1/2 text-center text-xs text-[#072a4a]/60">
+        <p className={`absolute inset-x-3 top-[58%] z-10 text-center text-[#072a4a]/70 ${compact ? "text-[9px]" : "text-xs"}`}>
           Add artwork or text for the {view.toLowerCase()}
         </p>
       )}
 
-      <p className="absolute bottom-4 left-0 right-0 text-center text-xs uppercase tracking-[0.18em] text-[#072a4a]/70">
+      <p className={`absolute bottom-3 left-0 right-0 z-10 text-center uppercase tracking-[0.18em] text-[#072a4a]/70 ${compact ? "text-[9px]" : "text-xs"}`}>
         {view} view
       </p>
     </div>

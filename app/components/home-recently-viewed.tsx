@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { formatPriceGhs } from "@/lib/format-price";
+import { DisplayPrice } from "@/app/components/display-price";
 import {
   readRecentlyViewedIds,
   subscribeRecentlyViewed,
@@ -53,7 +53,7 @@ export function HomeRecentlyViewed() {
           <Link key={item.id} href={`/products/${item.id}`} className="rounded-2xl bg-white p-3 shadow-sm">
             <img src={item.image_url || "/dress.svg"} alt={item.name} className="h-40 w-full rounded-xl object-cover" />
             <p className="mt-2 text-sm">{item.name}</p>
-            <p className="text-sm font-medium">{formatPriceGhs(Number(item.price))}</p>
+            <p className="text-sm font-medium"><DisplayPrice amount={Number(item.price)} /></p>
           </Link>
         ))}
       </div>
