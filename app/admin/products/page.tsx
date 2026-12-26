@@ -11,6 +11,7 @@ type Product = {
   name: string;
   category: string;
   price: number;
+  delivery_fee?: number;
   image_url: string;
   image_urls?: string[] | null;
   description: string;
@@ -22,6 +23,8 @@ type ProductForm = {
   name: string;
   category: string;
   price: string;
+  delivery_fee: string;
+  free_delivery: boolean;
   image_urls: string;
   description: string;
   is_active: boolean;
@@ -31,6 +34,8 @@ const emptyForm: ProductForm = {
   name: "",
   category: "",
   price: "",
+  delivery_fee: "",
+  free_delivery: true,
   image_urls: "",
   description: "",
   is_active: true,
@@ -104,6 +109,8 @@ export default function AdminProductsPage() {
       name: product.name,
       category: product.category,
       price: String(product.price),
+      delivery_fee: Number(product.delivery_fee) > 0 ? String(product.delivery_fee) : "",
+      free_delivery: !(Number(product.delivery_fee) > 0),
       image_urls:
         product.image_urls?.length
           ? product.image_urls.join("\n")
@@ -134,6 +141,12 @@ export default function AdminProductsPage() {
       return;
     }
 
+    const deliveryFee = form.free_delivery ? 0 : Number(form.delivery_fee);
+    if (!form.free_delivery && !(deliveryFee > 0)) {
+      setError("Enter a delivery price, or tick Free delivery.");
+      return;
+    }
+
     setSaving(true);
 
     const imageUrls = Array.from(
@@ -148,6 +161,7 @@ export default function AdminProductsPage() {
       name: form.name.trim(),
       category: form.category.trim(),
       price,
+      delivery_fee: deliveryFee,
       image_urls: imageUrls,
       image_url: imageUrls[0] ?? "",
       description: form.description.trim(),
@@ -321,6 +335,34 @@ export default function AdminProductsPage() {
               />
             </label>
 
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={form.free_delivery}
+                onChange={(event) =>
+                  setForm({ ...form, free_delivery: event.target.checked })
+                }
+              />
+              Free delivery
+            </label>
+
+            {!form.free_delivery && (
+              <label className="text-sm">
+                Delivery price in GHS
+                <input
+                  required
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={form.delivery_fee}
+                  onChange={(event) =>
+                    setForm({ ...form, delivery_fee: event.target.value })
+                  }
+                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                />
+              </label>
+            )}
+
             <label className="text-sm sm:col-span-2">
               Product photo URLs (one per line)
               <textarea
@@ -420,6 +462,11 @@ export default function AdminProductsPage() {
                     <h3 className="mt-1 font-serif text-xl">{product.name}</h3>
                     <p className="mt-1 text-sm">
                       GHS {Number(product.price).toFixed(2)}
+                    </p>
+                    <p className="mt-1 text-xs text-stone-500">
+                      {Number(product.delivery_fee) > 0
+                        ? `Delivery: GHS ${Number(product.delivery_fee).toFixed(2)}`
+                        : "Free delivery"}
                     </p>
                     <p className="mt-1 text-xs text-stone-500">
                       {product.is_active ? "Active" : "Hidden"}
