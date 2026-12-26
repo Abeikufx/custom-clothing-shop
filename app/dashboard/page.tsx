@@ -210,7 +210,25 @@ export default function CustomerDashboard() {
         )}
 
         {tab === "wishlist" && (
-          <section className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <section className="mt-6">
+            <button
+              type="button"
+              className="mb-4 rounded-full bg-[#0d5ea8] px-4 py-2 text-sm text-white"
+              onClick={() => {
+                void supabase.rpc("create_wishlist_share", { p_title: "Drop a hint" }).then(({ data, error }) => {
+                  if (error || !data) {
+                    setMessage("Could not create a shareable wishlist link.");
+                    return;
+                  }
+                  const url = `${window.location.origin}/wishlist/${data}`;
+                  void navigator.clipboard.writeText(url);
+                  setMessage(`Shareable wishlist copied: ${url}`);
+                });
+              }}
+            >
+              Drop a hint
+            </button>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {wishes.length === 0 && <p className="col-span-full text-sm">Nothing saved yet.</p>}
             {wishes.map((w) => (
               <article key={w.id} className="rounded-2xl bg-white p-3 shadow-sm transition hover:-translate-y-1">
@@ -224,6 +242,7 @@ export default function CustomerDashboard() {
                 <button type="button" onClick={() => void removeWish(w.id)} className="mt-2 text-xs underline">Remove</button>
               </article>
             ))}
+          </div>
           </section>
         )}
 

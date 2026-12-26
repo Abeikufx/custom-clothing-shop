@@ -21,6 +21,13 @@ function TrackContent() {
     id: string;
     status: string;
     payment_status: string;
+    rider_name?: string | null;
+    rider_phone?: string | null;
+    rider_eta_start?: string | null;
+    rider_eta_end?: string | null;
+    split_shipment?: boolean | null;
+    shipments?: Array<{ kind: string; status: string; tracking_note: string }>;
+    fulfilment_method?: string | null;
   } | null>(null);
   const [message, setMessage] = useState("");
 
@@ -36,7 +43,18 @@ function TrackContent() {
       setMessage("No matching order was found. Check the order number and phone.");
       return;
     }
-    setResult(data as { id: string; status: string; payment_status: string });
+    setResult(data as {
+      id: string;
+      status: string;
+      payment_status: string;
+      rider_name?: string | null;
+      rider_phone?: string | null;
+      rider_eta_start?: string | null;
+      rider_eta_end?: string | null;
+      split_shipment?: boolean | null;
+      shipments?: Array<{ kind: string; status: string; tracking_note: string }>;
+      fulfilment_method?: string | null;
+    });
   }
 
   const currentIndex = result
@@ -67,6 +85,17 @@ function TrackContent() {
           {result && (
             <div className="mt-8">
               <p className="text-sm">Payment: {result.payment_status}</p>
+              {result.rider_name && (
+                <p className="mt-2 text-sm">Rider {result.rider_name}{result.rider_phone ? ` · ${result.rider_phone}` : ""}</p>
+              )}
+              {result.fulfilment_method === "pickup" && <p className="mt-2 text-sm">Studio self-pickup</p>}
+              {result.split_shipment && (
+                <ul className="mt-3 space-y-1 text-sm">
+                  {(result.shipments ?? []).map((shipment) => (
+                    <li key={shipment.kind}>{shipment.kind.replaceAll("_", " ")} · {shipment.status}</li>
+                  ))}
+                </ul>
+              )}
               <ol className="mt-4 space-y-3">
                 {TIMELINE.map((step, index) => (
                   <li key={step.key} className="flex items-center gap-3 text-sm">

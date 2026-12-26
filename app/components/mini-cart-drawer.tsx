@@ -19,6 +19,7 @@ import {
   uniqueSavedItems,
 } from "@/lib/saved-for-later";
 import { closeMiniCart, subscribeMiniCart } from "@/lib/mini-cart";
+import { FreeShippingBar } from "@/app/components/free-shipping-bar";
 import { DisplayPrice } from "@/app/components/display-price";
 import { whatsappCartHref } from "@/lib/whatsapp-cart";
 import { bagQualifiesForBundle, bundleDiscountAmount } from "@/lib/bundles";
@@ -118,6 +119,9 @@ export function MiniCartDrawer() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
+          <div className="mb-4">
+            <FreeShippingBar subtotal={subtotal} zoneId="accra" />
+          </div>
           {uniqueItems.length === 0 ? (
             <p className="text-sm text-[#4d6a78]">Your bag is empty.</p>
           ) : (

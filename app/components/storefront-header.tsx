@@ -8,6 +8,7 @@ import { CartIcon } from "@/app/components/CartIcon";
 import { LiveSearch } from "@/app/components/live-search";
 import { ExploreMenu } from "@/app/components/explore-menu";
 import { CurrencySwitcher } from "@/app/components/currency-switcher";
+import { DataSaverToggle } from "@/app/components/data-saver-toggle";
 
 const NAV_LINKS = [
   { label: "Collection", href: "/collection" },
@@ -67,7 +68,12 @@ export function StorefrontHeader({
             showSearch && variant === "default" ? "md:ml-2" : "ml-auto"
           }`}
         >
-          <CurrencySwitcher compact />
+          <span className="hidden sm:inline-flex">
+            <DataSaverToggle inverted />
+          </span>
+          <span className="hidden sm:inline-flex">
+            <CurrencySwitcher compact />
+          </span>
           <Link
             href="/dashboard"
             className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-white/90 transition hover:bg-white/10 sm:inline-flex"

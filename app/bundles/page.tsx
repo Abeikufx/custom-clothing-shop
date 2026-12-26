@@ -6,15 +6,18 @@ import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { DisplayPrice } from "@/app/components/display-price";
 import { loadCatalogProducts, type CatalogProduct } from "@/lib/catalog";
 import { saveShoppingBag, useShoppingBag } from "@/lib/shopping-bag";
+import { loadMerchBundles, type MerchBundle } from "@/lib/wave2-data";
 
 export default function BundlesPage() {
   const { items } = useShoppingBag();
   const [products, setProducts] = useState<CatalogProduct[]>([]);
+  const [tourBundles, setTourBundles] = useState<MerchBundle[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
     void loadCatalogProducts({ limit: 12 }).then(setProducts);
+    void loadMerchBundles().then(setTourBundles);
   }, []);
 
   function toggle(id: string) {
@@ -54,6 +57,18 @@ export default function BundlesPage() {
           <p className="mt-3 max-w-2xl text-sm text-[#2f5270]">
             Pair two or more complementary pieces and take 10% off the bundle at checkout.
           </p>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            {tourBundles.map((bundle) => (
+              <article key={bundle.slug} className="rounded-3xl bg-[#e8f4fc] p-5">
+                <p className="text-xs uppercase tracking-[0.16em] text-[#0d5ea8]">
+                  Remaining edition {bundle.remaining ?? "—"} / {bundle.edition_size ?? "—"}
+                </p>
+                <h2 className="mt-2 font-serif text-2xl">{bundle.title}</h2>
+                <p className="mt-2 text-sm text-[#2f5270]">{bundle.description}</p>
+                <p className="mt-3"><DisplayPrice amount={Number(bundle.price)} /></p>
+              </article>
+            ))}
+          </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {products.map((product) => {
               const active = selected.includes(product.id);

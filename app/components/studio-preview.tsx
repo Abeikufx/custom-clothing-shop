@@ -111,7 +111,7 @@ export function StudioPreview({
       {side.text ? (
         <p
           onPointerDown={(event) => startDrag("text", event)}
-          className={`absolute left-1/2 top-1/2 max-w-[70%] text-center text-lg font-semibold ${interactive ? "cursor-grab" : ""}`}
+          className={`absolute left-1/2 top-[42%] max-w-[62%] text-center text-sm font-semibold leading-tight ${interactive ? "cursor-grab" : ""}`}
           style={{
             color: side.printColour,
             fontFamily: font,
@@ -128,7 +128,7 @@ export function StudioPreview({
         </p>
       )}
 
-      <p className="absolute bottom-4 left-0 right-0 text-center text-xs uppercase tracking-[0.18em] text-[#072a4a]/70">
+      <p className="absolute bottom-3 left-0 right-0 text-center text-[10px] uppercase tracking-[0.16em] text-[#072a4a]/70">
         {view} view
       </p>
     </div>

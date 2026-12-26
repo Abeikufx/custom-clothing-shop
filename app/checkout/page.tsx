@@ -30,6 +30,11 @@ import { BANK_TRANSFER_DETAILS } from "@/lib/store-contact";
 import { bagQualifiesForBundle, bundleDiscountAmount } from "@/lib/bundles";
 import { whatsappCartHref } from "@/lib/whatsapp-cart";
 import { readConsent, saveConsent } from "@/lib/consent";
+import { DELIVERY_SLOTS, PICKUP_DETAILS } from "@/lib/shipping";
+import { readAttribution } from "@/lib/attribution";
+import { trackFunnel } from "@/lib/funnel";
+import { loadCatalogProducts, type CatalogProduct } from "@/lib/catalog";
+import { DisplayPrice } from "@/app/components/display-price";
 
 type CheckoutMode = "account" | "guest";
 type PaymentMethod = "paystack" | "bank_transfer";
@@ -52,6 +57,9 @@ export default function CheckoutPage() {
   const [whatsappOptIn, setWhatsappOptIn] = useState(false);
   const [cartOptIn, setCartOptIn] = useState(false);
   const [gpsPreview, setGpsPreview] = useState("");
+  const [slotDate, setSlotDate] = useState("");
+  const [slotWindow, setSlotWindow] = useState("afternoon");
+  const [upsells, setUpsells] = useState<CatalogProduct[]>([]);
   const { items, loaded: bagLoaded } = useShoppingBag();
 
   useEffect(() => {
@@ -82,6 +90,14 @@ export default function CheckoutPage() {
       }
 
       if (!cancelled) setLoading(false);
+      void trackFunnel("checkout_start");
+      void loadCatalogProducts({ limit: 8 }).then((rows) => {
+        if (!cancelled) {
+          setUpsells(
+            rows.filter((product) => /graphic|tee|cap|tote/i.test(`${product.category} ${product.name}`)).slice(0, 4)
+          );
+        }
+      });
     }
 
     void loadCheckout();
@@ -318,6 +334,19 @@ export default function CheckoutPage() {
 
       if (!orderId) throw new Error("The order was not created. Please try again.");
 
+      const attribution = readAttribution();
+      await supabase.rpc("attach_order_ops", {
+        p_order_id: orderId,
+        p_guest_token: token || null,
+        p_slot_date: slotDate || null,
+        p_slot_window: slotWindow,
+        p_utm_source: attribution.utm_source ?? null,
+        p_utm_medium: attribution.utm_medium ?? null,
+        p_utm_campaign: attribution.utm_campaign ?? null,
+        p_referral_code: attribution.ref ?? null,
+      });
+      void supabase.rpc("flag_order_risk", { p_order_id: orderId });
+
       if (!discountCode && bagQualifiesForBundle(items)) {
         const bundle = await supabase.rpc("apply_bundle_discount", {
           p_order_id: orderId,
@@ -374,6 +403,7 @@ export default function CheckoutPage() {
           </div>
 
           <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
+            <div className="space-y-6">
             <section className="rounded-3xl bg-white p-6 sm:p-8">
               <p className="text-xs uppercase tracking-[0.2em] text-[#0d6e8a]">Checkout</p>
               <h1 className="mt-2 font-serif text-4xl">Delivery details</h1>
@@ -439,7 +469,7 @@ export default function CheckoutPage() {
                     <select value={zoneId} onChange={(event) => setZoneId(event.target.value)} className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3">
                       {DELIVERY_ZONES.map((item) => (
                         <option key={item.id} value={item.id}>
-                          {item.id === "central"
+                          {item.fee === 0
                             ? `${item.label} · ${item.window}`
                             : `${item.label} · ${formatDeliveryFeeLabel(item.fee)} · ${item.window}`}
                         </option>
@@ -447,6 +477,25 @@ export default function CheckoutPage() {
                     </select>
                   </label>
                   <p className="text-xs text-[#4d6a78]">Estimated arrival window: {zone.window}.</p>
+                  {zoneId === "pickup" && (
+                    <p className="rounded-2xl bg-[#e8f4fc] p-3 text-sm">
+                      {PICKUP_DETAILS.address}. Hours: {PICKUP_DETAILS.hours}. Use the studio address below so we can hold your order.
+                    </p>
+                  )}
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block text-sm">
+                      Preferred delivery day
+                      <input type="date" min={new Date().toISOString().slice(0, 10)} value={slotDate} onChange={(event) => setSlotDate(event.target.value)} className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3" />
+                    </label>
+                    <label className="block text-sm">
+                      Time window
+                      <select value={slotWindow} onChange={(event) => setSlotWindow(event.target.value)} className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3">
+                        {DELIVERY_SLOTS.map((slot) => (
+                          <option key={slot.id} value={slot.id}>{slot.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
                   <label className="block text-sm">
                     Street address and landmark *
                     <textarea name="address" required rows={3} className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3" />
@@ -542,6 +591,38 @@ export default function CheckoutPage() {
                 </form>
               )}
             </section>
+
+            {upsells.filter((product) => !items.some((item) => item.productId === product.id)).length > 0 && items.length > 0 && !savedOrderId && (
+              <section className="rounded-3xl bg-[#e8f4fc] p-5">
+                <h2 className="font-serif text-2xl">Complete Your Order</h2>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {upsells.filter((product) => !items.some((item) => item.productId === product.id)).map((product) => (
+                    <button
+                      key={product.id}
+                      type="button"
+                      className="rounded-2xl bg-white p-3 text-left text-sm"
+                      onClick={() =>
+                        saveShoppingBag([
+                          ...items,
+                          {
+                            productId: product.id,
+                            name: product.name,
+                            priceValue: Number(product.price),
+                            image: product.image_url ?? undefined,
+                            size: "M",
+                          },
+                        ])
+                      }
+                    >
+                      <p className="font-medium">{product.name}</p>
+                      <DisplayPrice amount={Number(product.price)} />
+                      <span className="mt-2 block text-xs text-[#0d5ea8]">Add</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+            </div>
 
             <aside className="h-fit rounded-3xl bg-[#062033] p-6 text-white">
               <h2 className="font-serif text-2xl">Order summary</h2>

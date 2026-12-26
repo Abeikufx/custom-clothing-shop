@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { loadCatalogProducts, searchCatalog, type CatalogProduct } from "@/lib/catalog";
-import { formatPriceGhs } from "@/lib/format-price";
+import { DisplayPrice } from "@/app/components/display-price";
 
 export function LiveSearch({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
@@ -78,7 +78,7 @@ export function LiveSearch({ compact = false }: { compact?: boolean }) {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm">{product.name}</span>
                       <span className="text-xs text-[#4d6a78]">
-                        {product.category} · {formatPriceGhs(Number(product.price))}
+                        {product.category} · <DisplayPrice amount={Number(product.price)} />
                       </span>
                     </span>
                   </Link>

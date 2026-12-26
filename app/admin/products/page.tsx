@@ -76,6 +76,24 @@ const emptyForm: ProductForm = {
   sizes: "S, M, L, XL, 2XL",
 };
 
+function CogsCalculator() {
+  const [blank, setBlank] = useState(40);
+  const [print, setPrint] = useState(18);
+  const [packaging, setPackaging] = useState(6);
+  const [price, setPrice] = useState(120);
+  const total = blank + print + packaging;
+  const margin = price ? Math.round(((price - total) / price) * 100) : 0;
+  return (
+    <div className="mt-4 grid gap-3 sm:grid-cols-4">
+      <label className="text-sm">Blank<input type="number" value={blank} onChange={(event) => setBlank(Number(event.target.value))} className="mt-1 w-full rounded-xl border px-3 py-2" /></label>
+      <label className="text-sm">Print<input type="number" value={print} onChange={(event) => setPrint(Number(event.target.value))} className="mt-1 w-full rounded-xl border px-3 py-2" /></label>
+      <label className="text-sm">Packaging<input type="number" value={packaging} onChange={(event) => setPackaging(Number(event.target.value))} className="mt-1 w-full rounded-xl border px-3 py-2" /></label>
+      <label className="text-sm">Price<input type="number" value={price} onChange={(event) => setPrice(Number(event.target.value))} className="mt-1 w-full rounded-xl border px-3 py-2" /></label>
+      <p className="sm:col-span-4 text-sm">COGS {formatPriceGhs(total)} · Margin {margin}%</p>
+    </div>
+  );
+}
+
 export default function AdminProductsPage() {
   const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
@@ -661,6 +679,12 @@ export default function AdminProductsPage() {
               )}
             </div>
           </form>
+        </section>
+
+        <section className="mt-8 rounded-3xl bg-white p-5">
+          <h2 className="font-serif text-2xl">COGS calculator</h2>
+          <p className="mt-2 text-sm text-[#2f5270]">Blank + print + packaging against selling price, in GHS.</p>
+          <CogsCalculator />
         </section>
 
         <section className="mt-8">

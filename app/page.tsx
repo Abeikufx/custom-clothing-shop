@@ -16,10 +16,13 @@ import { HomeRecentlyViewed } from "@/app/components/home-recently-viewed";
 import { RecommendedProducts } from "@/app/components/recommended-products";
 import { loadCatalogProducts, type CatalogProduct } from "@/lib/catalog";
 import { DisplayPrice } from "@/app/components/display-price";
+import { supabase } from "@/lib/supabase";
+import { DEFAULT_HOMEPAGE_SECTIONS, normalizeHomepageSections, sectionVisible, type HomepageSection } from "@/lib/homepage";
 
 export default function Home() {
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sections, setSections] = useState<HomepageSection[]>(DEFAULT_HOMEPAGE_SECTIONS);
 
   useEffect(() => {
     let active = true;
@@ -28,6 +31,9 @@ export default function Home() {
         setProducts(rows);
         setLoading(false);
       }
+    });
+    void supabase.rpc("public_homepage_sections").then(({ data }) => {
+      if (active && data) setSections(normalizeHomepageSections(data));
     });
     return () => {
       active = false;
@@ -64,6 +70,7 @@ export default function Home() {
       <StorefrontHeader />
 
       <main className="min-h-screen text-[#0c2430]">
+        {sectionVisible(sections, "hero") && (
         <HeroVideoBanner
           posterSrc="/hero/campaign.PNG"
           title="MARS & CO."
@@ -71,7 +78,9 @@ export default function Home() {
           ctaLabel="Shop Collection"
           ctaHref="/collection"
         />
+        )}
 
+        {sectionVisible(sections, "trust") && (
         <div className="border-b border-[#0d6e8a]/10 bg-[#e5f6f2] px-4 py-2.5 text-[#0f6b5c]">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] font-semibold sm:justify-between sm:text-xs">
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
@@ -86,8 +95,9 @@ export default function Home() {
             </a>
           </div>
         </div>
+        )}
 
-        {featured && (
+        {sectionVisible(sections, "featured") && featured && (
           <FeaturedProductSpotlight
             title={featured.name}
             subtitle="Featured spotlight"
@@ -102,8 +112,8 @@ export default function Home() {
           />
         )}
 
-        <CategoryShowcaseSection />
-        <OccasionShowcaseSection />
+        {sectionVisible(sections, "categories") && <CategoryShowcaseSection />}
+        {sectionVisible(sections, "occasions") && <OccasionShowcaseSection />}
 
         {loading ? (
           <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
@@ -118,9 +128,9 @@ export default function Home() {
           </section>
         ) : (
           <>
-            <NewArrivalsSection products={arrivalProducts} limit={8} title="New Arrivals" viewAllHref="/collection" />
-            <BestSellersSection products={arrivalProducts} limit={4} title="Best Sellers" viewAllHref="/collection?sort=popularity" />
-            <NewArrivalsSection
+            {sectionVisible(sections, "arrivals") && <NewArrivalsSection products={arrivalProducts} limit={8} title="New Arrivals" viewAllHref="/collection" />}
+            {sectionVisible(sections, "bestsellers") && <BestSellersSection products={arrivalProducts} limit={4} title="Best Sellers" viewAllHref="/collection?sort=popularity" />}
+            {sectionVisible(sections, "trending") && <NewArrivalsSection
               products={trendingFallback.map((product) => ({
                 id: product.id,
                 name: product.name,
@@ -132,8 +142,8 @@ export default function Home() {
               limit={4}
               title="Trending now"
               viewAllHref="/collection?sort=popularity"
-            />
-            <NewArrivalsSection
+            />}
+            {sectionVisible(sections, "editors") && <NewArrivalsSection
               products={editorsFallback.map((product) => ({
                 id: product.id,
                 name: product.name,
@@ -145,13 +155,14 @@ export default function Home() {
               limit={4}
               title="Editor's picks"
               viewAllHref="/collection"
-            />
+            />}
           </>
         )}
 
-        <HomeRecentlyViewed />
-        <RecommendedProducts />
+        {sectionVisible(sections, "recently") && <HomeRecentlyViewed />}
+        {sectionVisible(sections, "recommended") && <RecommendedProducts />}
 
+        {sectionVisible(sections, "story") && (
         <section id="story" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
             <div>
@@ -182,9 +193,10 @@ export default function Home() {
             </div>
           </div>
         </section>
+        )}
 
-        <StorefrontFaqSection />
-        <NewsletterSignupSection />
+        {sectionVisible(sections, "faq") && <StorefrontFaqSection />}
+        {sectionVisible(sections, "newsletter") && <NewsletterSignupSection />}
       </main>
 
       <StorefrontFooter />

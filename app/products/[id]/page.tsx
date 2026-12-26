@@ -13,6 +13,10 @@ import { SizeGuideModal } from "@/app/components/size-guide-modal";
 import { NotifyMeForm } from "@/app/components/notify-me-form";
 import { CompleteTheLook } from "@/app/components/complete-the-look";
 import { DisplayPrice } from "@/app/components/display-price";
+import { FitPredictorModal } from "@/app/components/fit-predictor-modal";
+import { PageSkeleton } from "@/app/components/skeleton";
+import { trackFunnel } from "@/lib/funnel";
+import { lowStockLabel } from "@/lib/low-stock";
 import { supabase } from "@/lib/supabase";
 import { isUuid } from "@/lib/ids";
 import { toUserFacingError } from "@/lib/user-facing-error";
@@ -50,8 +54,8 @@ export default function ProductDetailsPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#eef6f9] p-8 text-[#0c2430]">
-          Loading product...
+        <main className="min-h-screen bg-[#eef6f9] text-[#0c2430]">
+          <PageSkeleton label="Loading product" />
         </main>
       }
     >
@@ -85,6 +89,7 @@ function ProductDetailsContent() {
   const [zoomed, setZoomed] = useState(false);
   const [mediaMode, setMediaMode] = useState<"gallery" | "video" | "spin">("gallery");
   const [reviewPhoto, setReviewPhoto] = useState<File | null>(null);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const deliveryEstimate = "1–2 business days in Accra, 3–7 business days in other Ghana regions";
 
   useEffect(() => {
@@ -102,7 +107,10 @@ function ProductDetailsContent() {
       }
 
       const { product: data, error: productError } = await loadCatalogProduct(id);
-      if (data) rememberRecentlyViewed(id);
+      if (data) {
+        rememberRecentlyViewed(id);
+        void trackFunnel("product_view", { productId: id });
+      }
 
       const [
         {
@@ -335,6 +343,12 @@ function ProductDetailsContent() {
 
     saveShoppingBag([...bagItems, item]);
     setNotice(`${product.name}, size ${selectedSize}, added to your bag.`);
+    void trackFunnel("add_to_cart", { productId: product.id });
+  }
+
+  function buyNow() {
+    addToBag();
+    if (product && isClothingSize(selectedSize)) router.push("/checkout");
   }
 
   async function toggleWishlist() {
@@ -421,7 +435,20 @@ function ProductDetailsContent() {
                   <button type="button" onClick={() => setMediaMode("spin")} className={`rounded-full px-3 py-1 text-xs ${mediaMode === "spin" ? "bg-[#062033] text-white" : "bg-white"}`}>360° view</button>
                 ) : null}
               </div>
-              <div className="overflow-hidden rounded-[1.75rem] bg-[#d7eef4] ring-1 ring-black/5">
+              <div
+                className="overflow-hidden rounded-[1.75rem] bg-[#d7eef4] ring-1 ring-black/5"
+                onTouchStart={(event) => setTouchStartX(event.changedTouches[0]?.clientX ?? null)}
+                onTouchEnd={(event) => {
+                  if (touchStartX == null) return;
+                  const delta = (event.changedTouches[0]?.clientX ?? touchStartX) - touchStartX;
+                  if (Math.abs(delta) < 40 || galleryImages.length < 2) return;
+                  const current = galleryImages.indexOf(activeImage);
+                  const next = delta < 0
+                    ? galleryImages[(current + 1) % galleryImages.length]
+                    : galleryImages[(current - 1 + galleryImages.length) % galleryImages.length];
+                  setSelectedImageUrl(next);
+                }}
+              >
                 {mediaMode === "video" && product.video_url ? (
                   <video src={product.video_url} controls className="aspect-[4/5] w-full object-cover" />
                 ) : mediaMode === "spin" && product.view_360_url ? (
@@ -526,7 +553,10 @@ function ProductDetailsContent() {
                   <p className="text-sm font-medium text-neutral-900">
                     Choose your size
                   </p>
-                  <SizeGuideModal />
+                  <div className="flex items-center gap-3">
+                    <FitPredictorModal onPick={(size) => setSelectedSize(size)} />
+                    <SizeGuideModal />
+                  </div>
                 </div>
                 <div
                   role="group"
@@ -555,6 +585,7 @@ function ProductDetailsContent() {
                       >
                         {size}
                         {stock !== null ? ` · ${stock} left` : ""}
+                        {lowStockLabel(product, size) ? " · low" : ""}
                       </button>
                     );
                   })}
@@ -633,8 +664,8 @@ function ProductDetailsContent() {
 
         {/* Sticky mobile purchase bar */}
         {!loading && product && (
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-[#eef6f9]/95 px-4 py-3 backdrop-blur-md md:hidden">
-            <div className="mx-auto flex max-w-6xl items-center gap-3">
+          <div className="fixed inset-x-0 bottom-14 z-30 border-t border-black/10 bg-[#eef6f9]/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden">
+            <div className="mx-auto flex max-w-6xl items-center gap-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-neutral-950">
                   {product.name}
@@ -650,9 +681,17 @@ function ProductDetailsContent() {
                 type="button"
                 onClick={addToBag}
                 disabled={!isClothingSize(selectedSize)}
-                className="shrink-0 rounded-full bg-[#0d6e8a] px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
+                className="shrink-0 rounded-full bg-[#0d6e8a] px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
               >
                 Add to bag
+              </button>
+              <button
+                type="button"
+                onClick={buyNow}
+                disabled={!isClothingSize(selectedSize)}
+                className="shrink-0 rounded-full bg-[#062033] px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
+              >
+                Buy now
               </button>
             </div>
           </div>

@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { inferOccasion, type CatalogProduct } from "@/lib/catalog";
 import { DisplayPrice } from "@/app/components/display-price";
+import { supabase } from "@/lib/supabase";
 
 export function CompareDrawer({
   products,
@@ -10,6 +12,33 @@ export function CompareDrawer({
   products: CatalogProduct[];
   onClose: () => void;
 }) {
+  const [ratings, setRatings] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const ids = products.map((product) => product.id);
+    if (!ids.length) return;
+    void supabase
+      .from("product_reviews")
+      .select("product_id, rating")
+      .in("product_id", ids)
+      .then(({ data }) => {
+        const grouped = new Map<string, number[]>();
+        for (const row of data ?? []) {
+          const list = grouped.get(row.product_id) ?? [];
+          list.push(Number(row.rating));
+          grouped.set(row.product_id, list);
+        }
+        const next: Record<string, string> = {};
+        for (const id of ids) {
+          const values = grouped.get(id) ?? [];
+          next[id] = values.length
+            ? (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1)
+            : "New";
+        }
+        setRatings(next);
+      });
+  }, [products]);
+
   if (products.length === 0) return null;
 
   return (
@@ -32,7 +61,7 @@ export function CompareDrawer({
                 <div className="flex justify-between gap-2"><dt>Fabric</dt><dd>{product.fabric || product.material || "Studio cotton"}</dd></div>
                 <div className="flex justify-between gap-2"><dt>Occasion</dt><dd>{inferOccasion(product)}</dd></div>
                 <div className="flex justify-between gap-2"><dt>Sizes</dt><dd>S–2XL</dd></div>
-                <div className="flex justify-between gap-2"><dt>Rating</dt><dd>{product.popularity ? `${Math.min(5, 3 + (product.popularity % 20) / 10).toFixed(1)}` : "New"}</dd></div>
+                <div className="flex justify-between gap-2"><dt>Rating</dt><dd>{ratings[product.id] ?? "…"}</dd></div>
               </dl>
             </article>
           ))}

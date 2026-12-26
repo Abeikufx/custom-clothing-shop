@@ -12,6 +12,8 @@ import {
 } from "@/lib/shopping-bag";
 import { isSizeAvailable, stockForSize, type CatalogProduct } from "@/lib/catalog";
 import { openMiniCart } from "@/lib/mini-cart";
+import { DisplayPrice } from "@/app/components/display-price";
+import { lowStockLabel } from "@/lib/low-stock";
 
 export function QuickViewModal({
   product,
@@ -59,7 +61,10 @@ export function QuickViewModal({
               {product.category}
             </p>
             <h2 className="mt-2 font-serif text-3xl">{product.name}</h2>
-            <p className="mt-3">{formatPriceGhs(Number(product.price))}</p>
+            <p className="mt-3"><DisplayPrice amount={Number(product.price)} /></p>
+            {lowStockLabel(product, size) && (
+              <p className="mt-1 text-xs text-[#0d5ea8]">{lowStockLabel(product, size)}</p>
+            )}
             <p className="mt-4 text-sm leading-6 text-[#4d6a78]">
               {product.description?.trim() ||
                 "A MARS & CO. piece made for everyday wear."}

@@ -17,6 +17,9 @@ type Order = {
   delivery_carrier?: string | null; tracking_number?: string | null;
   customer_name: string | null; phone: string | null; address: string | null; city: string | null; region: string | null;
   delivery_notes: string | null; order_items: Item[];
+  rider_name?: string | null; rider_phone?: string | null; rider_eta_start?: string | null; rider_eta_end?: string | null;
+  fulfilment_method?: string | null; split_shipment?: boolean | null;
+  delivery_slot_date?: string | null; delivery_slot_window?: string | null;
 };
 
 const STEPS = ["pending", "processing", "ready", "shipped", "delivered"];
@@ -116,6 +119,27 @@ export function OrderDetails() {
             </ol>
           )}
           {order.tracking_number && <p className="mt-3 text-sm">Tracking: {order.delivery_carrier} {order.tracking_number}</p>}
+          {order.rider_name && (
+            <div className="mt-4 rounded-2xl bg-white p-4 text-sm">
+              <p className="font-medium">Live rider</p>
+              <p>{order.rider_name}{order.rider_phone ? ` · ${order.rider_phone}` : ""}</p>
+              {(order.rider_eta_start || order.rider_eta_end) && (
+                <p className="mt-1 text-[#3a5d78]">
+                  ETA {order.rider_eta_start ? new Date(order.rider_eta_start).toLocaleString() : "soon"}
+                  {order.rider_eta_end ? ` – ${new Date(order.rider_eta_end).toLocaleString()}` : ""}
+                </p>
+              )}
+            </div>
+          )}
+          {order.fulfilment_method === "pickup" && (
+            <p className="mt-3 text-sm">Studio self-pickup · GHS 0</p>
+          )}
+          {order.split_shipment && (
+            <p className="mt-3 text-sm">This order ships in two tracks: ready-to-wear and custom.</p>
+          )}
+          {order.delivery_slot_date && (
+            <p className="mt-2 text-sm">Preferred slot: {order.delivery_slot_date} · {order.delivery_slot_window}</p>
+          )}
           {order.status === "pending" && order.payment_status !== "paid" && (
             <button type="button" onClick={() => void pay()} disabled={paying} className="mt-4 rounded-full bg-[#0d5ea8] px-6 py-3 text-sm text-white disabled:opacity-60">
               {paying ? "Starting payment..." : "Pay now"}
