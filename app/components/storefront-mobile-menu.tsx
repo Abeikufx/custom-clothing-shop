@@ -39,7 +39,7 @@ export default function StorefrontMobileMenu({
         aria-controls="storefront-mobile-menu"
         aria-label={isOpen ? "Close menu" : "Open menu"}
         onClick={() => setIsOpen((open) => !open)}
-        className="rounded-full border border-[#29251f]/25 px-4 py-2 text-sm transition hover:bg-[#29251f] hover:text-white"
+        className="rounded-full border border-[#7ec4f0]/45 px-4 py-2 text-sm text-white transition hover:bg-[#1a73c7]"
       >
         {isOpen ? "Close" : "Menu"}
       </button>
@@ -48,37 +48,37 @@ export default function StorefrontMobileMenu({
         id="storefront-mobile-menu"
         aria-label="Mobile navigation"
         onClick={closeMenu}
-        className={`absolute right-0 top-full z-50 mt-3 w-64 rounded-2xl border border-[#29251f]/10 bg-[#f7f3eb] p-3 text-[#29251f] shadow-lg ${
+        className={`absolute right-0 top-full z-50 mt-3 w-64 rounded-2xl border border-[#7ec4f0]/30 bg-[#072a4a] p-3 text-[#d6ebf8] shadow-lg ${
           isOpen ? "block" : "hidden"
         }`}
       >
         <Link
           href="/collection"
-          className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#e8dfd1]"
+          className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#0d5ea8]"
         >
           Collection
         </Link>
         <Link
           href="/artist-merch"
-          className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#e8dfd1]"
+          className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#0d5ea8]"
         >
           Artist Merch
         </Link>
         <Link
           href="/footballers"
-          className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#e8dfd1]"
+          className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#0d5ea8]"
         >
           Footballers
         </Link>
         <Link
           href="/custom-order"
-          className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#e8dfd1]"
+          className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#0d5ea8]"
         >
           Custom Orders
         </Link>
         <Link
           href="/#story"
-          className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#e8dfd1]"
+          className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#0d5ea8]"
         >
           Our approach
         </Link>
@@ -88,7 +88,7 @@ export default function StorefrontMobileMenu({
         <Link
           href="/bag"
           aria-label={`Shopping bag with ${bagItemCount} items`}
-          className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#e8dfd1]"
+          className="block rounded-lg px-3 py-2 text-sm transition hover:bg-[#0d5ea8]"
         >
           Bag ({bagItemCount})
         </Link>

@@ -356,7 +356,7 @@ export default function CheckoutPage() {
 
   if (loading || !bagLoaded) {
     return (
-      <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+      <main className="min-h-screen bg-[#d7eefb] p-8 text-[#06243d]">
         Loading checkout...
       </main>
     );
@@ -365,18 +365,18 @@ export default function CheckoutPage() {
   return (
     <>
       <StorefrontHeader showSearch={false} />
-      <main className="min-h-screen bg-[#f7f3eb] px-4 py-8 text-[#29251f] sm:px-6 lg:px-8">
+      <main className="sea-page min-h-screen px-4 py-8 text-[#06243d] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 flex items-center justify-between">
-          <p className="text-sm text-stone-600">Secure checkout</p>
+          <p className="text-sm text-[#2f5270]">Secure checkout</p>
           <Link href="/bag" className="text-sm underline underline-offset-4">
             Back to bag
           </Link>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
-          <section className="rounded-3xl bg-white p-6 sm:p-8">
-            <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
+          <section className="rounded-3xl bg-[#e8f4fc] p-6 sm:p-8">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#0d5ea8]">
               Checkout
             </p>
             <h1 className="mt-2 font-serif text-4xl">Delivery details</h1>
@@ -388,7 +388,7 @@ export default function CheckoutPage() {
             )}
 
             {savedOrderId ? (
-              <div className="mt-8 rounded-2xl bg-[#eee8dd] p-6">
+              <div className="mt-8 rounded-2xl bg-[#d4ebf8] p-6">
                 <p className="text-sm leading-6">
                   Your order has been saved. Retry payment to continue without
                   creating another order.
@@ -397,7 +397,7 @@ export default function CheckoutPage() {
                   type="button"
                   onClick={() => void retrySavedOrder()}
                   disabled={placingOrder}
-                  className="mt-5 rounded-full bg-[#343d30] px-6 py-3 text-sm text-white disabled:opacity-60"
+                  className="mt-5 rounded-full bg-[#0d5ea8] px-6 py-3 text-sm text-white disabled:opacity-60"
                 >
                   {placingOrder ? "Starting payment..." : "Retry payment"}
                 </button>
@@ -412,10 +412,10 @@ export default function CheckoutPage() {
               </div>
             ) : items.length === 0 ? (
               <div className="mt-8">
-                <p className="text-stone-600">Your bag is empty.</p>
+                <p className="text-[#2f5270]">Your bag is empty.</p>
                 <Link
                   href="/"
-                  className="mt-5 inline-block rounded-full bg-[#343d30] px-6 py-3 text-sm text-white"
+                  className="mt-5 inline-block rounded-full bg-[#0d5ea8] px-6 py-3 text-sm text-white"
                 >
                   Browse products
                 </Link>
@@ -520,7 +520,7 @@ export default function CheckoutPage() {
                 <button
                   type="submit"
                   disabled={placingOrder}
-                  className="w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm text-white disabled:opacity-60"
+                  className="w-full rounded-full bg-[#0d5ea8] px-6 py-3.5 text-sm text-white disabled:opacity-60"
                 >
                   {placingOrder ? "Starting payment..." : "Pay with Paystack"}
                 </button>
@@ -528,7 +528,7 @@ export default function CheckoutPage() {
             )}
           </section>
 
-          <aside className="h-fit rounded-3xl bg-[#343d30] p-6 text-white">
+          <aside className="h-fit rounded-3xl bg-[#0d5ea8] p-6 text-white">
             <h2 className="font-serif text-2xl">Order summary</h2>
 
             <ul className="mt-5 divide-y divide-white/15">
@@ -556,9 +556,9 @@ export default function CheckoutPage() {
                     onChange={(e) => setDiscountInput(e.target.value)}
                     placeholder="Discount code"
                     aria-label="Discount code"
-                    className="min-w-0 flex-1 rounded-full bg-white px-4 py-2 text-sm text-[#29251f]"
+                    className="min-w-0 flex-1 rounded-full bg-[#e8f4fc] px-4 py-2 text-sm text-[#06243d]"
                   />
-                  <button type="button" onClick={() => void applyCode()} className="rounded-full bg-[#f7f3eb] px-4 py-2 text-sm font-medium text-[#29251f]">
+                  <button type="button" onClick={() => void applyCode()} className="rounded-full bg-[#d7eefb] px-4 py-2 text-sm font-medium text-[#06243d]">
                     Apply
                   </button>
                 </div>
@@ -598,7 +598,7 @@ export default function CheckoutPage() {
             </div>
 
             <p className="mt-3 text-xs leading-5 text-white/65">
-              The final total is calculated using current store prices. <Link href="/delivery-returns" target="_blank" className="mt-4 block rounded-full bg-[#f7f3eb] px-4 py-3 text-center text-sm font-medium text-[#29251f]">Delivery &amp; Returns &rarr;</Link>
+              The final total is calculated using current store prices. <Link href="/delivery-returns" target="_blank" className="mt-4 block rounded-full bg-[#d7eefb] px-4 py-3 text-center text-sm font-medium text-[#06243d]">Delivery &amp; Returns &rarr;</Link>
             </p>
           </aside>
         </div>

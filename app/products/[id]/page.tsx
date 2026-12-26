@@ -43,7 +43,7 @@ export default function ProductDetailsPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+        <main className="min-h-screen bg-[#d7eefb] p-8 text-[#06243d]">
           Loading product...
         </main>
       }
@@ -335,32 +335,32 @@ function ProductDetailsContent() {
   return (
     <>
       <StorefrontHeader />
-      <main className="min-h-screen bg-[#f7f3eb] pb-24 text-[#29251f] md:pb-0">
+      <main className="sea-page min-h-screen pb-24 text-[#06243d] md:pb-0">
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
         <Link
           href="/collection"
-          className="text-sm underline decoration-[#b6a58d] underline-offset-4"
+          className="text-sm underline decoration-[#5b8fb3] underline-offset-4"
         >
           Back to the collection
         </Link>
 
         {loading ? (
-          <p className="mt-10 text-sm text-stone-600">Loading product...</p>
+          <p className="mt-10 text-sm text-[#2f5270]">Loading product...</p>
         ) : error ? (
           <p className="mt-8 rounded-xl bg-red-50 p-4 text-sm text-red-700">
             {error}
           </p>
         ) : !product ? (
-          <section className="mt-10 rounded-2xl bg-white p-8">
+          <section className="mt-10 rounded-2xl bg-[#e8f4fc] p-8">
             <h1 className="font-serif text-3xl">Product not found</h1>
-            <p className="mt-3 text-sm text-stone-600">
+            <p className="mt-3 text-sm text-[#2f5270]">
               This item may have been removed or is no longer available.
             </p>
           </section>
         ) : (
           <section className="mt-8 grid gap-10 md:grid-cols-2 md:items-start md:gap-16">
             <div className="md:sticky md:top-24">
-              <div className="overflow-hidden rounded-[1.75rem] bg-[#e8dfd1] ring-1 ring-black/5">
+              <div className="overflow-hidden rounded-[1.75rem] bg-[#c5e3f5] ring-1 ring-black/5">
                 {activeImage ? (
                   <img
                     src={activeImage}
@@ -368,7 +368,7 @@ function ProductDetailsContent() {
                     className="aspect-[4/5] w-full object-cover"
                   />
                 ) : (
-                  <div className="flex aspect-[4/5] items-center justify-center text-sm text-stone-500">
+                  <div className="flex aspect-[4/5] items-center justify-center text-sm text-[#3a5d78]">
                     Image coming soon
                   </div>
                 )}
@@ -384,7 +384,7 @@ function ProductDetailsContent() {
                       aria-pressed={activeImage === image}
                       className={`shrink-0 overflow-hidden rounded-xl border-2 transition ${
                         activeImage === image
-                          ? "border-[#343d30]"
+                          ? "border-[#0d5ea8]"
                           : "border-transparent opacity-80 hover:opacity-100"
                       }`}
                     >
@@ -400,7 +400,7 @@ function ProductDetailsContent() {
             </div>
 
             <div className="py-2 md:py-8">
-              <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#0d5ea8]">
                 {product.category}
               </p>
               <h1 className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">
@@ -426,7 +426,7 @@ function ProductDetailsContent() {
                   {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
                 </span>
               </a>
-              <div className="mt-6 border-y border-[#29251f]/10 py-6 text-sm leading-7 text-[#6b655c]">
+              <div className="mt-6 border-y border-[#06243d]/10 py-6 text-sm leading-7 text-[#2f5270]">
                 {product.description?.trim() || (
                   <p>
                     A thoughtfully made piece designed for comfort, personal
@@ -457,8 +457,8 @@ function ProductDetailsContent() {
                         }}
                         className={`min-w-[3.25rem] rounded-full px-4 py-2.5 text-sm font-medium transition ${
                           active
-                            ? "bg-[#141712] text-white"
-                            : "border border-[#29251f]/20 bg-white text-[#29251f] hover:bg-[#ebe6dc]"
+                            ? "bg-[#072a4a] text-white"
+                            : "border border-[#06243d]/20 bg-[#e8f4fc] text-[#06243d] hover:bg-[#c5e3f5]"
                         }`}
                       >
                         {size}
@@ -467,7 +467,7 @@ function ProductDetailsContent() {
                   })}
                 </div>
                 {!isClothingSize(selectedSize) && (
-                  <p className="mt-2 text-xs text-[#806d53]">
+                  <p className="mt-2 text-xs text-[#0d5ea8]">
                     Select a size to continue
                   </p>
                 )}
@@ -479,7 +479,7 @@ function ProductDetailsContent() {
                   type="button"
                   onClick={addToBag}
                   disabled={!isClothingSize(selectedSize)}
-                  className="w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#252c22] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-full bg-[#0d5ea8] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#0a4a86] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Add to bag — {formatPriceGhs(Number(product.price))}
                 </button>
@@ -488,7 +488,7 @@ function ProductDetailsContent() {
                   type="button"
                   onClick={() => void toggleWishlist()}
                   disabled={wishlistSaving}
-                  className="w-full rounded-full border border-[#29251f]/25 px-6 py-3.5 text-sm transition hover:bg-white disabled:opacity-60"
+                  className="w-full rounded-full border border-[#06243d]/25 px-6 py-3.5 text-sm transition hover:bg-[#e8f4fc] disabled:opacity-60"
                 >
                   {wishlistSaving
                     ? "Saving..."
@@ -499,7 +499,7 @@ function ProductDetailsContent() {
               </div>
 
               {notice && (
-                <p role="status" className="mt-4 text-sm text-[#343d30]">
+                <p role="status" className="mt-4 text-sm text-[#0d5ea8]">
                   {notice}{" "}
                   <Link href="/bag" className="underline underline-offset-4">
                     View bag
@@ -507,7 +507,7 @@ function ProductDetailsContent() {
                 </p>
               )}
 
-              <p className="mt-6 text-xs leading-5 text-stone-500">
+              <p className="mt-6 text-xs leading-5 text-[#3a5d78]">
                 Need a custom fit or have a question?{" "}
                 <a
                   href="mailto:skifx33@gmail.com"
@@ -523,13 +523,13 @@ function ProductDetailsContent() {
 
         {/* Sticky mobile purchase bar */}
         {!loading && product && (
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-[#f7f3eb]/95 px-4 py-3 backdrop-blur-md md:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#7ec4f0]/30 bg-[#072a4a]/95 px-4 py-3 text-white backdrop-blur-md md:hidden">
             <div className="mx-auto flex max-w-6xl items-center gap-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-neutral-950">
+                <p className="truncate text-sm font-medium text-white">
                   {product.name}
                 </p>
-                <p className="text-xs text-stone-600">
+                <p className="text-xs text-[#d6ebf8]">
                   {formatPriceGhs(Number(product.price))}
                   {isClothingSize(selectedSize)
                     ? ` · Size ${selectedSize}`
@@ -540,7 +540,7 @@ function ProductDetailsContent() {
                 type="button"
                 onClick={addToBag}
                 disabled={!isClothingSize(selectedSize)}
-                className="shrink-0 rounded-full bg-[#343d30] px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
+                className="shrink-0 rounded-full bg-[#0d5ea8] px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
               >
                 Add to bag
               </button>
@@ -551,11 +551,11 @@ function ProductDetailsContent() {
         {!loading && product && (
           <section
             id="reviews"
-            className="mt-16 border-t border-[#29251f]/10 pt-10"
+            className="mt-16 border-t border-[#06243d]/10 pt-10"
           >
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#0d5ea8]">
                   Customer feedback
                 </p>
                 <h2 className="mt-2 font-serif text-3xl sm:text-4xl">
@@ -568,10 +568,10 @@ function ProductDetailsContent() {
                     reviews.reduce((sum, review) => sum + review.rating, 0) /
                     reviews.length
                   ).toFixed(1)}
-                  <span className="ml-2 text-amber-600" aria-label="stars">
+                  <span className="ml-2 text-[#c9845a]" aria-label="stars">
                     ★
                   </span>
-                  <span className="ml-2 text-sm text-stone-500">
+                  <span className="ml-2 text-sm text-[#3a5d78]">
                     ({reviews.length})
                   </span>
                 </p>
@@ -581,20 +581,20 @@ function ProductDetailsContent() {
             <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.7fr)]">
               <div className="space-y-4">
                 {reviewLoading ? (
-                  <p className="text-sm text-stone-600">Loading reviews...</p>
+                  <p className="text-sm text-[#2f5270]">Loading reviews...</p>
                 ) : reviewError && reviews.length === 0 ? (
                   <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
                     {reviewError}
                   </p>
                 ) : reviews.length === 0 ? (
-                  <p className="rounded-2xl bg-white p-6 text-sm text-stone-600">
+                  <p className="rounded-2xl bg-[#e8f4fc] p-6 text-sm text-[#2f5270]">
                     No reviews yet. Be the first to share what you think.
                   </p>
                 ) : (
                   reviews.map((review) => (
                     <article
                       key={review.id}
-                      className="rounded-2xl bg-white p-5"
+                      className="rounded-2xl bg-[#e8f4fc] p-5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="font-medium">{review.display_name}</h3>
@@ -603,7 +603,7 @@ function ProductDetailsContent() {
                       <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#625b50]">
                         {review.comment}
                       </p>
-                      <p className="mt-3 text-xs text-stone-500">
+                      <p className="mt-3 text-xs text-[#3a5d78]">
                         {new Date(review.updated_at).toLocaleDateString()}
                         {reviewWasEdited(review.created_at, review.updated_at)
                           ? " · Edited"
@@ -614,7 +614,7 @@ function ProductDetailsContent() {
                 )}
               </div>
 
-              <div className="h-fit rounded-2xl bg-white p-6">
+              <div className="h-fit rounded-2xl bg-[#e8f4fc] p-6">
                 <h3 className="font-serif text-2xl">
                   {reviews.some((review) => review.user_id === reviewUserId)
                     ? "Edit your review"
@@ -637,8 +637,8 @@ function ProductDetailsContent() {
                             onClick={() => setReviewRating(rating)}
                             className={`text-3xl ${
                               rating <= reviewRating
-                                ? "text-amber-500"
-                                : "text-stone-300"
+                                ? "text-[#c9845a]"
+                                : "text-[#8fb6d4]"
                             }`}
                             aria-label={`${rating} star${rating === 1 ? "" : "s"}`}
                             aria-pressed={reviewRating === rating}
@@ -660,7 +660,7 @@ function ProductDetailsContent() {
                         className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
                         placeholder="Share your experience with this item"
                       />
-                      <span className="mt-1 block text-right text-xs text-stone-500">
+                      <span className="mt-1 block text-right text-xs text-[#3a5d78]">
                         {reviewComment.length}/1000
                       </span>
                     </label>
@@ -678,7 +678,7 @@ function ProductDetailsContent() {
                     <button
                       type="submit"
                       disabled={reviewSaving}
-                      className="w-full rounded-full bg-[#343d30] px-5 py-3 text-sm text-white disabled:opacity-60"
+                      className="w-full rounded-full bg-[#0d5ea8] px-5 py-3 text-sm text-white disabled:opacity-60"
                     >
                       {reviewSaving
                         ? reviews.some((review) => review.user_id === reviewUserId)
@@ -688,25 +688,25 @@ function ProductDetailsContent() {
                           ? "Update review"
                           : "Publish review"}
                     </button>
-                    <p className="text-xs text-stone-500">
+                    <p className="text-xs text-[#3a5d78]">
                       Reviews are published immediately. You can edit your
                       review later.
                     </p>
                   </form>
                 ) : reviewUserId ? (
-                  <p className="mt-4 text-sm leading-6 text-stone-600">
+                  <p className="mt-4 text-sm leading-6 text-[#2f5270]">
                     {reviewEligibilityError
                       ? `Could not confirm your purchase: ${reviewEligibilityError}`
                       : "Only customers with a paid order for this product can leave a review."}
                   </p>
                 ) : (
                   <div className="mt-4">
-                    <p className="text-sm leading-6 text-stone-600">
+                    <p className="text-sm leading-6 text-[#2f5270]">
                       Sign in to rate this product and leave a comment.
                     </p>
                     <Link
                       href="/account"
-                      className="mt-4 inline-block rounded-full bg-[#343d30] px-5 py-3 text-sm text-white"
+                      className="mt-4 inline-block rounded-full bg-[#0d5ea8] px-5 py-3 text-sm text-white"
                     >
                       Sign in
                     </Link>

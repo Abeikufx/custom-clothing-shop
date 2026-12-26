@@ -64,9 +64,9 @@ function PaymentVerifyContent() {
   return (
     <>
       <StorefrontHeader showSearch={false} />
-    <main className="min-h-screen bg-[#f7f3eb] px-6 py-12 text-[#29251f]">
-      <section className="mx-auto max-w-xl rounded-3xl bg-white p-8 text-center sm:p-12">
-        <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
+    <main className="sea-page min-h-screen px-6 py-12 text-[#06243d]">
+      <section className="mx-auto max-w-xl rounded-3xl bg-[#e8f4fc] p-8 text-center sm:p-12">
+        <p className="text-xs uppercase tracking-[0.2em] text-[#0d5ea8]">
           Payment status
         </p>
         <h1 className="mt-3 font-serif text-4xl">
@@ -80,12 +80,12 @@ function PaymentVerifyContent() {
                 ? "Payment successful"
                 : "Payment not complete"}
         </h1>
-        <p className="mt-4 text-sm text-stone-600">
+        <p className="mt-4 text-sm text-[#2f5270]">
           {reference ? message : "Payment reference not found."}
         </p>
 
         {reference && (
-          <p className="mt-4 break-all font-mono text-xs text-stone-500">
+          <p className="mt-4 break-all font-mono text-xs text-[#3a5d78]">
             Reference: {reference}
           </p>
         )}
@@ -102,7 +102,7 @@ function PaymentVerifyContent() {
           )}
           <Link
             href="/dashboard"
-            className="rounded-full bg-[#343d30] px-6 py-3 text-sm text-white"
+            className="rounded-full bg-[#0d5ea8] px-6 py-3 text-sm text-white"
           >
             Go to your account
           </Link>
@@ -126,7 +126,7 @@ export default function PaymentVerifyPage() {
       fallback={
         <>
           <StorefrontHeader showSearch={false} />
-          <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+          <main className="sea-page min-h-screen p-8 text-[#06243d]">
             Loading payment status...
           </main>
           <StorefrontFooter />

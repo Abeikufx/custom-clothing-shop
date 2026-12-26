@@ -133,26 +133,26 @@ export default function BagPage() {
   return (
     <>
       <StorefrontHeader showSearch={false} />
-      <main className="min-h-screen bg-[#f7f3eb] px-4 py-8 text-[#29251f] sm:px-6 lg:px-8">
+      <main className="sea-page min-h-screen px-4 py-8 text-[#06243d] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <div className="flex items-end justify-between gap-4">
           <h1 className="font-serif text-4xl sm:text-5xl">Your bag</h1>
           <Link
             href="/collection"
-            className="shrink-0 rounded-full border border-black/20 px-5 py-2 text-sm transition hover:bg-[#ebe6dc]"
+            className="shrink-0 rounded-full border border-black/20 px-5 py-2 text-sm transition hover:bg-[#c5e3f5]"
           >
             Continue shopping
           </Link>
         </div>
 
         {!loaded ? (
-          <p className="mt-12 text-stone-600">Loading your bag...</p>
+          <p className="mt-12 text-[#2f5270]">Loading your bag...</p>
         ) : uniqueItems.length === 0 ? (
-          <div className="mt-12 rounded-3xl border border-black/10 bg-white p-10 text-center">
+          <div className="mt-12 rounded-3xl border border-black/10 bg-[#e8f4fc] p-10 text-center">
             <p className="text-lg">Your bag is empty.</p>
             <Link
               href="/"
-              className="mt-6 inline-block rounded-full bg-[#1c1917] px-6 py-3 text-sm text-white"
+              className="mt-6 inline-block rounded-full bg-[#072a4a] px-6 py-3 text-sm text-white"
             >
               Browse collections
             </Link>
@@ -163,7 +163,7 @@ export default function BagPage() {
               {uniqueItems.map((item) => (
                 <article
                   key={getBagItemKey(item)}
-                  className="flex gap-4 rounded-2xl border border-black/10 bg-white p-4"
+                  className="flex gap-4 rounded-2xl border border-black/10 bg-[#e8f4fc] p-4"
                 >
                   {item.image && (
                     <img
@@ -175,7 +175,7 @@ export default function BagPage() {
 
                   <div className="flex flex-1 flex-col justify-between">
                     <div>
-                      <p className="text-xs uppercase tracking-[0.18em] text-stone-500">
+                      <p className="text-xs uppercase tracking-[0.18em] text-[#3a5d78]">
                         {item.category || "MARS & CO."}
                       </p>
                       <h2 className="mt-1 text-lg font-medium">{item.name}</h2>
@@ -186,7 +186,7 @@ export default function BagPage() {
                           value={item.size || ""}
                           onChange={(e) => changeSize(item, e.target.value)}
                           aria-label={"Size for " + item.name}
-                          className="rounded-full border border-black/15 bg-white px-3 py-1"
+                          className="rounded-full border border-black/15 bg-[#e8f4fc] px-3 py-1"
                         >
                           <option value="" disabled>Choose</option>
                           {["S", "M", "L", "XL", "2XL"].map((s) => (
@@ -241,7 +241,7 @@ export default function BagPage() {
               ))}
             </section>
 
-            <aside className="h-fit rounded-2xl bg-[#1c1917] p-6 text-white">
+            <aside className="h-fit rounded-2xl bg-[#072a4a] p-6 text-white">
               <h2 className="font-serif text-2xl">Order summary</h2>
               <div className="mt-6 flex justify-between border-t border-white/20 pt-5">
                 <span>Subtotal</span>
@@ -252,7 +252,7 @@ export default function BagPage() {
               </p>
               <Link
   href="/checkout"
-  className="mt-6 block w-full rounded-full bg-white px-5 py-3 text-center text-sm font-medium text-[#1c1917]"
+  className="mt-6 block w-full rounded-full bg-[#e8f4fc] px-5 py-3 text-center text-sm font-medium text-[#072a4a]"
 >
   Proceed to checkout
 </Link>
@@ -265,7 +265,7 @@ export default function BagPage() {
             <h2 className="font-serif text-2xl">Saved for later</h2>
             <ul className="mt-4 space-y-3">
               {savedItems.map((item) => (
-                <li key={getBagItemKey(item)} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 text-sm">
+                <li key={getBagItemKey(item)} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#e8f4fc] p-4 text-sm">
                   <span>
                     {item.name} (size {item.size || "not selected"}) — {formatPriceGhs(getPrice(item))}
                   </span>
