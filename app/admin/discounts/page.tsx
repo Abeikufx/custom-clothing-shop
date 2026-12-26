@@ -1,0 +1,107 @@
+﻿"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { supabase } from "@/lib/supabase";
+
+type Code = {
+  code: string;
+  kind: "percent" | "fixed";
+  value: number;
+  expires_at: string | null;
+  max_uses: number | null;
+  active: boolean;
+};
+
+const field = "rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm";
+
+export default function DiscountsPage() {
+  const [codes, setCodes] = useState<Code[]>([]);
+  const [message, setMessage] = useState("");
+
+  async function load() {
+    const { data, error } = await supabase
+      .from("discount_codes")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) setMessage(error.message);
+    else setCodes(data as Code[]);
+  }
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  async function create(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const expiry = String(data.get("expiry") || "");
+
+    const { error } = await supabase.from("discount_codes").insert({
+      code: String(data.get("code")).trim().toUpperCase(),
+      kind: String(data.get("kind")),
+      value: Number(data.get("value")),
+      expires_at: expiry ? expiry + "T23:59:59Z" : null,
+      max_uses: Number(data.get("maxUses")) || null,
+    });
+
+    if (error) return setMessage(error.message);
+    form.reset();
+    setMessage("Code created.");
+    await load();
+  }
+
+  async function toggle(item: Code) {
+    const { error } = await supabase
+      .from("discount_codes")
+      .update({ active: !item.active })
+      .eq("code", item.code);
+    if (error) return setMessage(error.message);
+    await load();
+  }
+
+  return (
+    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f]">
+      <div className="mx-auto max-w-3xl">
+        <h1 className="font-serif text-4xl">Discount codes</h1>
+
+        <form onSubmit={create} className="mt-6 grid gap-4 rounded-2xl bg-white p-6 sm:grid-cols-2">
+          <input name="code" required placeholder="Code, e.g. WELCOME10" className={field} />
+          <select name="kind" className={field}>
+            <option value="percent">Percentage off (%)</option>
+            <option value="fixed">Fixed amount off (GHS)</option>
+          </select>
+          <input name="value" required type="number" min="0.01" step="0.01" placeholder="Amount, e.g. 10" className={field} />
+          <input name="maxUses" type="number" min="1" step="1" placeholder="Max uses (optional)" className={field} />
+          <label className="text-sm">
+            Expiry date (optional)
+            <input name="expiry" type="date" className={field + " mt-1 block w-full"} />
+          </label>
+          <button type="submit" className="self-end rounded-full bg-[#343d30] px-6 py-3 text-sm text-white">
+            Create code
+          </button>
+        </form>
+
+        {message && <p className="mt-4 text-sm">{message}</p>}
+
+        <ul className="mt-6 space-y-3">
+          {codes.map((c) => (
+            <li key={c.code} className="flex items-center justify-between gap-4 rounded-2xl bg-white p-5">
+              <div>
+                <p className="font-mono font-semibold">{c.code}</p>
+                <p className="text-sm text-stone-600">
+                  {c.kind === "percent" ? c.value + "% off" : "GHS " + Number(c.value).toFixed(2) + " off"}
+                  {c.max_uses ? " | max " + c.max_uses + " uses" : ""}
+                  {c.expires_at ? " | until " + c.expires_at.slice(0, 10) : ""}
+                </p>
+              </div>
+              <button type="button" onClick={() => void toggle(c)} className="rounded-full border border-black/20 px-4 py-2 text-sm">
+                {c.active ? "Switch off" : "Switch on"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </main>
+  );
+}
