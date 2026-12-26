@@ -1,413 +1,222 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { ReorderButton } from "./reorder-button";
-import { OrderProgress, ProfileName } from "./account-extras";
 
-type OrderItem = {
-  product_id: string | null;
-  product_name: string;
-  unit_price: number;
-  quantity: number;
-  size: string | null;
-};
-
+type Item = { product_id: string | null; product_name: string; unit_price: number; quantity: number; size?: string | null };
 type Order = {
-  id: string;
-  status: string;
-  total: number;
-  created_at: string;
-  customer_name: string | null;
-  phone: string | null;
-  address: string | null;
-  city: string | null;
-  region: string | null;
-  delivery_notes: string | null;
-  order_items: OrderItem[];
+  id: string; status: string; payment_status: string; total: number; created_at: string;
+  customer_name: string | null; phone: string | null; address: string | null; city: string | null; region: string | null;
+  delivery_notes: string | null; order_items: Item[];
 };
+type Wish = { id: string; products: { id: string; name: string; price: number; image_url: string | null } | null };
 
-type WishlistItem = {
-  id: string;
-  product_id: string;
-  products: {
-    id: string;
-    name: string;
-    category: string;
-    price: number;
-    image_url: string | null;
-  } | null;
-};
+const STEPS = ["pending", "processing", "ready", "shipped", "delivered"];
+const pill = "rounded-full px-4 py-2 text-xs capitalize transition active:scale-95 ";
+const chip = (on: boolean) => pill + (on ? "bg-[#343d30] text-white" : "bg-white hover:bg-[#eee8dd]");
 
 export default function CustomerDashboard() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
+  const [wishes, setWishes] = useState<Wish[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [tab, setTab] = useState("orders");
+  const [filter, setFilter] = useState("all");
+  const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState("");
+  const [name, setName] = useState("");
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     let active = true;
-
-    async function loadDashboard() {
-      const {
-        data: { user: signedInUser },
-        error: authError,
-      } = await supabase.auth.getUser();
-
+    async function load() {
+      const { data: { user: me } } = await supabase.auth.getUser();
       if (!active) return;
-
-      if (authError || !signedInUser) {
-        router.replace("/account");
-        return;
-      }
-
-      setUser(signedInUser);
-
-      const { data, error: ordersError } = await supabase
-        .from("orders")
-        .select(
-          "id, status, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_id, product_name, unit_price, quantity, size)"
-        )
-        .eq("user_id", signedInUser.id)
-        .order("created_at", { ascending: false });
-
+      if (!me) return router.replace("/account");
+      const [o, w] = await Promise.all([
+        supabase.from("orders").select("*, order_items(*)").eq("user_id", me.id).order("created_at", { ascending: false }),
+        supabase.from("wishlist_items").select("id, products(id, name, price, image_url)").eq("user_id", me.id),
+      ]);
       if (!active) return;
-
-      if (ordersError) {
-        setError(ordersError.message);
-      } else {
-        setOrders((data ?? []) as Order[]);
-      }
-
-      const { data: wishlistData, error: wishlistError } = await supabase
-        .from("wishlist_items")
-        .select(
-          "id, product_id, products(id, name, category, price, image_url)"
-        )
-        .eq("user_id", signedInUser.id)
-        .order("created_at", { ascending: false });
-
-      if (!active) return;
-
-      if (wishlistError) {
-        setError(wishlistError.message);
-      } else {
-        setWishlistItems((wishlistData ?? []) as unknown as WishlistItem[]);
-      }
-
+      setUser(me);
+      setName(me.user_metadata?.name || me.email?.split("@")[0] || "Customer");
+      setOrders((o.data ?? []) as unknown as Order[]);
+      setWishes((w.data ?? []) as unknown as Wish[]);
+      setMessage(o.error?.message || w.error?.message || "");
       setLoading(false);
     }
-
-    void loadDashboard();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") {
-        router.replace("/account");
-      }
-    });
-
-    return () => {
-      active = false;
-      subscription.unsubscribe();
-    };
+    void load();
+    return () => { active = false; };
   }, [router]);
 
   async function signOut() {
-    setError("");
-
-    const { error: signOutError } = await supabase.auth.signOut();
-
-    if (signOutError) {
-      setError(signOutError.message);
-      return;
-    }
-
+    const { error } = await supabase.auth.signOut();
+    if (error) return setMessage(error.message);
     router.replace("/account");
   }
 
-  async function removeWishlistItem(wishlistId: string) {
-    setError("");
+  async function saveName(e: FormEvent) {
+    e.preventDefault();
+    if (!name.trim()) return setMessage("Enter your name.");
+    const { data, error } = await supabase.auth.updateUser({ data: { name: name.trim() } });
+    if (error) return setMessage(error.message);
+    setUser(data.user);
+    setMessage("Name saved.");
+  }
 
-    const { error: removeError } = await supabase
-      .from("wishlist_items")
-      .delete()
-      .eq("id", wishlistId);
+  async function removeWish(id: string) {
+    const { error } = await supabase.from("wishlist_items").delete().eq("id", id);
+    if (error) return setMessage(error.message);
+    setWishes((list) => list.filter((w) => w.id !== id));
+  }
 
-    if (removeError) {
-      setError(removeError.message);
-      return;
+  async function copy(id: string) {
+    try {
+      await navigator.clipboard.writeText(id);
+      setMessage("Order number copied.");
+    } catch {
+      setMessage("Could not copy.");
     }
-
-    setWishlistItems((current) =>
-      current.filter((item) => item.id !== wishlistId)
-    );
   }
 
   if (loading) {
-    return (
-      <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
-        Loading your account...
-      </main>
-    );
+    return <main className="min-h-screen animate-pulse bg-[#f7f3eb] p-8 text-[#29251f]">Loading your account...</main>;
   }
 
-  const name =
-    user?.user_metadata?.name ||
-    user?.email?.split("@")[0] ||
-    "Customer";
+  const shown = orders.filter(
+    (o) =>
+      (filter === "all" || o.status === filter) &&
+      (o.id + " " + o.order_items.map((i) => i.product_name).join(" ")).toLowerCase().includes(query.trim().toLowerCase())
+  );
+  const cards = [
+    { key: "orders", label: "Orders", value: orders.length },
+    { key: "wishlist", label: "Wishlist", value: wishes.length },
+    { key: "profile", label: "Profile", value: "Edit" },
+  ];
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f] sm:px-10">
-      <div className="mx-auto max-w-6xl">
+    <main className="min-h-screen bg-[#f7f3eb] px-5 py-8 text-[#29251f]">
+      <div className="mx-auto max-w-4xl">
         <header className="flex items-center justify-between border-b border-black/10 pb-5">
-          <Link href="/" className="font-serif text-2xl">
-            MARS &amp; CO.
-          </Link>
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            className="text-sm underline"
-          >
-            Sign out
-          </button>
+          <Link href="/" className="font-serif text-2xl">MARS &amp; CO.</Link>
+          <div className="flex gap-4 text-sm underline">
+            <Link href="/bag">Bag</Link>
+            <button type="button" onClick={() => void signOut()}>Sign out</button>
+          </div>
         </header>
 
-        <p className="mt-10 text-xs uppercase tracking-[0.2em] text-[#806d53]">
-          Your account
-        </p>
-        <h1 className="mt-2 font-serif text-4xl sm:text-5xl">
-          Welcome, {name}
-        </h1>
-        <p className="mt-3 text-stone-600">{user?.email}</p>
+        <h1 className="mt-8 font-serif text-4xl">Welcome, {user?.user_metadata?.name || user?.email?.split("@")[0]}</h1>
 
-        {error && (
-          <p className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-            {error}
-          </p>
-        )}
-
-        <section className="mt-10 grid gap-5 md:grid-cols-3">
-          <article className="rounded-2xl bg-white p-6">
-            <p className="text-sm text-stone-500">Orders</p>
-            <p className="mt-3 font-serif text-3xl">{orders.length}</p>
-            <p className="mt-2 text-sm text-stone-600">
-              {orders.length === 1 ? "One saved order" : "Saved orders"}
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-6">
-            <p className="text-sm text-stone-500">Wishlist</p>
-            <p className="mt-3 font-serif text-3xl">{wishlistItems.length}</p>
-            <p className="mt-2 text-sm text-stone-600">
-              Saved favourite products
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-6">
-            <p className="text-sm text-stone-500">Shopping bag</p>
-            <p className="mt-3 font-serif text-2xl">Ready when you are</p>
-            <Link
-              href="/bag"
-              className="mt-3 inline-block text-sm underline underline-offset-4"
-            >
-              View your bag
-            </Link>
-          </article>
-        </section>
-
-        <nav className="mt-8 flex gap-2" aria-label="Account sections">
-          {["orders", "wishlist", "profile"].map((t) => (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={tab === t}
-              onClick={() => setTab(t)}
-              className={"rounded-full px-5 py-2 text-sm capitalize " + (tab === t ? "bg-[#343d30] text-white" : "bg-white")}
-            >
-              {t}
+        <div className="mt-6 grid grid-cols-3 gap-3">
+          {cards.map((c) => (
+            <button key={c.key} type="button" aria-pressed={tab === c.key} onClick={() => { setTab(c.key); setMessage(""); }}
+              className={"rounded-2xl p-4 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md " + (tab === c.key ? "bg-[#343d30] text-white" : "bg-white")}>
+              <span className="block text-xs">{c.label}</span>
+              <span className="mt-2 block font-serif text-2xl">{c.value}</span>
             </button>
           ))}
-        </nav>
+        </div>
 
-        {tab === "wishlist" && (
-        <section className="mt-8 rounded-2xl bg-white p-6 sm:p-8">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="font-serif text-2xl">Your wishlist</h2>
-            <Link
-              href="/collection"
-              className="text-sm underline underline-offset-4"
-            >
-              Browse products
-            </Link>
-          </div>
-
-          {wishlistItems.length === 0 ? (
-            <p className="mt-5 text-sm text-stone-600">
-              You have not saved any products yet.
-            </p>
-          ) : (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {wishlistItems.map((item) => (
-                <article
-                  key={item.id}
-                  className="overflow-hidden rounded-2xl border border-black/10"
-                >
-                  {item.products ? (
-                    <Link
-                      href={`/products/${item.products.id}`}
-                      className="block bg-[#eee8dd]"
-                    >
-                      {item.products.image_url ? (
-                        <img
-                          src={item.products.image_url}
-                          alt={item.products.name}
-                          className="h-52 w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-52 items-center justify-center text-sm text-stone-500">
-                          Image coming soon
-                        </div>
-                      )}
-                    </Link>
-                  ) : (
-                    <div className="flex h-52 items-center justify-center bg-[#eee8dd] px-4 text-center text-sm text-stone-500">
-                      This product is no longer available.
-                    </div>
-                  )}
-                  <div className="p-4">
-                    {item.products && (
-                      <>
-                        <p className="text-xs uppercase tracking-wide text-[#806d53]">
-                          {item.products.category}
-                        </p>
-                        <h3 className="mt-1 font-serif text-xl">
-                          <Link href={`/products/${item.products.id}`}>
-                            {item.products.name}
-                          </Link>
-                        </h3>
-                        <p className="mt-2 text-sm">
-                          GHS {Number(item.products.price).toFixed(2)}
-                        </p>
-                      </>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => void removeWishlistItem(item.id)}
-                      className="mt-4 text-sm underline underline-offset-4"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-
-        )}
+        {message && <p role="status" className="mt-4 rounded-xl bg-white p-3 text-sm">{message}</p>}
 
         {tab === "orders" && (
-        <section className="mt-8 rounded-2xl bg-white p-6 sm:p-8">
-          <h2 className="font-serif text-2xl">Your recent orders</h2>
-
-          {orders.length === 0 ? (
-            <div className="mt-5">
-              <p className="text-sm text-stone-600">
-                You have not placed an order yet.
-              </p>
-              <Link
-                href="/"
-                className="mt-5 inline-block rounded-full bg-[#343d30] px-6 py-3 text-sm text-white"
-              >
-                Continue shopping
-              </Link>
-            </div>
-          ) : (
-            <div className="mt-6 space-y-5">
-              {orders.map((order) => (
-                <article
-                  key={order.id}
-                  className="rounded-2xl border border-black/10 p-5"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs uppercase tracking-[0.16em] text-[#806d53]">
-                        Order
-                      </p>
-                      <p className="mt-1 break-all font-mono text-xs text-stone-600">
-                        {order.id}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="rounded-full bg-[#eee8dd] px-3 py-1 text-xs capitalize">
-                        {order.status}
-                      </p>
-                      <p className="mt-2 font-medium">
-                        GHS {Number(order.total).toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <p className="mt-3 text-xs text-stone-500">
-                    {new Date(order.created_at).toLocaleString()}
-                  </p>
-                  <OrderProgress status={order.status} />
-
-                  <div className="mt-4 rounded-xl bg-[#f7f3eb] p-4 text-sm">
-                    <p className="font-medium">Delivery details</p>
-                    <p className="mt-2">
-                      {order.customer_name || "Name not provided"}
-                    </p>
-                    <p>{order.phone || "Phone not provided"}</p>
-                    <p>{order.address || "Address not provided"}</p>
-                    <p>
-                      {[order.city, order.region].filter(Boolean).join(", ") ||
-                        "Location not provided"}
-                    </p>
-                    {order.delivery_notes && (
-                      <p className="mt-2 text-stone-600">
-                        Notes: {order.delivery_notes}
-                      </p>
-                    )}
-                  </div>
-
-                  <ul className="mt-4 divide-y divide-black/10">
-                    {order.order_items.map((item, index) => (
-                      <li
-                        key={`${order.id}-${index}`}
-                        className="flex justify-between gap-4 py-3 text-sm"
-                      >
-                        <span>
-                          {item.quantity} × {item.product_name}{item.size ? ` · Size ${item.size}` : ""}
-                        </span>
-                        <span>
-                          GHS{" "}
-                          {(
-                            Number(item.unit_price) *
-                            Number(item.quantity)
-                          ).toFixed(2)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <ReorderButton order={order} />
-                </article>
+          <section className="mt-6 space-y-4">
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search your orders..." aria-label="Search orders"
+              className="w-full rounded-full border border-black/15 bg-white px-5 py-3 text-sm" />
+            <div className="flex flex-wrap gap-2">
+              {["all", ...STEPS, "cancelled"].map((s) => (
+                <button key={s} type="button" onClick={() => setFilter(s)} className={chip(filter === s)}>{s}</button>
               ))}
             </div>
-          )}
-        </section>
+            {shown.length === 0 && (
+              <p className="rounded-2xl bg-white p-6 text-sm">No orders here. <Link href="/collection" className="underline">Browse the collection</Link></p>
+            )}
+            {shown.map((order) => {
+              const open = openId === order.id;
+              const step = STEPS.indexOf(order.status);
+              return (
+                <article key={order.id} className="rounded-2xl bg-white p-5 shadow-sm">
+                  <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? "" : order.id)} className="flex w-full items-center justify-between gap-3 text-left">
+                    <span>
+                      <span className="block font-medium">{order.order_items.map((i) => i.product_name).join(", ") || "Order"}</span>
+                      <span className="text-xs text-stone-500">{new Date(order.created_at).toLocaleDateString()} &middot; <span className="capitalize">{order.status}</span></span>
+                    </span>
+                    <span className="shrink-0 text-right text-sm">
+                      GHS {Number(order.total).toFixed(2)}
+                      <span className="block text-xs underline">{open ? "Hide" : "View"}</span>
+                    </span>
+                  </button>
+
+                  {order.status !== "cancelled" && (
+                    <div className="mt-4 grid grid-cols-5 gap-1">
+                      {STEPS.map((s, i) => (
+                        <div key={s} className="text-center">
+                          <div className={"h-2 rounded-full transition-all duration-700 " + (i <= step ? "bg-[#343d30]" : "bg-[#e8dfd1]")} />
+                          <span className={"text-[10px] capitalize " + (i === step ? "font-semibold" : "text-stone-400")}>{s}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {open && (
+                    <div className="mt-4 border-t border-black/10 pt-4 text-sm">
+                      <ul className="space-y-2">
+                        {order.order_items.map((i, n) => (
+                          <li key={n} className="flex justify-between gap-3">
+                            <span>{i.quantity} &times; {i.product_name}{i.size ? " (" + i.size + ")" : ""}</span>
+                            <span>GHS {(Number(i.unit_price) * i.quantity).toFixed(2)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-4 rounded-xl bg-[#f7f3eb] p-4">
+                        <p>{order.customer_name}</p>
+                        <p>{order.phone}</p>
+                        <p>{[order.address, order.city, order.region].filter(Boolean).join(", ")}</p>
+                        <p className="mt-2 whitespace-pre-line">{order.delivery_notes}</p>
+                        <p className="mt-2 capitalize">Payment: {order.payment_status}</p>
+                      </div>
+                      <button type="button" onClick={() => void copy(order.id)} className="mt-3 text-xs underline">Copy order number</button>
+                      <ReorderButton order={order} />
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </section>
+        )}
+
+        {tab === "wishlist" && (
+          <section className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {wishes.length === 0 && <p className="col-span-full text-sm">Nothing saved yet.</p>}
+            {wishes.map((w) => (
+              <article key={w.id} className="rounded-2xl bg-white p-3 shadow-sm transition hover:-translate-y-1">
+                {w.products ? (
+                  <Link href={"/products/" + w.products.id}>
+                    <img src={w.products.image_url || "/dress.svg"} alt={w.products.name} className="h-40 w-full rounded-xl object-cover" />
+                    <p className="mt-2 text-sm">{w.products.name}</p>
+                    <p className="text-sm font-medium">GHS {Number(w.products.price).toFixed(2)}</p>
+                  </Link>
+                ) : <p className="text-sm">No longer available.</p>}
+                <button type="button" onClick={() => void removeWish(w.id)} className="mt-2 text-xs underline">Remove</button>
+              </article>
+            ))}
+          </section>
         )}
 
         {tab === "profile" && (
-          <ProfileName current={name} email={user?.email} onSaved={setUser} />
+          <form onSubmit={saveName} className="mt-6 rounded-2xl bg-white p-6">
+            <p className="text-sm text-stone-600">{user?.email}</p>
+            <label className="mt-4 block text-sm">
+              Your name
+              <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className="mt-2 block w-full rounded-xl border border-stone-300 px-4 py-3" />
+            </label>
+            <button type="submit" className="mt-4 rounded-full bg-[#343d30] px-6 py-3 text-sm text-white transition active:scale-95">Save name</button>
+          </form>
         )}
       </div>
     </main>
