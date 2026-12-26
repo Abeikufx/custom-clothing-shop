@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { supabase } from "@/lib/supabase";
 import { useEffect, useMemo, useState } from "react";
 
 interface SubscriberRow {
@@ -29,7 +30,7 @@ export default function AdminNewsletterPage() {
       try {
         const res = await fetch("/api/newsletter", {
           cache: "no-store",
-          headers: token ? { "x-admin-token": token } : {},
+          headers: { Authorization: `Bearer ${(await supabase.auth.getSession()).data.session?.access_token ?? ""}` },
         });
         const data = await res.json().catch(() => null);
         if (!res.ok) {
