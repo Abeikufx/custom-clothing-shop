@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { formatPriceGhs } from "@/lib/format-price";
+import { shippingMessage, SHIPPING_MILESTONES } from "@/lib/shipping";
+import { logAdminAction } from "@/lib/audit";
 import { downloadCsv, toCsv } from "@/lib/csv";
 
 type OrderItem = {
@@ -153,8 +155,49 @@ export default function AdminOrdersPage() {
       )
     );
 
+    await logAdminAction("update_order_status", "orders", orderId, { status });
     setNotice("Order status updated.");
     setSavingId("");
+  }
+
+  async function assignRider(order: Order, form: HTMLFormElement) {
+    const data = new FormData(form);
+    const riderName = String(data.get("riderName") || "").trim();
+    const riderPhone = String(data.get("riderPhone") || "").trim();
+    const etaStart = String(data.get("etaStart") || "");
+    const etaEnd = String(data.get("etaEnd") || "");
+    const { error: riderError } = await supabase.from("orders").update({
+      rider_name: riderName,
+      rider_phone: riderPhone,
+      rider_eta_start: etaStart || null,
+      rider_eta_end: etaEnd || null,
+    }).eq("id", order.id);
+    if (riderError) {
+      setError(riderError.message);
+      return;
+    }
+    await logAdminAction("assign_rider", "orders", order.id, { riderName });
+    setNotice("Rider assigned.");
+  }
+
+  async function sendShippingUpdate(order: Order, milestone: string) {
+    const message = shippingMessage({
+      customerName: order.customer_name,
+      orderId: order.id,
+      milestone,
+    });
+    await supabase.from("shipping_update_events").insert({
+      order_id: order.id,
+      milestone,
+      message,
+      sent_via: "whatsapp",
+    });
+    await logAdminAction("shipping_update", "orders", order.id, { milestone });
+    window.open(
+      `https://wa.me/${(order.phone || "").replace(/\D/g, "")}?text=${encodeURIComponent(message)}`,
+      "_blank",
+      "noopener"
+    );
   }
 
   async function approveBankTransfer(orderId: string) {
@@ -329,6 +372,31 @@ export default function AdminOrdersPage() {
                         Notes: {order.delivery_notes}
                       </p>
                     )}
+                    <form
+                      className="mt-3 grid gap-2"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        void assignRider(order, event.currentTarget);
+                      }}
+                    >
+                      <input name="riderName" placeholder="Rider name" className="rounded-xl border px-3 py-2 text-sm" />
+                      <input name="riderPhone" placeholder="Rider phone" className="rounded-xl border px-3 py-2 text-sm" />
+                      <input name="etaStart" type="datetime-local" className="rounded-xl border px-3 py-2 text-sm" />
+                      <input name="etaEnd" type="datetime-local" className="rounded-xl border px-3 py-2 text-sm" />
+                      <button type="submit" className="rounded-full bg-[#0d5ea8] px-4 py-2 text-xs text-white">Assign Accra rider</button>
+                    </form>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {SHIPPING_MILESTONES.map((milestone) => (
+                        <button
+                          key={milestone.id}
+                          type="button"
+                          onClick={() => void sendShippingUpdate(order, milestone.id)}
+                          className="rounded-full border px-3 py-1 text-xs"
+                        >
+                          WhatsApp {milestone.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="rounded-xl border border-black/10 p-4">

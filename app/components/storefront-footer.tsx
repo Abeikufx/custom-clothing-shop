@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { CurrencySwitcher } from "@/app/components/currency-switcher";
+import { DataSaverToggle } from "@/app/components/data-saver-toggle";
 
 interface StorefrontFooterProps {
   brandName?: string;
@@ -40,6 +43,8 @@ export function StorefrontFooter({
             <ul className="mt-4 space-y-2.5 text-sm text-white/85">
               <li><Link href="/collection" className="hover:text-[#b7e7f2] hover:underline">All Collection</Link></li>
               <li><Link href="/artist-merch" className="hover:text-[#b7e7f2] hover:underline">Artist Merch</Link></li>
+              <li><Link href="/artists" className="hover:text-[#b7e7f2] hover:underline">Artists</Link></li>
+              <li><Link href="/lookbook" className="hover:text-[#b7e7f2] hover:underline">Lookbook</Link></li>
               <li><Link href="/footballers" className="hover:text-[#b7e7f2] hover:underline">Footballers</Link></li>
               <li><Link href="/custom-order" className="hover:text-[#b7e7f2] hover:underline">Custom Orders</Link></li>
               <li><Link href="/custom-studio" className="hover:text-[#b7e7f2] hover:underline">Custom Studio</Link></li>
@@ -69,11 +74,22 @@ export function StorefrontFooter({
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row">
           <p>© {year} {brandName} All rights reserved.</p>
-          <div className="flex items-center gap-5">
+          <div className="flex max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <CurrencySwitcher />
-            <Link href="/collection" className="hover:text-white">Lookbook</Link>
+            <DataSaverToggle inverted />
+            <Link href="/lookbook" className="hover:text-white">Lookbook</Link>
             <Link href="/custom-order" className="hover:text-[#b7e7f2]">Commissions</Link>
             <Link href="/payment/verify" className="hover:text-white">Verify Payment</Link>
+            <button
+              type="button"
+              className="hover:text-white"
+              onClick={() => {
+                window.localStorage.removeItem("mars-consent-seen");
+                window.dispatchEvent(new Event("mars-consent-seen-change"));
+              }}
+            >
+              Privacy preferences
+            </button>
           </div>
         </div>
       </div>

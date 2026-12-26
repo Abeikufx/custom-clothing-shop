@@ -4,6 +4,24 @@ import {
   PaystackPaymentError,
   verifyAndUpdatePaystackPayment,
 } from "@/lib/paystack-payment";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
+
+async function logWebhook(eventName: string | undefined, reference: string | undefined, payload: unknown, status: "processed" | "failed", errorMessage?: string) {
+  try {
+    const admin = getSupabaseAdmin();
+    await admin.from("webhook_events").insert({
+      provider: "paystack",
+      event_name: eventName ?? null,
+      reference: reference ?? null,
+      payload: payload ?? {},
+      status,
+      error_message: errorMessage ?? null,
+      processed_at: new Date().toISOString(),
+    });
+  } catch {
+    // Logging must not block payment verification.
+  }
+}
 
 type PaystackWebhookEvent = {
   event?: string;
@@ -76,8 +94,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ received: true, ...result }, { status: verify.ok ? 200 : verify.status });
     }
     const result = await verifyAndUpdatePaystackPayment(reference);
+    await logWebhook(event.event, reference, event, "processed");
     return NextResponse.json({ received: true, ...result });
   } catch (error) {
+    await logWebhook(
+      event.event,
+      reference,
+      event,
+      "failed",
+      error instanceof Error ? error.message : "Webhook processing failed."
+    );
     if (error instanceof PaystackPaymentError) {
       return NextResponse.json(
         { error: error.message },

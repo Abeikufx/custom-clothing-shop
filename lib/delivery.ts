@@ -4,6 +4,7 @@ export type DeliveryZoneId =
   | "kumasi"
   | "takoradi"
   | "central"
+  | "pickup"
   | "other";
 
 export type DeliveryZone = {
@@ -61,6 +62,15 @@ export const DELIVERY_ZONES: DeliveryZone[] = [
     minDays: 2,
     maxDays: 4,
     regions: ["Central"],
+  },
+  {
+    id: "pickup",
+    label: "Studio Self-Pickup (GHS 0)",
+    fee: 0,
+    window: "Collect Monday–Saturday, 10:00–18:00 GMT",
+    minDays: 1,
+    maxDays: 2,
+    regions: ["Greater Accra"],
   },
   {
     id: "other",

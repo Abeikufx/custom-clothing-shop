@@ -81,6 +81,11 @@
   --font-serif: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
 }
 
+html,
+body {
+  overflow-x: hidden;
+}
+
 body {
   background:
     radial-gradient(1100px 560px at 6% -10%, rgba(26, 115, 199, 0.38), transparent 58%),
@@ -185,8 +190,7 @@ img {
 
 .sea-wave {
   display: block;
-  width: 110%;
-  margin-left: -5%;
+  width: 100%;
   height: 72px;
 }
 
@@ -217,6 +221,37 @@ img {
   .sea-tide {
     animation: none;
   }
+}
+
+html[data-data-saver="on"] img,
+html[data-data-saver="on"] video {
+  filter: saturate(0.92);
+}
+
+html[data-data-saver="on"] .sea-tide {
+  animation: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.focus\:not-sr-only:focus {
+  position: absolute;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
 }
 
 @media print {

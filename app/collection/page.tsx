@@ -7,6 +7,8 @@ import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { QuickViewModal } from "@/app/components/quick-view-modal";
 import { CompareDrawer } from "@/app/components/compare-drawer";
+import { ProductGridSkeleton } from "@/app/components/skeleton";
+import { lowStockLabel } from "@/lib/low-stock";
 import {
   clothingSizes,
   formatPriceGhs,
@@ -29,7 +31,7 @@ import {
   type ImageSearchProfile,
 } from "@/lib/image-search";
 
-const CATEGORIES = ["All", "Ready to Wear", "Artist Merch", "Footballers", "Custom Orders"];
+const CATEGORIES = ["All", "Ready to Wear", "Graphic Tees", "Artist Merch", "Footballers", "Custom Orders"];
 const COLOURS = ["black", "white", "navy", "blue", "green", "red", "cream", "brown", "grey"];
 
 function CollectionContent() {
@@ -295,7 +297,7 @@ function CollectionContent() {
           </div>
 
           {loading ? (
-            <p className="mt-8 text-sm">Loading collection...</p>
+            <ProductGridSkeleton />
           ) : filteredProducts.length === 0 ? (
             <div className="mt-8 rounded-3xl bg-white p-10 text-center">
               <p className="font-serif text-2xl">
@@ -308,6 +310,9 @@ function CollectionContent() {
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {shownProducts.map((product) => (
                 <div key={product.id} className="space-y-2">
+                  {lowStockLabel(product) && (
+                    <p className="text-[11px] text-[#0d5ea8]">{lowStockLabel(product)}</p>
+                  )}
                   <ProductCard
                     product={product}
                     selectedSize={sizes[product.id] ?? ""}

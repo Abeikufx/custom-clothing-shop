@@ -6,6 +6,8 @@ const STATIC_PATHS = [
   "/",
   "/collection",
   "/artist-merch",
+  "/artists",
+  "/lookbook",
   "/footballers",
   "/custom-order",
   "/custom-studio",
