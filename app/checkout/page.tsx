@@ -74,6 +74,30 @@ export default function CheckoutPage() {
     return total + Number(amount || 0);
   }, 0);
 
+  const [deliveryFee, setDeliveryFee] = useState<number | null>(null);
+  const productIds = items.map((item) => item.productId).filter(Boolean).join(",");
+
+  useEffect(() => {
+    let active = true;
+    setDeliveryFee(null);
+    if (!productIds) return;
+
+    async function loadDeliveryFee() {
+      const { data, error } = await supabase
+        .from("products")
+        .select("delivery_fee")
+        .in("id", productIds.split(","));
+      if (active && !error && data) {
+        setDeliveryFee(Math.max(0, ...data.map((p) => Number(p.delivery_fee))));
+      }
+    }
+
+    void loadDeliveryFee();
+    return () => {
+      active = false;
+    };
+  }, [productIds]);
+
   async function initializePayment(orderId: string) {
     const paymentResponse = await fetch("/api/paystack/initialize", {
       method: "POST",
@@ -444,14 +468,33 @@ export default function CheckoutPage() {
               ))}
             </ul>
 
-            <div className="mt-4 flex justify-between border-t border-white/20 pt-5">
-              <span>Estimated subtotal</span>
-              <strong>GHS {estimatedTotal.toFixed(2)}</strong>
+            <div className="mt-4 space-y-2 border-t border-white/20 pt-5">
+              <div className="flex justify-between text-sm">
+                <span>Subtotal</span>
+                <span>GHS {estimatedTotal.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span>Delivery</span>
+                <span>
+                  {deliveryFee === null
+                    ? "..."
+                    : deliveryFee > 0
+                      ? "GHS " + deliveryFee.toFixed(2)
+                      : "Free"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Total</span>
+                <strong>
+                  {deliveryFee === null
+                    ? "..."
+                    : "GHS " + (estimatedTotal + deliveryFee).toFixed(2)}
+                </strong>
+              </div>
             </div>
 
             <p className="mt-3 text-xs leading-5 text-white/65">
-              The final order total is calculated using current store prices.
-              Delivery charges are not included yet.
+              The final total is calculated using current store prices.
             </p>
           </aside>
         </div>
