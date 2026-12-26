@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
+import { formatPriceGhs } from "@/lib/format-price";
 
 type Product = {
   id: string;
@@ -545,11 +546,11 @@ export default function AdminProductsPage() {
                     </p>
                     <h3 className="mt-1 font-serif text-xl">{product.name}</h3>
                     <p className="mt-1 text-sm">
-                      GHS {Number(product.price).toFixed(2)}{Number(product.discount_percent) > 0 ? ` (${Number(product.discount_percent)}% off GHS ${Number(product.original_price).toFixed(2)})` : ""}
+                      {formatPriceGhs(Number(product.price))}{Number(product.discount_percent) > 0 ? ` (${Number(product.discount_percent)}% off ${formatPriceGhs(Number(product.original_price))})` : ""}
                     </p>
                     <p className="mt-1 text-xs text-stone-500">
                       {Number(product.delivery_fee) > 0
-                        ? `Delivery: GHS ${Number(product.delivery_fee).toFixed(2)}`
+                        ? `Delivery: ${formatPriceGhs(Number(product.delivery_fee))}`
                         : "Free delivery"}
                     </p>
                     <p className="mt-1 text-xs text-stone-500">

@@ -1,6 +1,9 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
+import { formatPriceGhs } from "@/lib/format-price";
+
+export { formatPriceGhs };
 
 export const clothingSizes = ["S", "M", "L", "XL", "2XL"] as const;
 
@@ -40,10 +43,6 @@ export function getBagItemPrice(item: BagItem): number {
     return Number.isFinite(parsed) ? parsed : 0;
   }
   return 0;
-}
-
-export function formatPriceGhs(amount: number): string {
-  return `GHS ${amount.toFixed(2)}`;
 }
 
 function isBagItem(value: unknown): value is BagItem {

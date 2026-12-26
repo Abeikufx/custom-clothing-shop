@@ -27,6 +27,8 @@ export default function CustomOrderPage() {
   const [success, setSuccess] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const artworkUrlRef = useRef("");
+  const formRef = useRef<HTMLFormElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -160,7 +162,8 @@ export default function CustomOrderPage() {
       return;
     }
 
-    const formData = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     const customerName = String(formData.get("customerName") || "").trim();
     const phone = String(formData.get("phone") || "").trim();
     const email = String(formData.get("email") || "").trim();
@@ -245,6 +248,18 @@ export default function CustomOrderPage() {
       setWhatsappUrl(
         `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
       );
+      form.reset();
+      formRef.current?.reset();
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      if (artworkUrlRef.current) {
+        URL.revokeObjectURL(artworkUrlRef.current);
+        artworkUrlRef.current = "";
+      }
+      setArtwork(null);
+      setArtworkUrl("");
+      setPrintText("");
+      setPlacement("Front - centered");
+      setPrintSize("Medium");
     } catch (caughtError) {
       const submissionError =
         caughtError instanceof Error
@@ -308,7 +323,11 @@ export default function CustomOrderPage() {
                 </Link>
               </div>
             ) : (
-              <form onSubmit={submitOrder} className="mt-7 space-y-5">
+              <form
+                ref={formRef}
+                onSubmit={submitOrder}
+                className="mt-7 space-y-5"
+              >
                 {error && (
                   <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
                     {error}
@@ -385,6 +404,7 @@ export default function CustomOrderPage() {
                 <label className="block text-sm">
                   Upload artwork *
                   <input
+                    ref={fileInputRef}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={(event) =>

@@ -8,6 +8,7 @@ import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
 import { ReorderButton } from "./reorder-button";
+import { formatPriceGhs } from "@/lib/format-price";
 
 type Item = { product_id: string | null; product_name: string; unit_price: number; quantity: number; size?: string | null };
 type Order = {
@@ -154,7 +155,7 @@ export default function CustomerDashboard() {
                       <span className="text-xs text-[#3a5d78]">{new Date(order.created_at).toLocaleDateString()} &middot; <span className="capitalize">{order.status}</span></span>
                     </span>
                     <span className="shrink-0 text-right text-sm">
-                      GHS {Number(order.total).toFixed(2)}
+                      {formatPriceGhs(Number(order.total))}
                       <span className="block text-xs underline">{open ? "Hide" : "View"}</span>
                     </span>
                   </button>
@@ -176,7 +177,7 @@ export default function CustomerDashboard() {
                         {order.order_items.map((i, n) => (
                           <li key={n} className="flex justify-between gap-3">
                             <span>{i.quantity} &times; {i.product_name}{i.size ? " (" + i.size + ")" : ""}</span>
-                            <span>GHS {(Number(i.unit_price) * i.quantity).toFixed(2)}</span>
+                            <span>{formatPriceGhs(Number(i.unit_price) * i.quantity)}</span>
                           </li>
                         ))}
                       </ul>
@@ -207,7 +208,7 @@ export default function CustomerDashboard() {
                   <Link href={"/products/" + w.products.id}>
                     <img src={w.products.image_url || "/dress.svg"} alt={w.products.name} className="h-40 w-full rounded-xl object-cover" />
                     <p className="mt-2 text-sm">{w.products.name}</p>
-                    <p className="text-sm font-medium">GHS {Number(w.products.price).toFixed(2)}</p>
+                    <p className="text-sm font-medium">{formatPriceGhs(Number(w.products.price))}</p>
                   </Link>
                 ) : <p className="text-sm">No longer available.</p>}
                 <button type="button" onClick={() => void removeWish(w.id)} className="mt-2 text-xs underline">Remove</button>

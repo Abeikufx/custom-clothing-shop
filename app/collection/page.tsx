@@ -88,8 +88,11 @@ function CollectionContent() {
 
   const [sort, setSort] = useState("newest");
   const [maxPrice, setMaxPrice] = useState("");
-  const filterKey = `${selectedCategory}|${searchTerm}|${sort}|${maxPrice}`;
+  const filterKey = `${selectedCategory}\0${searchTerm}\0${sort}\0${maxPrice}`;
   const [visibleState, setVisibleState] = useState({ key: filterKey, count: 12 });
+  if (visibleState.key !== filterKey) {
+    setVisibleState({ key: filterKey, count: 12 });
+  }
   const visible = visibleState.key === filterKey ? visibleState.count : 12;
 
   const sortedProducts = filteredProducts
@@ -293,7 +296,10 @@ function CollectionContent() {
             <button
               type="button"
               onClick={() =>
-                setVisibleState({ key: filterKey, count: visible + 12 })
+                setVisibleState((current) => ({
+                  key: filterKey,
+                  count: current.count + 12,
+                }))
               }
               className="rounded-full bg-[#0d5ea8] px-6 py-3 text-sm text-white"
             >

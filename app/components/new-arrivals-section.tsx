@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatPriceGhs } from "@/lib/format-price";
 
 export interface ArrivalProduct {
   id: string;
@@ -57,10 +58,9 @@ export function NewArrivalsSection({
       <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
         {items.map((product) => {
           const href = `/products/${product.id}`;
-          const currency = product.currency || "GHS";
           const formattedPrice =
             typeof product.price === "number"
-              ? `${currency} ${product.price.toFixed(2)}`
+              ? formatPriceGhs(product.price)
               : null;
 
           return (

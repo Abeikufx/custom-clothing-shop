@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { formatPriceGhs } from "@/lib/format-price";
 
 type OrderItem = {
   product_name: string;
@@ -263,18 +264,16 @@ export default function AdminOrdersPage() {
                             {item.quantity} × {item.product_name}{item.size ? ` · Size ${item.size}` : ""}
                           </span>
                           <span>
-                            GHS{" "}
-                            {(
-                              Number(item.unit_price) *
-                              Number(item.quantity)
-                            ).toFixed(2)}
+                            {formatPriceGhs(
+                              Number(item.unit_price) * Number(item.quantity)
+                            )}
                           </span>
                         </li>
                       ))}
                     </ul>
                     <div className="mt-3 flex justify-between border-t border-black/10 pt-3 text-sm">
                       <strong>Total</strong>
-                      <strong>GHS {Number(order.total).toFixed(2)}</strong>
+                      <strong>{formatPriceGhs(Number(order.total))}</strong>
                     </div>
                   </div>
                 </div>

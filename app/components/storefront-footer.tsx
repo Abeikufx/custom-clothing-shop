@@ -48,7 +48,7 @@ export function StorefrontFooter({
             </ul>
           </div>
 
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7ec4f0]">
               Client Care
             </p>
@@ -57,18 +57,7 @@ export function StorefrontFooter({
               <li><Link href="/account" className="hover:text-white hover:underline">Account</Link></li>
               <li><Link href="/bag" className="hover:text-white hover:underline">Shopping Bag</Link></li>
               <li><Link href="/checkout" className="hover:text-white hover:underline">Checkout</Link></li>
-            </ul>
-          </div>
-
-          <div className="lg:col-span-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7ec4f0]">
-              Atelier Desk
-            </p>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#d6ebf8]">
-              <li><Link href="/admin" className="hover:text-white hover:underline">Admin Console</Link></li>
-              <li><Link href="/admin/orders" className="hover:text-white hover:underline">Orders Queue</Link></li>
-              <li><Link href="/admin/custom-orders" className="hover:text-white hover:underline">Bespoke Briefs</Link></li>
-              <li><Link href="/admin/products" className="hover:text-white hover:underline">Catalog Manager</Link></li>
+              <li><Link href="/delivery-returns" className="hover:text-white hover:underline">Delivery &amp; Returns</Link></li>
             </ul>
           </div>
         </div>

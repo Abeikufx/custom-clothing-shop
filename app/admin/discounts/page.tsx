@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
+import { formatPriceGhs } from "@/lib/format-price";
 
 type Code = {
   code: string;
@@ -105,7 +106,7 @@ export default function DiscountsPage() {
               <div>
                 <p className="font-mono font-semibold">{c.code}</p>
                 <p className="text-sm text-stone-600">
-                  {c.kind === "percent" ? c.value + "% off" : "GHS " + Number(c.value).toFixed(2) + " off"}
+                  {c.kind === "percent" ? c.value + "% off" : formatPriceGhs(Number(c.value)) + " off"}
                   {c.max_uses ? " | max " + c.max_uses + " uses" : ""}
                   {c.expires_at ? " | until " + c.expires_at.slice(0, 10) : ""}
                 </p>

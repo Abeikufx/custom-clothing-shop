@@ -14,31 +14,24 @@ import {
   type BagItem,
 } from "@/lib/shopping-bag";
 
-const SAVED_ITEMS_KEY = "mars-saved-for-later";
-const savedItemsListeners = new Set<() => void>();
+function readSavedRaw() {
+  try {
+    return window.localStorage.getItem("mars-saved-for-later") ?? "[]";
+  } catch {
+    return "[]";
+  }
+}
 
-function subscribeSavedItems(listener: () => void) {
-  savedItemsListeners.add(listener);
-  window.addEventListener("storage", listener);
+function subscribeSaved(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener("mars-saved-for-later-change", onStoreChange);
   return () => {
-    savedItemsListeners.delete(listener);
-    window.removeEventListener("storage", listener);
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener("mars-saved-for-later-change", onStoreChange);
   };
 }
 
-function getSavedItemsSnapshot() {
-  return window.localStorage.getItem(SAVED_ITEMS_KEY) ?? "[]";
-}
-
-function getSavedItemsServerSnapshot() {
-  return "[]";
-}
-
-function emitSavedItems() {
-  savedItemsListeners.forEach((listener) => listener());
-}
-
-function parseSavedItems(raw: string): BagItem[] {
+function parseSaved(raw: string): BagItem[] {
   try {
     const stored = JSON.parse(raw);
     return Array.isArray(stored) ? stored : [];
@@ -84,19 +77,19 @@ export default function BagPage() {
   }
 
   const savedRaw = useSyncExternalStore(
-    subscribeSavedItems,
-    getSavedItemsSnapshot,
-    getSavedItemsServerSnapshot
+    subscribeSaved,
+    readSavedRaw,
+    () => "[]"
   );
-  const saved = useMemo(() => parseSavedItems(savedRaw), [savedRaw]);
+  const saved = useMemo(() => parseSaved(savedRaw), [savedRaw]);
 
   function storeSaved(next: BagItem[]) {
     try {
       window.localStorage.setItem("mars-saved-for-later", JSON.stringify(next));
+      window.dispatchEvent(new Event("mars-saved-for-later-change"));
     } catch {
       return false;
     }
-    emitSavedItems();
     return true;
   }
 
@@ -252,7 +245,7 @@ export default function BagPage() {
               <h2 className="font-serif text-2xl">Order summary</h2>
               <div className="mt-6 flex justify-between border-t border-white/20 pt-5">
                 <span>Subtotal</span>
-                <strong>GHS {subtotal.toFixed(2)}</strong>
+                <strong>{formatPriceGhs(subtotal)}</strong>
               </div>
               <p className="mt-3 text-xs text-white/65">
                 Delivery and payment charges will be shown at checkout.

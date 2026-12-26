@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { saveShoppingBag, useShoppingBag, type BagItem } from "@/lib/shopping-bag";
+import { formatPriceGhs, saveShoppingBag, useShoppingBag, type BagItem } from "@/lib/shopping-bag";
 import { supabase } from "@/lib/supabase";
 
 type Props = {
@@ -52,7 +52,8 @@ export function ReorderButton({ order }: Props) {
               productId: product.id,
               name: product.name,
               category: product.category || "MARS & CO.",
-              price: "GHS " + Number(product.price).toFixed(2),
+              price: formatPriceGhs(Number(product.price)),
+              priceValue: Number(product.price),
               size: match[2] as BagItem["size"],
               image: product.image_url ?? undefined,
             });
