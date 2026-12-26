@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { AdminSignOut } from "./admin-sign-out";
+import Link from "next/link";
 
 const links = [
   { href: "/admin", label: "Dashboard" },
@@ -24,6 +25,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {link.label}
           </Link>
         ))}
+        <AdminSignOut />
       </nav>
       {children}
     </>
