@@ -1,26 +1,18 @@
 "use client";
-import { StorefrontFooter } from "./components/storefront-footer";
-import { StorefrontFaqSection } from "./components/storefront-faq-section";
-import { AnnouncementBar } from "./components/announcement-bar";
-import { NewsletterSignupSection } from "./components/newsletter-signup-section";
-import { CategoryShowcaseSection } from "./components/category-showcase-section";
-import { FeaturedCollectionsSection } from "./components/featured-collections-section";
-import { EditorialStoriesSection } from "./components/editorial-stories-section";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import DashboardLink from "@/app/components/dashboard-link";
-import StorefrontMobileMenu from "@/app/components/storefront-mobile-menu";
 import {
   saveShoppingBag,
   useShoppingBag,
   type BagItem,
 } from "@/lib/shopping-bag";
 import { supabase } from "@/lib/supabase";
-import { CartIcon } from "@/app/components/CartIcon";
-import { BrandLogo } from "@/app/components/brand-logo";
 import { ProductImage } from "@/app/components/product-image";
-import { BestSellersSection } from "./components/best-sellers-section";
+import { StorefrontFooter } from "./components/storefront-footer";
+import { NewsletterSignupSection } from "./components/newsletter-signup-section";
+
 type FeaturedProduct = {
   id: string;
   name: string;
@@ -28,491 +20,402 @@ type FeaturedProduct = {
   price: number;
   image_url: string | null;
 };
-const SIZES = ["S", "M", "L", "XL", "2XL"] as const;
-type SizeOption = (typeof SIZES)[number];
-const HERO_SLIDES = [
-  {
-    id: 1,
-    badge: "LIVE NOW",
-    title: "Clothes that feel like you.",
-    subtitle: "Thoughtful everyday pieces and custom designs, crafted in Ghana.",
-    ctaText: "Explore the collection",
-    ctaHref: "/collection",
-    bgClass: "bg-[#343d30] text-white",
-    image: "/dress.svg",
-  },
-  {
-    id: 2,
-    badge: "NEW DROP",
-    title: "Artist Merch & Culture.",
-    subtitle: "Limited pieces inspired by the artists and sounds you love.",
-    ctaText: "Shop Artist Merch",
-    ctaHref: "/artist-merch",
-    bgClass: "bg-[#29251f] text-white",
-    image: "/dress.svg",
-  },
-  {
-    id: 3,
-    badge: "MADE FOR YOU",
-    title: "Your Idea. Your Fit.",
-    subtitle: "Start a custom order and let us bring your exact piece to life.",
-    ctaText: "Start a custom order",
-    ctaHref: "/custom-order",
-    bgClass: "bg-[#b46e4d] text-white",
-    image: "/dress.svg",
-  },
-];
+
 const QUICK_CATEGORIES = [
-  { label: "All Pieces", href: "/collection" },
+  { label: "All", href: "/collection" },
   { label: "Artist Merch", href: "/artist-merch" },
   { label: "Footballers", href: "/footballers" },
   { label: "Custom Orders", href: "/custom-order" },
 ];
+
 export default function Home() {
   const router = useRouter();
   const pathname = usePathname();
   const { items: bagItems } = useShoppingBag();
-  const [featuredProducts, setFeaturedProducts] = useState<FeaturedProduct[]>([]);
-  const [featuredLoading, setFeaturedLoading] = useState(true);
+
+  const [products, setProducts] = useState<FeaturedProduct[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const [addedId, setAddedId] = useState<string | null>(null);
-  const [selectedSizes, setSelectedSizes] = useState<Record<string, SizeOption>>({});
+
   const bagCount = bagItems.length;
+
   useEffect(() => {
     let active = true;
-    async function loadFeaturedProducts() {
+    async function loadProducts() {
       const { data } = await supabase
         .from("products")
         .select("id, name, category, price, image_url")
         .eq("is_active", true)
         .order("created_at", { ascending: false })
-        .limit(8);
+        .limit(12);
+
       if (active) {
-        setFeaturedProducts((data ?? []) as FeaturedProduct[]);
-        setFeaturedLoading(false);
+        setProducts((data ?? []) as FeaturedProduct[]);
+        setLoading(false);
       }
     }
-    void loadFeaturedProducts();
+    void loadProducts();
     return () => {
       active = false;
     };
   }, []);
-  useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [isPaused]);
-  const handleSearch = (e: React.FormEvent) => {
+
+  function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = searchQuery.trim();
     router.push(
       trimmed ? `/collection?q=${encodeURIComponent(trimmed)}` : "/collection"
     );
-  };
-  function getSelectedSize(productId: string): SizeOption {
-    return selectedSizes[productId] ?? "M";
   }
-  function handleSelectSize(productId: string, size: SizeOption) {
-    setSelectedSizes((prev) => ({ ...prev, [productId]: size }));
-  }
+
   function handleQuickAdd(product: FeaturedProduct) {
-    const size = getSelectedSize(product.id);
     const newItem: BagItem = {
       productId: product.id,
       name: product.name,
       category: product.category || "MARS & CO.",
       price: `GHS ${Number(product.price).toFixed(2)}`,
-      size,
+      size: "M",
       image: product.image_url ?? undefined,
     };
+
     saveShoppingBag([...bagItems, newItem]);
     setAddedId(product.id);
     window.setTimeout(() => {
       setAddedId((prev) => (prev === product.id ? null : prev));
-    }, 1500);
+    }, 1200);
   }
-  function getProductBagCount(product: FeaturedProduct) {
-    return bagItems.filter(
-      (item) => (item.productId ?? item.name) === product.id
-    ).length;
-  }
-  function handleRemoveFromBag(product: FeaturedProduct) {
-    const size = getSelectedSize(product.id);
-    let index = bagItems.findIndex(
-      (item) =>
-        (item.productId ?? item.name) === product.id &&
-        (item.size ?? "M") === size
-    );
-    if (index === -1) {
-      index = bagItems.findIndex(
-        (item) => (item.productId ?? item.name) === product.id
-      );
-    }
-    if (index === -1) return;
-    saveShoppingBag(bagItems.filter((_, idx) => idx !== index));
-  }
-  const nextSlide = () =>
-    setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-  const prevSlide = () =>
-    setCurrentSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  const slide = HERO_SLIDES[currentSlide];
+
   return (
     <>
-    <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
-      <AnnouncementBar />
-      {/* Top Announcement Bar */}
-      <div className="bg-[#343d30] px-4 py-2 text-center text-xs tracking-wide text-white">
-        Thoughtfully made in Ghana Â· Delivered across Ghana Â· Orders crafted with care
-      </div>
-      {/* Main Header */}
-      <header className="border-b border-[#29251f]/10 bg-[#f7f3eb]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2.5 px-4 py-3 sm:gap-4 sm:px-10 sm:py-4">
-          <div className="flex min-w-0 flex-1 items-center gap-2.5 md:flex-initial">
-            <BrandLogo src="/logo.jpeg" size="lg" showWordmark={false} />
-            {/* Mobile Search Bar (beside the logo) */}
-            <form onSubmit={handleSearch} className="min-w-0 flex-1 md:hidden">
-              <div className="flex items-center gap-1.5 rounded-full border border-[#29251f]/20 bg-white px-3 py-1.5 shadow-sm focus-within:border-[#343d30]">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.8}
-                  stroke="currentColor"
-                  className="h-3.5 w-3.5 shrink-0 text-[#806d53]"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
-                  />
-                </svg>
+      <main className="min-h-screen bg-[#f5f3ef] pb-24 text-[#1f1f1f] md:pb-12">
+        {/* Sticky Top Search Header (Temu-style pill) */}
+        <header className="sticky top-0 z-40 border-b border-black/10 bg-white px-3 py-2.5 shadow-xs sm:px-6">
+          <div className="mx-auto flex max-w-6xl items-center gap-2.5">
+            <Link
+              href="/"
+              className="hidden shrink-0 font-serif text-xl font-semibold tracking-tight sm:block"
+            >
+              MARS &amp; <span className="italic">CO.</span>
+            </Link>
+
+            <form onSubmit={handleSearch} className="flex flex-1 items-center">
+              <div className="flex w-full items-center rounded-full border-2 border-[#1f1f1f] bg-white pl-4 pr-1 py-0.5">
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search..."
+                  placeholder="Search hoodies, artist merch, sets..."
                   aria-label="Search products"
-                  className="w-full min-w-0 bg-transparent text-xs text-[#29251f] placeholder:text-[#806d53]/70 outline-none"
+                  className="w-full min-w-0 bg-transparent py-1.5 text-sm outline-none placeholder:text-stone-400"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label="Clear search"
-                    className="text-[11px] text-[#806d53] hover:text-[#29251f]"
+                    className="px-2 text-xs text-stone-400 hover:text-black"
                   >
-                    âœ•
+                    ✕
                   </button>
                 )}
                 <button
                   type="submit"
-                  className="shrink-0 rounded-full bg-[#343d30] px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-[#252c22]"
+                  aria-label="Submit search"
+                  className="flex h-8 w-11 shrink-0 items-center justify-center rounded-full bg-[#1f1f1f] text-white transition hover:bg-[#343d30]"
                 >
-                  Go
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2.2}
+                    stroke="currentColor"
+                    className="h-4 w-4"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+                    />
+                  </svg>
                 </button>
               </div>
             </form>
-          </div>
-          {/* Desktop Search Bar */}
-          <form
-            onSubmit={handleSearch}
-            className="hidden max-w-xl flex-1 items-center gap-2 md:flex"
-          >
-            <div className="flex w-full items-center rounded-full border border-[#29251f]/20 bg-white px-4 py-1.5 focus-within:border-[#343d30]">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search clothes, artist merch, football styles..."
-                aria-label="Search products"
-                className="w-full bg-transparent text-sm outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                  className="ml-2 text-xs text-[#806d53] hover:text-[#29251f]"
-                >
-                  âœ•
-                </button>
-              )}
-            </div>
-            <button
-              type="submit"
-              className="shrink-0 rounded-full bg-[#343d30] px-5 py-2 text-sm text-white transition hover:bg-[#252c22]"
-            >
-              Search
-            </button>
-          </form>
-          <div className="hidden items-center gap-4 md:flex">
-            <DashboardLink />
-            <CartIcon count={bagCount} />
-          </div>
-          <StorefrontMobileMenu bagItemCount={bagCount} />
-        </div>
-        {/* Category Strip */}
-        <nav
-          aria-label="Quick categories"
-          className="border-t border-[#29251f]/5 bg-[#eee8dd]/70"
-        >
-          <div className="mx-auto flex max-w-7xl items-center gap-2.5 overflow-x-auto px-4 py-2.5 sm:px-10">
-            {QUICK_CATEGORIES.map((cat) => {
-              const isActive = pathname === cat.href;
-              return (
-                <Link
-                  key={cat.href}
-                  href={cat.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition ${
-                    isActive
-                      ? "bg-[#343d30] text-white"
-                      : "bg-white/80 text-[#29251f] hover:bg-[#343d30] hover:text-white"
-                  }`}
-                >
-                  {cat.label}
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
-      </header>
-      {/* Interactive Hero Carousel */}
-      <section className="mx-auto max-w-7xl px-6 pt-6 sm:px-10">
-        <div
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          className={`relative overflow-hidden rounded-[2rem] transition-colors duration-500 ${slide.bgClass}`}
-        >
-          <div className="grid min-h-[360px] items-center gap-8 px-12 py-12 sm:px-16 md:grid-cols-[1.2fr_0.8fr]">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.2em]">
-                <span className="h-2 w-2 rounded-full bg-[#ded3c1]" />
-                {slide.badge}
-              </span>
-              <h1 className="mt-5 font-serif text-4xl leading-tight sm:text-5xl lg:text-6xl">
-                {slide.title}
-              </h1>
-              <p className="mt-4 max-w-md text-sm leading-6 text-white/80 sm:text-base">
-                {slide.subtitle}
-              </p>
+
+            {/* Desktop Right Links */}
+            <div className="hidden items-center gap-4 text-sm font-medium md:flex">
+              <Link href="/dashboard" className="hover:text-[#b46e4d]">
+                You
+              </Link>
               <Link
-                href={slide.ctaHref}
-                className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#f7f3eb] px-6 py-3 text-sm font-medium text-[#29251f] transition hover:bg-white"
+                href="/bag"
+                className="relative inline-flex items-center gap-1.5 rounded-full bg-[#343d30] px-4 py-2 text-xs text-white"
               >
-                {slide.ctaText} â†’
+                Cart
+                {bagCount > 0 && (
+                  <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e67e22] px-1 text-[10px] font-bold">
+                    {bagCount}
+                  </span>
+                )}
               </Link>
             </div>
-            <div className="hidden justify-center md:flex">
-              <ProductImage
-                src={slide.image}
-                alt={slide.title}
-                fallbackSrc="/dress.svg"
-                className="h-72 w-72 rounded-2xl bg-white/10 object-cover p-2 shadow-lg"
-              />
-            </div>
           </div>
-          <button
-            type="button"
-            onClick={prevSlide}
-            aria-label="Previous slide"
-            className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/25 text-lg text-white transition hover:bg-black/50"
-          >
-            â€¹
-          </button>
-          <button
-            type="button"
-            onClick={nextSlide}
-            aria-label="Next slide"
-            className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/25 text-lg text-white transition hover:bg-black/50"
-          >
-            â€º
-          </button>
-          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/20 px-3 py-1.5">
-            {HERO_SLIDES.map((s, idx) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setCurrentSlide(idx)}
-                aria-label={`Go to slide ${idx + 1}`}
-                className={`h-2 rounded-full transition-all ${
-                  idx === currentSlide
-                    ? "w-6 bg-white"
-                    : "w-2 bg-white/50 hover:bg-white/80"
+
+          {/* Quick Category Pills */}
+          <div className="mx-auto mt-2 flex max-w-6xl items-center gap-2 overflow-x-auto pb-0.5">
+            {QUICK_CATEGORIES.map((cat) => (
+              <Link
+                key={cat.href}
+                href={cat.href}
+                className={`shrink-0 rounded-full px-3.5 py-1 text-xs font-medium transition ${
+                  pathname === cat.href
+                    ? "bg-[#1f1f1f] text-white"
+                    : "bg-[#f2eee6] text-[#29251f] hover:bg-[#e5dfd2]"
                 }`}
-              />
+              >
+                {cat.label}
+              </Link>
             ))}
           </div>
-        </div>
-      </section>
-      {/* Fresh From The Studio */}
-      <section className="mx-auto max-w-7xl px-6 py-14 sm:px-10">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-[#806d53]">
-              Just added
-            </p>
-            <h2 className="mt-2 font-serif text-3xl sm:text-4xl">
-              Fresh from the studio
-            </h2>
+        </header>
+
+        {/* Green Trust Strip */}
+        <div className="border-b border-black/5 bg-[#eef7ee] px-3 py-2 text-[#1b6b29]">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 text-[11px] font-semibold sm:text-xs">
+            <div className="flex items-center gap-3 overflow-x-auto whitespace-nowrap">
+              <span>✓ Made in Ghana</span>
+              <span className="text-black/20">|</span>
+              <span>✓ Nationwide delivery</span>
+              <span className="hidden text-black/20 sm:inline">|</span>
+              <span className="hidden sm:inline">✓ Paystack protected</span>
+            </div>
+            <Link
+              href="/delivery-returns"
+              aria-label="Delivery and returns"
+              className="shrink-0 text-sm"
+            >
+              ›
+            </Link>
           </div>
-          <Link
-            href="/collection"
-            className="w-fit text-sm underline decoration-[#b6a58d] underline-offset-4"
-          >
-            Shop all products â†’
-          </Link>
         </div>
-        {featuredLoading ? (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="animate-pulse">
-                <div className="h-72 rounded-[1.5rem] bg-[#e8dfd1]" />
-                <div className="mt-3 h-3 w-20 rounded bg-[#ded3c1]" />
-                <div className="mt-2 h-5 w-40 rounded bg-[#ded3c1]" />
-              </div>
-            ))}
-          </div>
-        ) : featuredProducts.length === 0 ? (
-          <p className="mt-8 rounded-2xl border border-[#29251f]/10 p-6 text-sm text-stone-600">
-            New products will appear here as they are added.
-          </p>
-        ) : (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredProducts.map((product) => {
-              const productCount = getProductBagCount(product);
-              const selectedSize = getSelectedSize(product.id);
-              return (
-                <article
-                  key={product.id}
-                  className="group flex flex-col rounded-[1.5rem] bg-white p-3 shadow-sm transition hover:shadow-md"
+
+        {/* Dense 2-Column Marketplace Feed */}
+        <section className="mx-auto max-w-6xl px-2 py-3 sm:px-6 sm:py-5">
+          {loading ? (
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <div
+                  key={n}
+                  className="animate-pulse overflow-hidden rounded-xl bg-white p-2"
                 >
-                  <Link
-                    href={`/products/${product.id}`}
-                    className="block overflow-hidden rounded-2xl bg-[#e8dfd1]"
+                  <div className="aspect-[4/5] w-full rounded-lg bg-stone-200" />
+                  <div className="mt-2 h-3 w-3/4 rounded bg-stone-200" />
+                  <div className="mt-2 h-4 w-1/2 rounded bg-stone-200" />
+                </div>
+              ))}
+            </div>
+          ) : products.length === 0 ? (
+            <div className="rounded-2xl bg-white p-8 text-center text-sm text-stone-600">
+              No products available yet.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+              {products.map((product, idx) => {
+                const isAdded = addedId === product.id;
+                const priceNum = Number(product.price);
+                return (
+                  <article
+                    key={product.id}
+                    className="flex flex-col overflow-hidden rounded-xl bg-white shadow-xs transition hover:shadow-md"
                   >
-                    <ProductImage
-                      src={product.image_url}
-                      alt={product.name}
-                      fallbackSrc="/IMG_9221.PNG"
-                      className="h-64 w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-                    />
-                  </Link>
-                  <div className="flex flex-1 flex-col justify-between px-1 pb-1 pt-3">
-                    <div>
-                      <p className="text-[11px] uppercase tracking-[0.16em] text-[#806d53]">
-                        {product.category}
-                      </p>
-                      <div className="mt-1 flex items-start justify-between gap-2">
-                        <h3 className="font-serif text-lg leading-snug">
-                          <Link
-                            href={`/products/${product.id}`}
-                            className="hover:text-[#806d53]"
-                          >
-                            {product.name}
-                          </Link>
-                        </h3>
-                        <span className="shrink-0 text-sm font-medium">
-                          GHS {Number(product.price).toFixed(2)}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="mt-3 space-y-2">
-                      <div
-                        role="group"
-                        aria-label={`Select size for ${product.name}`}
-                        className="flex items-center gap-1"
+                    <Link
+                      href={`/products/${product.id}`}
+                      className="relative block aspect-[4/5] w-full overflow-hidden bg-[#ebe6dc]"
+                    >
+                      <ProductImage
+                        src={product.image_url}
+                        alt={product.name}
+                        fallbackSrc="/IMG_9221.PNG"
+                        className="h-full w-full object-cover"
+                      />
+                      <span className="absolute bottom-2 right-2 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white">
+                        {product.category || "DROP"}
+                      </span>
+                    </Link>
+
+                    <div className="flex flex-1 flex-col justify-between p-2.5">
+                      <Link
+                        href={`/products/${product.id}`}
+                        className="line-clamp-1 text-xs font-medium text-[#29251f] hover:underline sm:text-sm"
                       >
-                        {SIZES.map((size) => {
-                          const active = selectedSize === size;
-                          return (
-                            <button
-                              key={size}
-                              type="button"
-                              onClick={() => handleSelectSize(product.id, size)}
-                              className={`flex-1 rounded-full py-1 text-[11px] font-medium transition ${
-                                active
-                                  ? "bg-[#29251f] text-white"
-                                  : "bg-[#f7f3eb] text-[#6b655c] hover:bg-[#eee8dd] hover:text-[#29251f]"
-                              }`}
-                            >
-                              {size}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <div className="flex items-center gap-2">
+                        {product.name}
+                      </Link>
+
+                      <div className="mt-1.5 flex items-center justify-between gap-1.5">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-bold text-[#e65100] sm:text-base">
+                            GH₵{priceNum.toFixed(2)}
+                          </p>
+                          <p className="text-[10px] font-medium text-[#806d53]">
+                            {idx < 2 ? "Best seller" : "New arrival"}
+                          </p>
+                        </div>
+
                         <button
                           type="button"
                           onClick={() => handleQuickAdd(product)}
-                          className="flex-1 rounded-full bg-[#343d30] px-4 py-2 text-center text-xs font-medium text-white transition hover:bg-[#252c22]"
+                          aria-label={`Quick add ${product.name} (Size M) to bag`}
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition ${
+                            isAdded
+                              ? "border-[#1b6b29] bg-[#1b6b29] text-white"
+                              : "border-[#1f1f1f] bg-white text-[#1f1f1f] hover:bg-[#1f1f1f] hover:text-white"
+                          }`}
                         >
-                          {addedId === product.id
-                            ? `Added (${selectedSize}) âœ“`
-                            : productCount > 0
-                              ? `Add ${selectedSize} (${productCount})`
-                              : `Add ${selectedSize} to bag`}
+                          {isAdded ? (
+                            <span className="text-xs font-bold">✓</span>
+                          ) : (
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              strokeWidth={1.8}
+                              stroke="currentColor"
+                              className="h-4 w-4"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"
+                              />
+                            </svg>
+                          )}
                         </button>
-                        <Link
-                          href={`/products/${product.id}`}
-                          className="rounded-full border border-[#29251f]/20 px-3 py-2 text-xs text-[#29251f] transition hover:bg-[#f7f3eb]"
-                        >
-                          Details
-                        </Link>
                       </div>
-                      {productCount > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveFromBag(product)}
-                          className="w-full rounded-full border border-[#29251f]/15 px-3 py-1.5 text-[11px] font-medium text-[#6b655c] transition hover:border-[#29251f]/35 hover:text-[#29251f]"
-                        >
-                          Remove from bag
-                        </button>
-                      )}
                     </div>
-                  </div>
-                </article>
-              );
-            })}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Custom Order Strip */}
+          <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl bg-[#343d30] p-4 text-white sm:p-6">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.2em] text-[#d4c4a8]">
+                Custom Studio
+              </p>
+              <p className="mt-1 font-serif text-lg sm:text-2xl">
+                Upload your artwork &amp; preview your fit.
+              </p>
+            </div>
+            <Link
+              href="/custom-order"
+              className="shrink-0 rounded-full bg-[#f7f3eb] px-4 py-2 text-xs font-semibold text-[#29251f] sm:px-6 sm:py-3 sm:text-sm"
+            >
+              Start
+            </Link>
           </div>
-        )}
-      </section>
-      {/* Made For You Banner */}
-      <section
-        id="made-for-you"
-        className="mx-6 overflow-hidden rounded-[2rem] bg-[#343d30] text-white sm:mx-10"
+        </section>
+
+        <div className="hidden md:block">
+          <NewsletterSignupSection />
+          <StorefrontFooter />
+        </div>
+      </main>
+
+      {/* Mobile Sticky Bottom App Navigation Bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed bottom-0 left-0 right-0 z-50 border-t border-black/10 bg-white/95 backdrop-blur-sm md:hidden"
       >
-        <div className="mx-auto grid max-w-7xl gap-8 px-7 py-14 sm:px-12 md:grid-cols-[1fr_auto] md:items-center">
-          <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-[#d4c4a8]">
-              Your idea, your fit
-            </p>
-            <h2 className="mt-3 max-w-xl font-serif text-3xl leading-tight sm:text-5xl">
-              Something special starts with you.
-            </h2>
-            <p className="mt-4 max-w-xl text-sm leading-6 text-white/75">
-              Tell us what you have in mind and letâ€™s make a piece that feels truly yours.
-            </p>
-          </div>
+        <div className="grid grid-cols-4 py-1.5 text-center text-[11px] font-medium">
           <Link
-            href="/custom-order"
-            className="inline-flex w-fit rounded-full bg-[#f7f3eb] px-7 py-3.5 text-sm font-medium text-[#29251f] transition hover:bg-white"
+            href="/"
+            className="flex flex-col items-center gap-0.5 text-[#c0392b]"
           >
-            Start a custom order
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="h-5 w-5"
+            >
+              <path d="M11.47 3.841a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.061l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 1 0 1.061 1.06l8.69-8.689Z" />
+              <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" />
+            </svg>
+            <span>Home</span>
+          </Link>
+
+          <Link
+            href="/collection"
+            className="flex flex-col items-center gap-0.5 text-[#29251f]"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.8}
+              stroke="currentColor"
+              className="h-5 w-5"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12"
+              />
+            </svg>
+            <span>Categories</span>
+          </Link>
+
+          <Link
+            href="/dashboard"
+            className="flex flex-col items-center gap-0.5 text-[#29251f]"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.8}
+              stroke="currentColor"
+              className="h-5 w-5"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"
+              />
+            </svg>
+            <span>You</span>
+          </Link>
+
+          <Link
+            href="/bag"
+            className="relative flex flex-col items-center gap-0.5 text-[#29251f]"
+          >
+            <span className="relative">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.8}
+                stroke="currentColor"
+                className="h-5 w-5"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"
+                />
+              </svg>
+              {bagCount > 0 && (
+                <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e67e22] px-1 text-[10px] font-bold text-white">
+                  {bagCount}
+                </span>
+              )}
+            </span>
+            <span>Cart</span>
           </Link>
         </div>
-      </section>
-          <FeaturedCollectionsSection />
-      <CategoryShowcaseSection />
-          <EditorialStoriesSection />
-          <StorefrontFaqSection />
-      <NewsletterSignupSection />
-          </main>
-      <StorefrontFooter />
-  </>
+      </nav>
+    </>
   );
 }
