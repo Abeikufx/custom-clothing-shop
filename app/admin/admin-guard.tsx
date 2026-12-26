@@ -11,7 +11,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     async function check() {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return router.replace("/account");
+      if (!user) return router.replace("/account?next=/admin&reason=account");
 
       const { data: profile } = await supabase
         .from("profiles")

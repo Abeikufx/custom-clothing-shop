@@ -20,7 +20,12 @@ export function NewsletterSignupSection({
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const trimmed = email.trim();
-    if (!trimmed || !trimmed.includes("@")) {
+    if (!trimmed) {
+      setStatus("error");
+      setMessage("Enter your email address.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setStatus("error");
       setMessage("Enter a valid email address.");
       return;
@@ -66,7 +71,7 @@ export function NewsletterSignupSection({
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="lg:col-span-6">
+          <form onSubmit={handleSubmit} className="lg:col-span-6" noValidate>
             <div className="flex flex-col gap-3 sm:flex-row">
               <input
                 type="email"
@@ -74,7 +79,7 @@ export function NewsletterSignupSection({
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@domain.com"
                 aria-label="Email address"
-                required
+                aria-invalid={status === "error"}
                 className="w-full flex-1 rounded-full border border-neutral-300 bg-white px-5 py-3 text-sm text-neutral-950 outline-none transition focus:border-neutral-950"
               />
               <button

@@ -163,17 +163,20 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-[#ebe6dc] lg:aspect-[5/6]">
+            <a
+              href="/collection"
+              className="group relative block aspect-[4/5] overflow-hidden rounded-3xl bg-[#ebe6dc] lg:aspect-[5/6]"
+            >
               <img
                 src="/hero/campaign.PNG"
                 alt="MARS & CO. studio work"
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
               <p className="absolute bottom-5 left-5 right-5 text-sm font-medium text-white">
                 Studio notes from Accra — limited runs, tracked dispatch.
               </p>
-            </div>
+            </a>
           </div>
         </section>
 

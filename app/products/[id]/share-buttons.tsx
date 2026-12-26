@@ -20,14 +20,29 @@ export function ShareButtons() {
     }
   }
 
-  return (
-    <div className="fixed bottom-4 right-4 z-40 flex gap-2">
-      <button type="button" onClick={shareWhatsApp} className="rounded-full bg-[#343d30] px-4 py-3 text-sm font-medium text-white shadow-lg">
+  const buttons = (
+    <>
+      <button
+        type="button"
+        onClick={shareWhatsApp}
+        className="rounded-full bg-[#343d30] px-4 py-3 text-sm font-medium text-white shadow-lg transition hover:bg-[#252c22]"
+      >
         Share on WhatsApp
       </button>
-      <button type="button" onClick={copyLink} className="rounded-full border border-black/10 bg-white px-4 py-3 text-sm font-medium text-[#29251f] shadow-lg">
+      <button
+        type="button"
+        onClick={copyLink}
+        className="rounded-full border border-black/10 bg-white px-4 py-3 text-sm font-medium text-[#29251f] shadow-lg transition hover:bg-[#f7f3eb]"
+      >
         {copied ? "Copied!" : "Copy link"}
       </button>
-    </div>
+    </>
+  );
+
+  return (
+    <>
+      <div className="mt-6 flex flex-wrap gap-2 md:hidden">{buttons}</div>
+      <div className="fixed bottom-6 right-6 z-30 hidden gap-2 md:flex">{buttons}</div>
+    </>
   );
 }

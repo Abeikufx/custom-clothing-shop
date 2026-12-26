@@ -6,9 +6,11 @@ import { Suspense, useEffect, useState } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { RecentlyViewed } from "./recently-viewed";
+import { ShareButtons } from "./share-buttons";
 import { StarRating, reviewWasEdited } from "@/app/components/star-rating";
 import { supabase } from "@/lib/supabase";
 import { isUuid } from "@/lib/ids";
+import { accountHref } from "@/lib/safe-path";
 import { toUserFacingError } from "@/lib/user-facing-error";
 import {
   clothingSizes,
@@ -268,7 +270,11 @@ function ProductDetailsContent() {
   }
 
   function addToBag() {
-    if (!product || !isClothingSize(selectedSize)) return;
+    if (!product) return;
+    if (!isClothingSize(selectedSize)) {
+      setNotice("Select a size to add this piece to your bag.");
+      return;
+    }
 
     const priceNum = Number(product.price);
     const item: BagItem = {
@@ -294,7 +300,7 @@ function ProductDetailsContent() {
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      router.push("/account");
+      router.push(accountHref(`/products/${product.id}`, "wishlist"));
       return;
     }
 
@@ -335,7 +341,7 @@ function ProductDetailsContent() {
   return (
     <>
       <StorefrontHeader />
-      <main className="min-h-screen bg-[#f7f3eb] pb-24 text-[#29251f] md:pb-0">
+      <main className="min-h-screen bg-[#f7f3eb] pb-44 text-[#29251f] md:pb-0">
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
         <Link
           href="/collection"
@@ -478,8 +484,10 @@ function ProductDetailsContent() {
                 <button
                   type="button"
                   onClick={addToBag}
-                  disabled={!isClothingSize(selectedSize)}
-                  className="w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#252c22] disabled:cursor-not-allowed disabled:opacity-50"
+                  aria-disabled={!isClothingSize(selectedSize)}
+                  className={`w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#252c22] ${
+                    isClothingSize(selectedSize) ? "" : "opacity-70"
+                  }`}
                 >
                   Add to bag — {formatPriceGhs(Number(product.price))}
                 </button>
@@ -501,9 +509,11 @@ function ProductDetailsContent() {
               {notice && (
                 <p role="status" className="mt-4 text-sm text-[#343d30]">
                   {notice}{" "}
-                  <Link href="/bag" className="underline underline-offset-4">
-                    View bag
-                  </Link>
+                  {notice.includes("added to your bag") ? (
+                    <Link href="/bag" className="underline underline-offset-4">
+                      View bag
+                    </Link>
+                  ) : null}
                 </p>
               )}
 
@@ -517,13 +527,19 @@ function ProductDetailsContent() {
                 </a>
                 .
               </p>
+              <ShareButtons />
             </div>
           </section>
         )}
 
         {/* Sticky mobile purchase bar */}
         {!loading && product && (
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-[#f7f3eb]/95 px-4 py-3 backdrop-blur-md md:hidden">
+          <div className="fixed inset-x-0 bottom-[3.4rem] z-30 border-t border-black/10 bg-[#f7f3eb]/95 px-4 py-3 backdrop-blur-md md:hidden">
+            {notice && (
+              <p role="status" className="mb-2 text-xs text-[#343d30]">
+                {notice}
+              </p>
+            )}
             <div className="mx-auto flex max-w-6xl items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-neutral-950">
@@ -539,8 +555,10 @@ function ProductDetailsContent() {
               <button
                 type="button"
                 onClick={addToBag}
-                disabled={!isClothingSize(selectedSize)}
-                className="shrink-0 rounded-full bg-[#343d30] px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
+                aria-disabled={!isClothingSize(selectedSize)}
+                className={`shrink-0 rounded-full bg-[#343d30] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#252c22] ${
+                  isClothingSize(selectedSize) ? "" : "opacity-70"
+                }`}
               >
                 Add to bag
               </button>
@@ -705,8 +723,8 @@ function ProductDetailsContent() {
                       Sign in to rate this product and leave a comment.
                     </p>
                     <Link
-                      href="/account"
-                      className="mt-4 inline-block rounded-full bg-[#343d30] px-5 py-3 text-sm text-white"
+                      href={accountHref(`/products/${product.id}`, "review")}
+                      className="mt-4 inline-block rounded-full bg-[#343d30] px-5 py-3 text-sm text-white transition hover:bg-[#252c22]"
                     >
                       Sign in
                     </Link>

@@ -119,8 +119,10 @@ export function ProductCard({
               <button
                 type="button"
                 onClick={onAddToBag}
-                disabled={!canAdd}
-                className="flex-1 rounded-full bg-[#343d30] px-4 py-2.5 text-center text-xs font-medium text-white transition hover:bg-[#252c22] disabled:cursor-not-allowed disabled:opacity-50"
+                aria-disabled={!canAdd}
+                className={`flex-1 rounded-full bg-[#343d30] px-4 py-2.5 text-center text-xs font-medium text-white transition hover:bg-[#252c22] ${
+                  canAdd ? "" : "opacity-70"
+                }`}
               >
                 {justAdded
                   ? "Added ✓"

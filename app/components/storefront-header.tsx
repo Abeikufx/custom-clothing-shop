@@ -45,7 +45,7 @@ export function StorefrontHeader({
         {/* Brand */}
         <Link
           href="/"
-          className="shrink-0 font-serif text-lg font-semibold tracking-tight text-[#141712] sm:text-xl"
+          className="shrink-0 rounded-md font-serif text-lg font-semibold tracking-tight text-[#141712] transition hover:opacity-75 sm:text-xl"
         >
           MARS &amp; <span className="italic">CO.</span>
         </Link>
@@ -87,7 +87,7 @@ export function StorefrontHeader({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search pieces…"
                 aria-label="Search products"
-                className="w-full min-w-0 bg-transparent py-1.5 text-sm outline-none placeholder:text-stone-400"
+                className="w-full min-w-0 bg-transparent py-1.5 text-sm outline-none placeholder:text-stone-400 focus-visible:outline-none"
               />
               <button
                 type="submit"
@@ -129,6 +129,44 @@ export function StorefrontHeader({
           <StorefrontMobileMenu bagItemCount={bagCount} />
         </div>
       </div>
+
+      {showSearch && variant === "default" && (
+        <form
+          onSubmit={handleSearch}
+          className="border-t border-black/5 px-4 py-2 md:hidden"
+        >
+          <div className="flex items-center rounded-full border border-[#29251f]/15 bg-white py-0.5 pl-4 pr-1 transition focus-within:border-[#141712]">
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search pieces…"
+              aria-label="Search products"
+              className="w-full min-w-0 bg-transparent py-1.5 text-sm outline-none placeholder:text-stone-400 focus-visible:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Submit search"
+              className="flex h-8 w-9 shrink-0 items-center justify-center rounded-full text-[#141712] transition hover:bg-[#ebe6dc]"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={2}
+                stroke="currentColor"
+                className="h-4 w-4"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+                />
+              </svg>
+            </button>
+          </div>
+        </form>
+      )}
     </header>
   );
 }

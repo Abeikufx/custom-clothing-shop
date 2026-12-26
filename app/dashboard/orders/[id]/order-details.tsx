@@ -8,6 +8,7 @@ import { ReorderButton } from "../../reorder-button";
 import { formatPriceGhs } from "@/lib/format-price";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
+import { accountHref } from "@/lib/safe-path";
 
 type Item = { product_id: string | null; product_name: string; unit_price: number; quantity: number; size?: string | null };
 type Order = {
@@ -35,7 +36,7 @@ export function OrderDetails() {
     let active = true;
     async function load() {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return router.replace("/account");
+      if (!user) return router.replace(accountHref(`/dashboard/orders/${id}`, "account"));
       const { data } = await supabase.from("orders").select("*, order_items(*)").eq("id", id).eq("user_id", user.id).maybeSingle();
       const found = data as unknown as Order | null;
       const ids = (found?.order_items ?? []).map((i) => i.product_id).filter((x): x is string => Boolean(x));

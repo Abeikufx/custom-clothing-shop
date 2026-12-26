@@ -76,19 +76,19 @@ export default function DeliveryReturnsPage() {
             <div className="mt-5 flex flex-wrap justify-center gap-3 text-sm">
               <a
                 href="https://wa.me/233533611142"
-                className="rounded-full bg-[#f7f3eb] px-6 py-3 font-medium text-[#29251f]"
+                className="rounded-full bg-[#f7f3eb] px-6 py-3 font-medium text-[#29251f] transition hover:bg-white"
               >
                 WhatsApp us
               </a>
               <a
                 href="tel:+233533611142"
-                className="rounded-full border border-white/30 px-6 py-3"
+                className="rounded-full border border-white/30 px-6 py-3 transition hover:bg-white/10"
               >
                 Call 0533611142
               </a>
               <a
                 href="mailto:skifx33@gmail.com"
-                className="rounded-full border border-white/30 px-6 py-3"
+                className="rounded-full border border-white/30 px-6 py-3 transition hover:bg-white/10"
               >
                 Email us
               </a>

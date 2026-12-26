@@ -113,7 +113,10 @@ export default function ProductCollection({
 
   function addToBag(product: Product) {
     const size = selectedSizes[product.id];
-    if (!isClothingSize(size)) return;
+    if (!isClothingSize(size)) {
+      setNotice(`Choose a size for ${product.name} first.`);
+      return;
+    }
 
     const priceNum = Number(product.price);
     const item: BagItem = {
@@ -224,7 +227,7 @@ export default function ProductCollection({
             </p>
             <Link
               href="/collection"
-              className="mt-4 inline-block rounded-full bg-[#343d30] px-5 py-2.5 text-sm text-white"
+              className="mt-4 inline-block rounded-full bg-[#343d30] px-5 py-2.5 text-sm text-white transition hover:bg-[#252c22]"
             >
               Browse collection
             </Link>
