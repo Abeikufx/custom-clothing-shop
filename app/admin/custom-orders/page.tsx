@@ -124,14 +124,14 @@ export default function AdminCustomOrdersPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+      <main className="sea-page min-h-screen bg-[#d7eefb] p-8 text-[#06243d]">
         Loading custom orders...
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f] sm:px-10">
+    <main className="sea-page min-h-screen bg-[#d7eefb] px-6 py-8 text-[#06243d] sm:px-10">
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5">
           <div>
@@ -154,7 +154,7 @@ export default function AdminCustomOrdersPage() {
         )}
 
         {orders.length === 0 ? (
-          <p className="mt-8 rounded-2xl bg-white p-6 text-sm text-stone-600">
+          <p className="mt-8 rounded-2xl bg-[#e8f4fc] p-6 text-sm text-[#2f5270]">
             No custom orders have been submitted yet.
           </p>
         ) : (
@@ -194,15 +194,15 @@ function CustomOrderCard({
   const [notes, setNotes] = useState(order.admin_notes ?? "");
 
   return (
-    <article className="grid gap-5 rounded-2xl bg-white p-6 lg:grid-cols-[240px_1fr]">
+    <article className="grid gap-5 rounded-2xl bg-[#e8f4fc] p-6 lg:grid-cols-[240px_1fr]">
       {previewUrl ? (
         <img
           src={previewUrl}
           alt={`Custom order by ${order.customer_name}`}
-          className="h-64 w-full rounded-2xl bg-[#eee8dd] object-cover"
+          className="h-64 w-full rounded-2xl bg-[#d4ebf8] object-cover"
         />
       ) : (
-        <div className="flex h-64 items-center justify-center rounded-2xl bg-[#eee8dd] text-sm text-stone-500">
+        <div className="flex h-64 items-center justify-center rounded-2xl bg-[#d4ebf8] text-sm text-[#3a5d78]">
           Preview unavailable
         </div>
       )}
@@ -210,43 +210,43 @@ function CustomOrderCard({
       <div>
         <div className="flex flex-wrap justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.16em] text-[#806d53]">
+            <p className="text-xs uppercase tracking-[0.16em] text-[#0d5ea8]">
               Custom order
             </p>
             <h2 className="mt-1 font-serif text-2xl">{order.customer_name}</h2>
           </div>
-          <p className="font-mono text-xs text-stone-500">{order.id}</p>
+          <p className="font-mono text-xs text-[#3a5d78]">{order.id}</p>
         </div>
 
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-stone-500">Phone</dt>
+            <dt className="text-[#3a5d78]">Phone</dt>
             <dd>{order.phone}</dd>
           </div>
           <div>
-            <dt className="text-stone-500">Email</dt>
+            <dt className="text-[#3a5d78]">Email</dt>
             <dd>{order.email || "Not provided"}</dd>
           </div>
           <div>
-            <dt className="text-stone-500">Garment</dt>
+            <dt className="text-[#3a5d78]">Garment</dt>
             <dd>{order.garment_type}</dd>
           </div>
           <div>
-            <dt className="text-stone-500">Placement</dt>
+            <dt className="text-[#3a5d78]">Placement</dt>
             <dd>{order.print_placement}</dd>
           </div>
           <div>
-            <dt className="text-stone-500">Print size</dt>
+            <dt className="text-[#3a5d78]">Print size</dt>
             <dd>{order.print_size}</dd>
           </div>
           <div>
-            <dt className="text-stone-500">Submitted</dt>
+            <dt className="text-[#3a5d78]">Submitted</dt>
             <dd>{new Date(order.created_at).toLocaleString()}</dd>
           </div>
         </dl>
 
         {order.print_text && (
-          <p className="mt-4 rounded-xl bg-[#f7f3eb] p-3 text-sm">
+          <p className="mt-4 rounded-xl bg-[#d7eefb] p-3 text-sm">
             <strong>Print text:</strong> {order.print_text}
           </p>
         )}
@@ -257,7 +257,7 @@ function CustomOrderCard({
             <select
               value={status}
               onChange={(event) => setStatus(event.target.value)}
-              className="mt-2 w-full rounded-xl border border-stone-300 px-3 py-2"
+              className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-3 py-2"
             >
               <option>new</option>
               <option>reviewing</option>
@@ -272,7 +272,7 @@ function CustomOrderCard({
             <input
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
-              className="mt-2 w-full rounded-xl border border-stone-300 px-3 py-2"
+              className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-3 py-2"
             />
           </label>
         </div>
@@ -281,7 +281,7 @@ function CustomOrderCard({
           type="button"
           disabled={saving}
           onClick={() => void onSave(order.id, status, notes)}
-          className="mt-4 rounded-full bg-[#343d30] px-5 py-2.5 text-sm text-white disabled:opacity-60"
+          className="mt-4 rounded-full bg-[#0d5ea8] px-5 py-2.5 text-sm text-white disabled:opacity-60"
         >
           {saving ? "Saving..." : "Save order"}
         </button>

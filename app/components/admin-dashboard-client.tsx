@@ -436,22 +436,22 @@ export function AdminDashboardClient({
       style={{ colorScheme: isDark ? "dark" : "light" }}
       className={`mt-8 space-y-6 rounded-[2rem] p-4 transition-colors duration-300 sm:p-6 ${
         isDark
-          ? "border border-white/10 bg-[#0d100c] text-[#f3efe6] shadow-2xl"
-          : "border border-black/5 bg-[#f7f3eb]/60 text-[#29251f]"
+          ? "border border-white/10 bg-[#041526] text-[#d6ebf8] shadow-2xl"
+          : "border border-black/5 bg-[#d7eefb]/60 text-[#06243d]"
       }`}
     >
       {/* Editorial Dark Pulse Strip */}
       <section
         className={`overflow-hidden rounded-3xl border p-6 shadow-lg ${
           isDark
-            ? "border-[#c8a96e]/35 bg-[#151a13] text-[#f7f3eb]"
-            : "border-[#c8a96e]/25 bg-[#191d16] text-[#f7f3eb]"
+            ? "border-[#7ec4f0]/35 bg-[#072a4a] text-[#d7eefb]"
+            : "border-[#7ec4f0]/25 bg-[#072a4a] text-[#d7eefb]"
         }`}
       >
         <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[11px] uppercase tracking-[0.24em] text-[#c8a96e]">
+              <p className="text-[11px] uppercase tracking-[0.24em] text-[#7ec4f0]">
                 Live Ops Pulse
               </p>
 
@@ -470,8 +470,8 @@ export function AdminDashboardClient({
                       onClick={() => updateTheme(mode)}
                       className={`rounded-full px-3 py-1 font-medium capitalize transition ${
                         active
-                          ? "bg-[#c8a96e] text-[#141812]"
-                          : "text-[#c7c0b2] hover:text-white"
+                          ? "bg-[#7ec4f0] text-[#041526]"
+                          : "text-[#b9daf0] hover:text-white"
                       }`}
                     >
                       {mode}
@@ -486,11 +486,11 @@ export function AdminDashboardClient({
             </h2>
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/10">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#c8a96e] to-emerald-400 transition-all duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-[#7ec4f0] to-emerald-400 transition-all duration-500"
                 style={{ width: `${summary.paidRatio}%` }}
               />
             </div>
-            <p className="mt-2.5 text-xs text-[#d6cfc2]">
+            <p className="mt-2.5 text-xs text-[#b9daf0]">
               {summary.unpaidActionable > 0
                 ? `${summary.unpaidActionable} unpaid order(s) waiting on settlement before fulfillment.`
                 : "No unpaid orders blocking fulfillment right now."}
@@ -526,7 +526,7 @@ export function AdminDashboardClient({
               <p className="text-[11px] uppercase tracking-wider text-[#b7afa0]">
                 2XL Demand
               </p>
-              <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#e6cb95]">
+              <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[#7ec4f0]">
                 {summary.sizeCounts["2XL"] ?? 0}
               </p>
             </div>
@@ -538,8 +538,8 @@ export function AdminDashboardClient({
       <section
         className={`rounded-3xl border p-6 transition-colors ${
           isDark
-            ? "border-white/10 bg-[#151913] text-[#f3efe6]"
-            : "border-black/10 bg-white text-[#29251f] shadow-xs"
+            ? "border-white/10 bg-[#072a4a] text-[#d6ebf8]"
+            : "border-black/10 bg-[#e8f4fc] text-[#06243d] shadow-xs"
         }`}
       >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -547,15 +547,15 @@ export function AdminDashboardClient({
             <h2 className="font-serif text-2xl">Orders command deck</h2>
             <p
               className={`mt-1 text-xs ${
-                isDark ? "text-[#a9a295]" : "text-stone-500"
+                isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"
               }`}
             >
               Showing {filteredOrders.length} of {orders.length} loaded · Press{" "}
               <kbd
                 className={`rounded border px-1.5 py-0.5 text-[11px] ${
                   isDark
-                    ? "border-white/15 bg-white/5 text-[#e6cb95]"
-                    : "border-black/15 bg-[#f7f3eb] text-[#29251f]"
+                    ? "border-white/15 bg-white/5 text-[#7ec4f0]"
+                    : "border-black/15 bg-[#d7eefb] text-[#06243d]"
                 }`}
               >
                 /
@@ -567,8 +567,8 @@ export function AdminDashboardClient({
           <div
             className={`flex flex-wrap items-center gap-2 rounded-2xl border p-1.5 ${
               isDark
-                ? "border-white/10 bg-[#0d100c]"
-                : "border-black/10 bg-[#f4efe6]"
+                ? "border-white/10 bg-[#041526]"
+                : "border-black/10 bg-[#e8f4fc]"
             }`}
           >
             <div className="relative">
@@ -580,8 +580,8 @@ export function AdminDashboardClient({
                 placeholder="Search customer, item, ID..."
                 className={`w-56 rounded-xl border px-3.5 py-2 pr-7 text-sm outline-none transition ${
                   isDark
-                    ? "border-white/15 bg-[#191e17] text-[#f7f3eb] placeholder:text-[#8d8679] focus:border-[#c8a96e]"
-                    : "border-black/10 bg-white text-[#29251f] focus:border-[#191d16]"
+                    ? "border-white/15 bg-[#0b3d66] text-[#d7eefb] placeholder:text-[#8fb6d4] focus:border-[#7ec4f0]"
+                    : "border-black/10 bg-[#e8f4fc] text-[#06243d] focus:border-[#072a4a]"
                 }`}
               />
               {query && (
@@ -591,8 +591,8 @@ export function AdminDashboardClient({
                   onClick={() => setQuery("")}
                   className={`absolute right-2 top-1/2 -translate-y-1/2 text-xs ${
                     isDark
-                      ? "text-[#a9a295] hover:text-white"
-                      : "text-stone-500 hover:text-black"
+                      ? "text-[#8fb6d4] hover:text-white"
+                      : "text-[#3a5d78] hover:text-black"
                   }`}
                 >
                   ×
@@ -605,8 +605,8 @@ export function AdminDashboardClient({
               onClick={exportCsv}
               className={`rounded-xl px-3.5 py-2 text-xs font-medium transition ${
                 isDark
-                  ? "bg-[#1e241b] text-[#f3efe6] hover:bg-[#c8a96e] hover:text-[#141812]"
-                  : "bg-white text-[#29251f] hover:bg-[#191d16] hover:text-white"
+                  ? "bg-[#0b3d66] text-[#d6ebf8] hover:bg-[#7ec4f0] hover:text-[#041526]"
+                  : "bg-[#e8f4fc] text-[#06243d] hover:bg-[#072a4a] hover:text-white"
               }`}
             >
               Export CSV
@@ -618,8 +618,8 @@ export function AdminDashboardClient({
               disabled={refreshing}
               className={`rounded-xl px-3.5 py-2 text-xs font-medium transition disabled:opacity-50 ${
                 isDark
-                  ? "bg-[#1e241b] text-[#f3efe6] hover:bg-[#c8a96e] hover:text-[#141812]"
-                  : "bg-white text-[#29251f] hover:bg-[#191d16] hover:text-white"
+                  ? "bg-[#0b3d66] text-[#d6ebf8] hover:bg-[#7ec4f0] hover:text-[#041526]"
+                  : "bg-[#e8f4fc] text-[#06243d] hover:bg-[#072a4a] hover:text-white"
               }`}
             >
               {refreshing ? "Syncing..." : "Refresh"}
@@ -629,8 +629,8 @@ export function AdminDashboardClient({
               href="/admin/orders"
               className={`rounded-xl px-4 py-2 text-xs font-medium transition ${
                 isDark
-                  ? "bg-[#c8a96e] text-[#141812] hover:bg-[#d8bc85]"
-                  : "bg-[#191d16] text-[#f7f3eb] hover:bg-[#2f3729]"
+                  ? "bg-[#7ec4f0] text-[#041526] hover:bg-[#a9d8f6]"
+                  : "bg-[#072a4a] text-[#d7eefb] hover:bg-[#0a4a86]"
               }`}
             >
               Full orders view
@@ -656,11 +656,11 @@ export function AdminDashboardClient({
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs capitalize transition ${
                     active
                       ? isDark
-                        ? "bg-[#c8a96e] font-semibold text-[#141812]"
-                        : "bg-[#191d16] text-[#f7f3eb] shadow-xs"
+                        ? "bg-[#7ec4f0] font-semibold text-[#041526]"
+                        : "bg-[#072a4a] text-[#d7eefb] shadow-xs"
                       : isDark
-                        ? "bg-white/[0.06] text-[#c7c0b2] hover:bg-white/[0.12] hover:text-white"
-                        : "bg-[#f7f3eb] text-[#6b655c] hover:bg-[#ece6da] hover:text-[#29251f]"
+                        ? "bg-white/[0.06] text-[#b9daf0] hover:bg-[#e8f4fc]/[0.12] hover:text-white"
+                        : "bg-[#d7eefb] text-[#2f5270] hover:bg-[#c5e3f5] hover:text-[#06243d]"
                   }`}
                 >
                   {status !== "all" && meta && (
@@ -668,8 +668,8 @@ export function AdminDashboardClient({
                       className={`h-1.5 w-1.5 rounded-full ${
                         active
                           ? isDark
-                            ? "bg-[#141812]"
-                            : "bg-[#c8a96e]"
+                            ? "bg-[#041526]"
+                            : "bg-[#7ec4f0]"
                           : meta.dot
                       }`}
                     />
@@ -679,11 +679,11 @@ export function AdminDashboardClient({
                     className={`rounded-full px-1.5 text-[10px] tabular-nums ${
                       active
                         ? isDark
-                          ? "bg-black/15 text-[#141812]"
+                          ? "bg-black/15 text-[#041526]"
                           : "bg-white/15 text-white"
                         : isDark
-                          ? "bg-white/10 text-[#d6cfc2]"
-                          : "bg-black/5 text-stone-600"
+                          ? "bg-white/10 text-[#b9daf0]"
+                          : "bg-black/5 text-[#2f5270]"
                     }`}
                   >
                     {summary.counts[status] ?? 0}
@@ -696,7 +696,7 @@ export function AdminDashboardClient({
           <div className="flex flex-wrap items-center gap-1.5">
             <span
               className={`mr-1 text-[11px] uppercase tracking-wider ${
-                isDark ? "text-[#8d8679]" : "text-stone-400"
+                isDark ? "text-[#8fb6d4]" : "text-[#5b8fb3]"
               }`}
             >
               Size
@@ -710,10 +710,10 @@ export function AdminDashboardClient({
                   onClick={() => setSizeFilter(sz)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                     active
-                      ? "bg-[#c8a96e] text-[#141812]"
+                      ? "bg-[#7ec4f0] text-[#041526]"
                       : isDark
-                        ? "border border-white/10 bg-[#1c2119] text-[#c7c0b2] hover:border-white/25"
-                        : "border border-black/10 bg-[#faf8f4] text-stone-600 hover:border-black/25"
+                        ? "border border-white/10 bg-[#0b3d66] text-[#b9daf0] hover:border-white/25"
+                        : "border border-black/10 bg-[#e8f4fc] text-[#2f5270] hover:border-black/25"
                   }`}
                 >
                   {sz === "all" ? "All" : sz}
@@ -725,9 +725,9 @@ export function AdminDashboardClient({
 
         {/* Bulk Bar */}
         {selectedIds.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#c8a96e]/40 bg-[#191d16] px-4 py-3 text-sm text-[#f7f3eb]">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#7ec4f0]/40 bg-[#072a4a] px-4 py-3 text-sm text-[#d7eefb]">
             <span className="font-medium">
-              <span className="font-mono text-[#e6cb95]">
+              <span className="font-mono text-[#7ec4f0]">
                 {selectedIds.length}
               </span>{" "}
               order(s) selected
@@ -740,7 +740,7 @@ export function AdminDashboardClient({
                     type="button"
                     disabled={bulkUpdating}
                     onClick={() => void handleBulkStatus(nextStatus)}
-                    className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs capitalize transition hover:bg-[#c8a96e] hover:text-[#191d16] disabled:opacity-50"
+                    className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs capitalize transition hover:bg-[#7ec4f0] hover:text-[#072a4a] disabled:opacity-50"
                   >
                     Mark {nextStatus}
                   </button>
@@ -749,7 +749,7 @@ export function AdminDashboardClient({
               <button
                 type="button"
                 onClick={() => setSelectedIds([])}
-                className="px-2 py-1 text-xs text-[#c8a96e] underline underline-offset-4"
+                className="px-2 py-1 text-xs text-[#7ec4f0] underline underline-offset-4"
               >
                 Clear
               </button>
@@ -781,8 +781,8 @@ export function AdminDashboardClient({
               <tr
                 className={`border-b text-[11px] uppercase tracking-wider ${
                   isDark
-                    ? "border-white/10 text-[#9c9588]"
-                    : "border-black/10 text-stone-500"
+                    ? "border-white/10 text-[#8fb6d4]"
+                    : "border-black/10 text-[#3a5d78]"
                 }`}
               >
                 <th className="w-10 py-3">
@@ -812,7 +812,7 @@ export function AdminDashboardClient({
                   <td
                     colSpan={7}
                     className={`py-12 text-center ${
-                      isDark ? "text-[#9c9588]" : "text-stone-500"
+                      isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"
                     }`}
                   >
                     No orders match your current filters.
@@ -855,14 +855,14 @@ export function AdminDashboardClient({
                           title="Copy full order ID"
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 transition ${
                             isDark
-                              ? "border-white/10 bg-white/[0.06] text-[#f3efe6] hover:border-[#c8a96e]/40 hover:bg-white/[0.12]"
-                              : "border-black/10 bg-[#f7f3eb] text-[#29251f] group-hover:border-black/20 hover:bg-[#ece6da]"
+                              ? "border-white/10 bg-white/[0.06] text-[#d6ebf8] hover:border-[#7ec4f0]/40 hover:bg-[#e8f4fc]/[0.12]"
+                              : "border-black/10 bg-[#d7eefb] text-[#06243d] group-hover:border-black/20 hover:bg-[#c5e3f5]"
                           }`}
                         >
                           <span>{order.id.slice(0, 8)}…</span>
                           <span
                             className={`text-[10px] ${
-                              isDark ? "text-[#a9a295]" : "text-stone-500"
+                              isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"
                             }`}
                           >
                             {copiedId === order.id ? "Copied" : "Copy"}
@@ -872,7 +872,7 @@ export function AdminDashboardClient({
                       <td className="py-4">
                         <div
                           className={`font-medium ${
-                            isDark ? "text-[#f7f3eb]" : "text-[#191d16]"
+                            isDark ? "text-[#d7eefb]" : "text-[#072a4a]"
                           }`}
                         >
                           {order.customer_name || "Customer"}
@@ -880,7 +880,7 @@ export function AdminDashboardClient({
                         {order.customer_email && (
                           <div
                             className={`text-xs ${
-                              isDark ? "text-[#9c9588]" : "text-stone-500"
+                              isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"
                             }`}
                           >
                             {order.customer_email}
@@ -894,8 +894,8 @@ export function AdminDashboardClient({
                               key={`${item.product_name}-${idx}`}
                               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs ${
                                 isDark
-                                  ? "bg-white/[0.07] text-[#e7e1d5]"
-                                  : "bg-[#f4efe6] text-stone-700"
+                                  ? "bg-white/[0.07] text-[#d6ebf8]"
+                                  : "bg-[#e8f4fc] text-stone-700"
                               }`}
                             >
                               <span className="font-medium">
@@ -903,7 +903,7 @@ export function AdminDashboardClient({
                               </span>
                               <span>{item.product_name}</span>
                               {item.size && (
-                                <span className="rounded bg-[#191d16] px-1.5 py-0.2 text-[10px] font-semibold text-[#e6cb95]">
+                                <span className="rounded bg-[#072a4a] px-1.5 py-0.2 text-[10px] font-semibold text-[#7ec4f0]">
                                   {item.size}
                                 </span>
                               )}
@@ -965,8 +965,8 @@ export function AdminDashboardClient({
                               value={status}
                               className={
                                 isDark
-                                  ? "bg-[#151a13] text-[#f7f3eb]"
-                                  : "bg-white text-[#29251f]"
+                                  ? "bg-[#072a4a] text-[#d7eefb]"
+                                  : "bg-[#e8f4fc] text-[#06243d]"
                               }
                             >
                               {status}
@@ -993,8 +993,8 @@ export function AdminDashboardClient({
             aria-label="Order details"
             className={`flex h-full w-full max-w-md flex-col justify-between p-6 shadow-2xl ${
               isDark
-                ? "border-l border-white/10 bg-[#121610] text-[#f3efe6]"
-                : "bg-[#f7f3eb] text-[#29251f]"
+                ? "border-l border-white/10 bg-[#041526] text-[#d6ebf8]"
+                : "bg-[#d7eefb] text-[#06243d]"
             }`}
             onClick={(e) => e.stopPropagation()}
           >
@@ -1005,7 +1005,7 @@ export function AdminDashboardClient({
                 }`}
               >
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.22em] text-[#c8a96e]">
+                  <p className="text-[11px] uppercase tracking-[0.22em] text-[#7ec4f0]">
                     Order Dossier
                   </p>
                   <h3 className="mt-1 font-serif text-2xl">
@@ -1013,7 +1013,7 @@ export function AdminDashboardClient({
                   </h3>
                   <p
                     className={`mt-1 break-all font-mono text-xs ${
-                      isDark ? "text-[#9c9588]" : "text-stone-500"
+                      isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"
                     }`}
                   >
                     {activeOrder.id}
@@ -1024,8 +1024,8 @@ export function AdminDashboardClient({
                   onClick={() => setActiveOrderId(null)}
                   className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
                     isDark
-                      ? "border-white/15 bg-white/5 text-[#f3efe6] hover:bg-[#c8a96e] hover:text-[#141812]"
-                      : "border-black/15 bg-white hover:bg-[#191d16] hover:text-white"
+                      ? "border-white/15 bg-white/5 text-[#d6ebf8] hover:bg-[#7ec4f0] hover:text-[#041526]"
+                      : "border-black/15 bg-[#e8f4fc] hover:bg-[#072a4a] hover:text-white"
                   }`}
                 >
                   Close
@@ -1036,13 +1036,13 @@ export function AdminDashboardClient({
               <div
                 className={`mt-5 rounded-2xl border p-4 ${
                   isDark
-                    ? "border-white/10 bg-[#191e17]"
-                    : "border-black/10 bg-white"
+                    ? "border-white/10 bg-[#0b3d66]"
+                    : "border-black/10 bg-[#e8f4fc]"
                 }`}
               >
                 <p
                   className={`text-[11px] uppercase tracking-wider ${
-                    isDark ? "text-[#9c9588]" : "text-stone-500"
+                    isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"
                   }`}
                 >
                   Fulfillment pipeline
@@ -1060,7 +1060,7 @@ export function AdminDashboardClient({
                         <div
                           className={`h-1.5 rounded-full ${
                             reached
-                              ? "bg-[#c8a96e]"
+                              ? "bg-[#7ec4f0]"
                               : isDark
                                 ? "bg-white/10"
                                 : "bg-black/10"
@@ -1070,11 +1070,11 @@ export function AdminDashboardClient({
                           className={`mt-1.5 block text-[10px] capitalize ${
                             reached
                               ? isDark
-                                ? "font-semibold text-[#e6cb95]"
-                                : "font-semibold text-[#191d16]"
+                                ? "font-semibold text-[#7ec4f0]"
+                                : "font-semibold text-[#072a4a]"
                               : isDark
-                                ? "text-[#767066]"
-                                : "text-stone-400"
+                                ? "text-[#8fb6d4]"
+                                : "text-[#5b8fb3]"
                           }`}
                         >
                           {step}
@@ -1088,12 +1088,12 @@ export function AdminDashboardClient({
               <dl
                 className={`mt-4 space-y-2.5 rounded-2xl border p-4 text-sm ${
                   isDark
-                    ? "border-white/10 bg-[#191e17]"
-                    : "border-black/10 bg-white"
+                    ? "border-white/10 bg-[#0b3d66]"
+                    : "border-black/10 bg-[#e8f4fc]"
                 }`}
               >
                 <div className="flex justify-between gap-4">
-                  <dt className={isDark ? "text-[#9c9588]" : "text-stone-500"}>
+                  <dt className={isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"}>
                     Total
                   </dt>
                   <dd className="font-mono font-semibold">
@@ -1101,7 +1101,7 @@ export function AdminDashboardClient({
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className={isDark ? "text-[#9c9588]" : "text-stone-500"}>
+                  <dt className={isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"}>
                     Payment
                   </dt>
                   <dd className="capitalize">
@@ -1111,7 +1111,7 @@ export function AdminDashboardClient({
                 {activeOrder.payment_reference && (
                   <div className="flex justify-between gap-4">
                     <dt
-                      className={isDark ? "text-[#9c9588]" : "text-stone-500"}
+                      className={isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"}
                     >
                       Reference
                     </dt>
@@ -1125,13 +1125,13 @@ export function AdminDashboardClient({
               <div
                 className={`mt-4 rounded-2xl border p-4 ${
                   isDark
-                    ? "border-white/10 bg-[#191e17]"
-                    : "border-black/10 bg-white"
+                    ? "border-white/10 bg-[#0b3d66]"
+                    : "border-black/10 bg-[#e8f4fc]"
                 }`}
               >
                 <h4
                   className={`text-[11px] font-medium uppercase tracking-wider ${
-                    isDark ? "text-[#9c9588]" : "text-stone-500"
+                    isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"
                   }`}
                 >
                   Line items
@@ -1150,8 +1150,8 @@ export function AdminDashboardClient({
                         <div
                           className={`h-11 w-11 shrink-0 overflow-hidden rounded-xl border ${
                             isDark
-                              ? "border-white/10 bg-[#0d100c]"
-                              : "border-black/10 bg-[#f7f3eb]"
+                              ? "border-white/10 bg-[#041526]"
+                              : "border-black/10 bg-[#d7eefb]"
                           }`}
                         >
                           <img
@@ -1167,7 +1167,7 @@ export function AdminDashboardClient({
                           {item.size && (
                             <div
                               className={`text-xs ${
-                                isDark ? "text-[#9c9588]" : "text-stone-500"
+                                isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"
                               }`}
                             >
                               Size {item.size}
@@ -1176,7 +1176,7 @@ export function AdminDashboardClient({
                         </div>
                       </div>
                       {item.size && (
-                        <span className="rounded-md bg-[#191d16] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#e6cb95]">
+                        <span className="rounded-md bg-[#072a4a] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#7ec4f0]">
                           {item.size}
                         </span>
                       )}
@@ -1202,8 +1202,8 @@ export function AdminDashboardClient({
                 onClick={() => void copyOrderId(activeOrder.id)}
                 className={`rounded-full px-4 py-2 text-xs font-medium transition ${
                   isDark
-                    ? "bg-[#c8a96e] text-[#141812] hover:bg-[#d8bc85]"
-                    : "bg-[#191d16] text-[#f7f3eb] hover:bg-[#2f3729]"
+                    ? "bg-[#7ec4f0] text-[#041526] hover:bg-[#a9d8f6]"
+                    : "bg-[#072a4a] text-[#d7eefb] hover:bg-[#0a4a86]"
                 }`}
               >
                 {copiedId === activeOrder.id ? "Copied ID" : "Copy ID"}

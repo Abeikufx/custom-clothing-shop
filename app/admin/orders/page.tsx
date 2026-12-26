@@ -146,14 +146,14 @@ export default function AdminOrdersPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+      <main className="sea-page min-h-screen bg-[#d7eefb] p-8 text-[#06243d]">
         Loading orders...
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f] sm:px-10">
+    <main className="sea-page min-h-screen bg-[#d7eefb] px-6 py-8 text-[#06243d] sm:px-10">
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5">
           <div>
@@ -184,7 +184,7 @@ export default function AdminOrdersPage() {
         )}
 
         {orders.length === 0 ? (
-          <p className="mt-8 rounded-2xl bg-white p-6 text-sm text-stone-600">
+          <p className="mt-8 rounded-2xl bg-[#e8f4fc] p-6 text-sm text-[#2f5270]">
             No orders have been placed yet.
           </p>
         ) : (
@@ -192,26 +192,26 @@ export default function AdminOrdersPage() {
             {orders.map((order) => (
               <article
                 key={order.id}
-                className="rounded-2xl bg-white p-6"
+                className="rounded-2xl bg-[#e8f4fc] p-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <p className="text-xs uppercase tracking-[0.16em] text-[#806d53]">
+                    <p className="text-xs uppercase tracking-[0.16em] text-[#0d5ea8]">
                       Order
                     </p>
-                    <p className="mt-1 break-all font-mono text-xs text-stone-600">
+                    <p className="mt-1 break-all font-mono text-xs text-[#2f5270]">
                       {order.id}
                     </p>
-                    <p className="mt-2 text-xs text-stone-500">
+                    <p className="mt-2 text-xs text-[#3a5d78]">
                       {new Date(order.created_at).toLocaleString()}
                     </p>
-                    <p className="mt-2 text-xs text-stone-500">
+                    <p className="mt-2 text-xs text-[#3a5d78]">
                       Payment: <span className="capitalize">{order.payment_status}</span>
                     </p>
                   </div>
 
                   <div className="min-w-44">
-                    <label className="block text-xs text-stone-500">
+                    <label className="block text-xs text-[#3a5d78]">
                       Order status
                       <select
                         value={order.status}
@@ -219,7 +219,7 @@ export default function AdminOrdersPage() {
                         onChange={(event) =>
                           void updateStatus(order.id, event.target.value)
                         }
-                        className="mt-2 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm capitalize text-[#29251f]"
+                        className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-3 py-2 text-sm capitalize text-[#06243d]"
                       >
                         {statuses
                           .filter((status) => canSelectOrderStatus(order, status))
@@ -234,7 +234,7 @@ export default function AdminOrdersPage() {
                 </div>
 
                 <div className="mt-5 grid gap-5 lg:grid-cols-2">
-                  <div className="rounded-xl bg-[#f7f3eb] p-4 text-sm">
+                  <div className="rounded-xl bg-[#d7eefb] p-4 text-sm">
                     <p className="font-medium">Delivery details</p>
                     <p className="mt-2">
                       {order.customer_name || "Name not provided"}
@@ -246,7 +246,7 @@ export default function AdminOrdersPage() {
                         "Location not provided"}
                     </p>
                     {order.delivery_notes && (
-                      <p className="mt-2 text-stone-600">
+                      <p className="mt-2 text-[#2f5270]">
                         Notes: {order.delivery_notes}
                       </p>
                     )}
