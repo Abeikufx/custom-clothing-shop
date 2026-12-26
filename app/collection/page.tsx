@@ -87,6 +87,25 @@ function CollectionContent() {
     });
   }, [products, selectedCategory, searchTerm]);
 
+  const [sort, setSort] = useState("newest");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [visible, setVisible] = useState(12);
+
+  useEffect(() => {
+    setVisible(12);
+  }, [selectedCategory, searchTerm, sort, maxPrice]);
+
+  const sortedProducts = filteredProducts
+    .filter((p) => !maxPrice || Number(p.price) <= Number(maxPrice))
+    .sort((a, b) =>
+      sort === "low"
+        ? Number(a.price) - Number(b.price)
+        : sort === "high"
+          ? Number(b.price) - Number(a.price)
+          : 0
+    );
+  const shownProducts = sortedProducts.slice(0, visible);
+
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = searchInput.trim();
@@ -98,6 +117,7 @@ function CollectionContent() {
   function handleClearFilters() {
     setSearchDraft({ urlQuery: "", value: "" });
     setSelectedCategory("All");
+    setMaxPrice("");
     router.push("/collection");
   }
 
@@ -219,6 +239,28 @@ function CollectionContent() {
           })}
         </div>
 
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
+          <select
+            aria-label="Sort products"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="rounded-full border border-[#29251f]/20 bg-white px-4 py-2"
+          >
+            <option value="newest">Newest first</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+          </select>
+          <input
+            type="number"
+            min="0"
+            aria-label="Maximum price in GHS"
+            placeholder="Max price (GHS)"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+            className="w-36 rounded-full border border-[#29251f]/20 bg-white px-4 py-2"
+          />
+        </div>
+
         {loading ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((n) => (
@@ -228,7 +270,7 @@ function CollectionContent() {
               </div>
             ))}
           </div>
-        ) : filteredProducts.length === 0 ? (
+        ) : sortedProducts.length === 0 ? (
           <div className="mt-8 rounded-3xl border border-[#29251f]/10 bg-white p-10 text-center">
             <p className="font-serif text-2xl">No pieces match that search</p>
             <p className="mt-2 text-sm text-[#6b655c]">
@@ -246,7 +288,7 @@ function CollectionContent() {
           </div>
         ) : (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {filteredProducts.map((product) => {
+            {shownProducts.map((product) => {
               const productCount = getProductBagCount(product);
 
               return (
@@ -323,6 +365,18 @@ function CollectionContent() {
             })}
           </div>
         )}
+        {!loading && sortedProducts.length > visible && (
+          <div className="mt-8 text-center">
+            <button
+              type="button"
+              onClick={() => setVisible((v) => v + 12)}
+              className="rounded-full bg-[#343d30] px-6 py-3 text-sm text-white"
+            >
+              Load more
+            </button>
+          </div>
+        )}
+
       </section>
     </main>
   );
