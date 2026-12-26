@@ -161,6 +161,7 @@ export default function Home() {
     setCurrentSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
   const slide = HERO_SLIDES[currentSlide];
   return (
+    <>
     <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
       <AnnouncementBar />
       {/* Top Announcement Bar */}
@@ -429,7 +430,6 @@ export default function Home() {
                         {SIZES.map((size) => {
                           const active = selectedSize === size;
                           return (
-    <>
                             <button
                               key={size}
                               type="button"
@@ -519,5 +519,6 @@ export default function Home() {
       <NewsletterSignupSection />
           </main>
       <StorefrontFooter />
+  </>
   );
 }

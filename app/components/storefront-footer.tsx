@@ -9,7 +9,7 @@ export function StorefrontFooter({
   brandName = "MARS & CO.",
   tagline = "Contemporary tailoring, small-batch artist capsules, and bespoke commissions crafted with Accra roots and global dispatch.",
 }: StorefrontFooterProps) {
-  const year = new Date().getFullYear();
+  const year = 2026;
 
   return (
     <footer className="mt-16 border-t border-neutral-200 bg-[#141712] text-[#f5f1e8]">
