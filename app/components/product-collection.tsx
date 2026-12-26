@@ -133,19 +133,19 @@ export default function ProductCollection({
   return (
     <>
       <StorefrontHeader />
-      <main className="sea-page min-h-screen text-[#122430]">
+      <main className="sea-page min-h-screen text-[#06243d]">
       <section className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
         <Link
           href="/collection"
-          className="text-sm underline decoration-[#7aa3ad] underline-offset-4"
+          className="text-sm underline decoration-[#5b8fb3] underline-offset-4"
         >
           Back to collection
         </Link>
         <p className="sea-eyebrow mt-10">
           MARS & CO. collections
         </p>
-        <h1 className="mt-3 font-serif text-5xl text-[#0b1f33] sm:text-6xl">{title}</h1>
-        <p className="mt-4 max-w-2xl text-sm leading-6 text-[#4a616c]">
+        <h1 className="mt-3 font-serif text-5xl text-[#072a4a] sm:text-6xl">{title}</h1>
+        <p className="mt-4 max-w-2xl text-sm leading-6 text-[#2f5270]">
           {description}
         </p>
 
@@ -155,7 +155,7 @@ export default function ProductCollection({
           </p>
         )}
 
-        <div className="mt-8 grid gap-3 rounded-2xl bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-8 grid gap-3 rounded-2xl bg-[#e8f4fc] p-4 sm:grid-cols-2 lg:grid-cols-5">
           <label className="text-sm lg:col-span-2">
             Search this collection
             <input
@@ -208,16 +208,16 @@ export default function ProductCollection({
               setMaximumPrice("");
               setSortOrder("newest");
             }}
-            className="self-end rounded-xl border border-[#122430]/20 px-4 py-3 text-sm transition hover:bg-[#f4f8f9]"
+            className="self-end rounded-xl border border-[#06243d]/20 px-4 py-3 text-sm transition hover:bg-[#d7eefb]"
           >
             Clear filters
           </button>
         </div>
 
         {loading ? (
-          <p className="mt-8 text-sm text-stone-600">Loading collection...</p>
+          <p className="mt-8 text-sm text-[#2f5270]">Loading collection...</p>
         ) : products.length === 0 ? (
-          <div className="mt-8 rounded-2xl bg-white p-6 text-sm text-stone-600">
+          <div className="mt-8 rounded-2xl bg-[#e8f4fc] p-6 text-sm text-[#2f5270]">
             <p>No products are listed in this collection yet.</p>
             {category && (
               <p className="mt-2">
@@ -227,7 +227,7 @@ export default function ProductCollection({
             )}
           </div>
         ) : filteredProducts.length === 0 ? (
-          <p className="mt-8 rounded-2xl bg-white p-6 text-sm text-stone-600">
+          <p className="mt-8 rounded-2xl bg-[#e8f4fc] p-6 text-sm text-[#2f5270]">
             No products match those filters. Try changing or clearing them.
           </p>
         ) : (
@@ -251,7 +251,7 @@ export default function ProductCollection({
         )}
 
         {notice && (
-          <p role="status" className="mt-6 text-sm text-[#176575]">
+          <p role="status" className="mt-6 text-sm text-[#0d5ea8]">
             {notice}{" "}
             <Link href="/bag" className="underline underline-offset-4">
               View bag

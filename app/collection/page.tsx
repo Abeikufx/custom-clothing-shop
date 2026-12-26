@@ -154,14 +154,14 @@ function CollectionContent() {
   return (
     <>
       <StorefrontHeader />
-      <main className="sea-page min-h-screen text-[#122430]">
+      <main className="sea-page min-h-screen text-[#06243d]">
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="sea-eyebrow">
               Storefront
             </p>
-            <h1 className="mt-2 font-serif text-4xl text-[#0b1f33] sm:text-5xl">
+            <h1 className="mt-2 font-serif text-4xl text-[#072a4a] sm:text-5xl">
               Collection
             </h1>
           </div>
@@ -170,7 +170,7 @@ function CollectionContent() {
             onSubmit={handleSearchSubmit}
             className="flex w-full max-w-md items-center gap-2"
           >
-            <div className="flex w-full items-center rounded-full border border-[#122430]/20 bg-white px-4 py-2 focus-within:border-[#176575]">
+            <div className="flex w-full items-center rounded-full border border-[#06243d]/20 bg-[#e8f4fc] px-4 py-2 focus-within:border-[#0d5ea8]">
               <input
                 type="text"
                 value={searchInput}
@@ -188,7 +188,7 @@ function CollectionContent() {
                     if (searchTerm) router.push("/collection");
                   }}
                   aria-label="Clear search"
-                  className="ml-2 text-xs text-[#176575] hover:text-[#122430]"
+                  className="ml-2 text-xs text-[#0d5ea8] hover:text-[#06243d]"
                 >
                   ✕
                 </button>
@@ -196,7 +196,7 @@ function CollectionContent() {
             </div>
             <button
               type="submit"
-              className="rounded-full bg-[#176575] px-5 py-2.5 text-sm text-white transition hover:bg-[#114e5a]"
+              className="rounded-full bg-[#0d5ea8] px-5 py-2.5 text-sm text-white transition hover:bg-[#0a4a86]"
             >
               Search
             </button>
@@ -213,8 +213,8 @@ function CollectionContent() {
                 onClick={() => setSelectedCategory(category)}
                 className={`rounded-full px-4 py-2 text-xs font-medium transition ${
                   active
-                    ? "bg-[#176575] text-white"
-                    : "bg-white text-[#122430] hover:bg-[#e4eef0]"
+                    ? "bg-[#0d5ea8] text-white"
+                    : "bg-[#e8f4fc] text-[#06243d] hover:bg-[#d4ebf8]"
                 }`}
               >
                 {category}
@@ -228,7 +228,7 @@ function CollectionContent() {
             aria-label="Sort products"
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="rounded-full border border-[#122430]/20 bg-white px-4 py-2"
+            className="rounded-full border border-[#06243d]/20 bg-[#e8f4fc] px-4 py-2"
           >
             <option value="newest">Newest first</option>
             <option value="low">Price: low to high</option>
@@ -241,7 +241,7 @@ function CollectionContent() {
             placeholder="Max price (GHS)"
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
-            className="w-36 rounded-full border border-[#122430]/20 bg-white px-4 py-2"
+            className="w-36 rounded-full border border-[#06243d]/20 bg-[#e8f4fc] px-4 py-2"
           />
         </div>
 
@@ -249,15 +249,15 @@ function CollectionContent() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((n) => (
               <div key={n} className="animate-pulse">
-                <div className="h-72 rounded-[1.5rem] bg-[#cfe0e4]" />
-                <div className="mt-3 h-4 w-32 rounded bg-[#c5d6da]" />
+                <div className="h-72 rounded-[1.5rem] bg-[#c5e3f5]" />
+                <div className="mt-3 h-4 w-32 rounded bg-[#b7daf3]" />
               </div>
             ))}
           </div>
         ) : sortedProducts.length === 0 ? (
-          <div className="mt-8 rounded-3xl border border-[#122430]/10 bg-white p-10 text-center">
+          <div className="mt-8 rounded-3xl border border-[#06243d]/10 bg-[#e8f4fc] p-10 text-center">
             <p className="font-serif text-2xl">No pieces match that search</p>
-            <p className="mt-2 text-sm text-[#4a616c]">
+            <p className="mt-2 text-sm text-[#2f5270]">
               {searchTerm
                 ? `Nothing came up for "${searchTerm}". Try another keyword or reset filters.`
                 : "Try another category or check back for new studio drops."}
@@ -265,7 +265,7 @@ function CollectionContent() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="mt-5 rounded-full bg-[#176575] px-6 py-2.5 text-xs font-medium text-white transition hover:bg-[#114e5a]"
+              className="mt-5 rounded-full bg-[#0d5ea8] px-6 py-2.5 text-xs font-medium text-white transition hover:bg-[#0a4a86]"
             >
               Clear filters
             </button>
@@ -295,7 +295,7 @@ function CollectionContent() {
               onClick={() =>
                 setVisibleState({ key: filterKey, count: visible + 12 })
               }
-              className="rounded-full bg-[#176575] px-6 py-3 text-sm text-white"
+              className="rounded-full bg-[#0d5ea8] px-6 py-3 text-sm text-white"
             >
               Load more
             </button>
@@ -313,7 +313,7 @@ export default function CollectionPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#f4f8f9] px-6 py-12 text-sm text-[#4a616c] sm:px-10">
+        <main className="min-h-screen bg-[#d7eefb] px-6 py-12 text-sm text-[#2f5270] sm:px-10">
           Loading collection...
         </main>
       }

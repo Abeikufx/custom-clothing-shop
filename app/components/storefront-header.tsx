@@ -40,13 +40,13 @@ export function StorefrontHeader({
   }
 
   return (
-    <header className="sea-glass sticky top-0 z-40 border-b border-[#0b1f33]/10">
+    <header className="sea-glass sticky top-0 z-40 border-b border-[#7ec4f0]/25 text-white">
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="shrink-0 font-serif text-lg font-semibold tracking-tight text-[#0b1f33] sm:text-xl"
+          className="shrink-0 font-serif text-lg font-semibold tracking-tight text-white sm:text-xl"
         >
-          MARS &amp; <span className="italic text-[#176575]">CO.</span>
+          MARS &amp; <span className="italic text-[#7ec4f0]">CO.</span>
         </Link>
 
         <nav
@@ -62,8 +62,8 @@ export function StorefrontHeader({
                 href={link.href}
                 className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
                   active
-                    ? "bg-[#0b1f33] text-[#f4f8f9]"
-                    : "text-[#122430] hover:bg-[#d7e8ea]"
+                    ? "bg-[#1a73c7] text-white"
+                    : "text-[#d6ebf8] hover:bg-white/10"
                 }`}
               >
                 {link.label}
@@ -77,19 +77,19 @@ export function StorefrontHeader({
             onSubmit={handleSearch}
             className="ml-auto hidden flex-1 max-w-sm md:flex"
           >
-            <div className="flex w-full items-center rounded-full border border-[#0b1f33]/12 bg-white/80 pl-4 pr-1 py-0.5 transition focus-within:border-[#176575]">
+            <div className="flex w-full items-center rounded-full border border-[#7ec4f0]/35 bg-[#0b3d66] pl-4 pr-1 py-0.5 transition focus-within:border-[#7ec4f0]">
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search pieces…"
                 aria-label="Search products"
-                className="w-full min-w-0 bg-transparent py-1.5 text-sm outline-none placeholder:text-[#7a9098]"
+                className="w-full min-w-0 bg-transparent py-1.5 text-sm text-white outline-none placeholder:text-[#b9daf0]"
               />
               <button
                 type="submit"
                 aria-label="Submit search"
-                className="flex h-8 w-9 shrink-0 items-center justify-center rounded-full text-[#0b1f33] transition hover:bg-[#d7e8ea]"
+                className="flex h-8 w-9 shrink-0 items-center justify-center rounded-full text-white transition hover:bg-white/10"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -117,7 +117,7 @@ export function StorefrontHeader({
         >
           <Link
             href="/dashboard"
-            className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-[#122430] transition hover:bg-[#d7e8ea] sm:inline-flex"
+            className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-[#d6ebf8] transition hover:bg-white/10 sm:inline-flex"
           >
             Account
           </Link>

@@ -72,11 +72,11 @@ export default function AccountPage() {
   return (
     <>
       <StorefrontHeader showSearch={false} />
-      <main className="sea-page min-h-screen px-4 py-8 text-[#122430] sm:px-6 lg:px-8">
+      <main className="sea-page min-h-screen px-4 py-8 text-[#06243d] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
-        <div className="mx-auto mt-4 grid max-w-4xl overflow-hidden rounded-[2rem] bg-white shadow-sm md:grid-cols-2">
-          <section className="flex min-h-80 flex-col justify-between bg-[#0b1f33] p-8 text-white sm:p-10">
-            <p className="text-xs uppercase tracking-[0.2em] text-[#b7d9d6]">
+        <div className="mx-auto mt-4 grid max-w-4xl overflow-hidden rounded-[2rem] bg-[#e8f4fc] shadow-sm md:grid-cols-2">
+          <section className="flex min-h-80 flex-col justify-between bg-[#072a4a] p-8 text-white sm:p-10">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#b7daf3]">
               Welcome to MARS & CO.
             </p>
             <div>
@@ -93,7 +93,7 @@ export default function AccountPage() {
           </section>
 
           <section className="p-6 sm:p-10">
-            <div className="grid grid-cols-2 rounded-full bg-[#e8f1f3] p-1 text-center text-sm">
+            <div className="grid grid-cols-2 rounded-full bg-[#d6ebf8] p-1 text-center text-sm">
               <button
                 type="button"
                 onClick={() => {
@@ -102,7 +102,7 @@ export default function AccountPage() {
                   setMessage("");
                 }}
                 className={`rounded-full px-3 py-2 ${
-                  tab === "signin" ? "bg-white shadow-sm" : ""
+                  tab === "signin" ? "bg-[#e8f4fc] shadow-sm" : ""
                 }`}
               >
                 Sign in
@@ -115,7 +115,7 @@ export default function AccountPage() {
                   setMessage("");
                 }}
                 className={`rounded-full px-3 py-2 ${
-                  tab === "signup" ? "bg-white shadow-sm" : ""
+                  tab === "signup" ? "bg-[#e8f4fc] shadow-sm" : ""
                 }`}
               >
                 Sign up
@@ -125,7 +125,7 @@ export default function AccountPage() {
             <h2 className="mt-8 font-serif text-3xl">
               {tab === "signup" ? "Create your account" : "Welcome back"}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-stone-600">
+            <p className="mt-2 text-sm leading-6 text-[#2f5270]">
               {tab === "signup"
                 ? "Join us to keep track of your orders."
                 : "Sign in to see your account and orders."}
@@ -141,7 +141,7 @@ export default function AccountPage() {
                     required
                     autoComplete="name"
                     placeholder="Your name"
-                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#176575]"
+                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#0d5ea8]"
                   />
                 </label>
               )}
@@ -154,7 +154,7 @@ export default function AccountPage() {
                   required
                   autoComplete="email"
                   placeholder="you@example.com"
-                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#176575]"
+                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#0d5ea8]"
                 />
               </label>
 
@@ -169,7 +169,7 @@ export default function AccountPage() {
                     tab === "signup" ? "new-password" : "current-password"
                   }
                   placeholder="Enter your password"
-                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#176575]"
+                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#0d5ea8]"
                 />
               </label>
 
@@ -188,7 +188,7 @@ export default function AccountPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-full bg-[#176575] px-5 py-3.5 text-sm text-white transition hover:bg-[#114e5a] disabled:opacity-60"
+                className="w-full rounded-full bg-[#0d5ea8] px-5 py-3.5 text-sm text-white transition hover:bg-[#0a4a86] disabled:opacity-60"
               >
                 {loading
                   ? "Please wait..."

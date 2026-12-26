@@ -45,11 +45,11 @@ export function ProductCard({
 
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-[#0b1f33]/8 bg-white/90 shadow-[0_12px_28px_-20px_rgba(11,31,51,0.45)] transition duration-300 hover:-translate-y-1 hover:border-[#176575]/25 hover:shadow-[0_18px_36px_-18px_rgba(23,101,117,0.4)] ${className}`}
+      className={`group flex flex-col overflow-hidden rounded-2xl border border-[#072a4a]/8 bg-[#e8f4fc] shadow-[0_12px_28px_-20px_rgba(11,31,51,0.45)] transition duration-300 hover:-translate-y-1 hover:border-[#0d5ea8]/25 hover:shadow-[0_18px_36px_-18px_rgba(23,101,117,0.4)] ${className}`}
     >
       <Link
         href={`/products/${product.id}`}
-        className={`relative block overflow-hidden bg-[#d7e8ea] ${imageHeight}`}
+        className={`relative block overflow-hidden bg-[#c5e3f5] ${imageHeight}`}
         aria-label={`View ${product.name}`}
       >
         <ProductImage
@@ -59,7 +59,7 @@ export function ProductCard({
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.05]"
         />
         {product.category ? (
-          <span className="absolute bottom-2 left-2 rounded-full bg-[#0b1f33]/70 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white backdrop-blur-sm">
+          <span className="absolute bottom-2 left-2 rounded-full bg-[#072a4a]/70 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white backdrop-blur-sm">
             {product.category}
           </span>
         ) : null}
@@ -68,15 +68,15 @@ export function ProductCard({
       <div className="flex flex-1 flex-col justify-between p-3.5">
         <div>
           <div className="flex items-start justify-between gap-2">
-            <h2 className="line-clamp-2 font-serif text-base leading-snug text-[#122430] sm:text-lg">
+            <h2 className="line-clamp-2 font-serif text-base leading-snug text-[#06243d] sm:text-lg">
               <Link
                 href={`/products/${product.id}`}
-                className="hover:text-[#176575]"
+                className="hover:text-[#0d5ea8]"
               >
                 {product.name}
               </Link>
             </h2>
-            <span className="shrink-0 pt-0.5 text-sm font-medium text-[#0b1f33]">
+            <span className="shrink-0 pt-0.5 text-sm font-medium text-[#072a4a]">
               {priceLabel}
             </span>
           </div>
@@ -99,8 +99,8 @@ export function ProductCard({
                     onClick={() => onSizeChange(size)}
                     className={`flex-1 rounded-full py-1.5 text-[11px] font-medium transition ${
                       active
-                        ? "bg-[#0b1f33] text-white"
-                        : "bg-[#e8f1f3] text-[#4a616c] hover:bg-[#d7e8ea]"
+                        ? "bg-[#072a4a] text-white"
+                        : "bg-[#d6ebf8] text-[#2f5270] hover:bg-[#c5e3f5]"
                     }`}
                   >
                     {size}
@@ -110,7 +110,7 @@ export function ProductCard({
             </div>
 
             {!canAdd && (
-              <p className="text-[11px] text-[#176575]">
+              <p className="text-[11px] text-[#0d5ea8]">
                 Choose a size to add to bag
               </p>
             )}
@@ -120,7 +120,7 @@ export function ProductCard({
                 type="button"
                 onClick={onAddToBag}
                 disabled={!canAdd}
-                className="flex-1 rounded-full bg-[#176575] px-4 py-2.5 text-center text-xs font-medium text-white transition hover:bg-[#114e5a] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex-1 rounded-full bg-[#0d5ea8] px-4 py-2.5 text-center text-xs font-medium text-white transition hover:bg-[#0a4a86] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {justAdded
                   ? "Added ✓"
@@ -133,7 +133,7 @@ export function ProductCard({
                   type="button"
                   onClick={onRemoveFromBag}
                   aria-label={`Remove ${product.name} from bag`}
-                  className="rounded-full border border-[#0b1f33]/15 px-3 py-2.5 text-xs transition hover:bg-[#e8f1f3]"
+                  className="rounded-full border border-[#072a4a]/15 px-3 py-2.5 text-xs transition hover:bg-[#d6ebf8]"
                 >
                   −
                 </button>
@@ -143,7 +143,7 @@ export function ProductCard({
         ) : (
           <Link
             href={`/products/${product.id}`}
-            className="mt-3 inline-flex items-center text-xs font-medium uppercase tracking-[0.14em] text-[#176575] underline-offset-4 hover:underline"
+            className="mt-3 inline-flex items-center text-xs font-medium uppercase tracking-[0.14em] text-[#0d5ea8] underline-offset-4 hover:underline"
           >
             View details
           </Link>

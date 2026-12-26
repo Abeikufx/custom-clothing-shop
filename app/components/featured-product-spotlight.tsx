@@ -23,7 +23,7 @@ export function FeaturedProductSpotlight({
 }: FeaturedProductSpotlightProps) {
   return (
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="grid items-center gap-8 rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm md:grid-cols-2 md:p-10">
+      <div className="grid items-center gap-8 rounded-2xl border border-neutral-200 bg-[#e8f4fc] p-6 shadow-sm md:grid-cols-2 md:p-10">
         <div className="overflow-hidden rounded-xl bg-neutral-100">
           <img
             src={imageSrc}
@@ -36,7 +36,7 @@ export function FeaturedProductSpotlight({
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-700">
             {subtitle}
           </p>
-          <h2 className="font-serif text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
+          <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#072a4a] sm:text-4xl">
             {title}
           </h2>
           {priceLabel && (

@@ -29,14 +29,14 @@ export function EditorialStoriesSection({ stories = DEFAULT_STORIES, title = "Ed
       <div className="mb-6 flex items-end justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-neutral-500">{eyebrow}</p>
-          <h2 className="mt-1 font-serif text-2xl font-semibold text-neutral-950 sm:text-3xl">{title}</h2>
+          <h2 className="mt-1 font-serif text-2xl font-semibold text-[#072a4a] sm:text-3xl">{title}</h2>
         </div>
         <Link href="/collection" className="text-sm font-medium text-neutral-800 underline-offset-4 hover:underline">Shop the look</Link>
       </div>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {stories.map((story) => (
-          <Link key={story.id} href={story.href} className="group flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:border-neutral-400">
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0b1f33]">
+          <Link key={story.id} href={story.href} className="group flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-[#e8f4fc] transition hover:border-neutral-400">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#072a4a]">
               {story.imageSrc ? <img src={story.imageSrc} alt={story.title} className="h-full w-full object-cover opacity-90 transition duration-300 group-hover:scale-[1.03]" /> : null}
               <span className="absolute bottom-3 left-3 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300">{story.tag}</span>
             </div>
@@ -45,7 +45,7 @@ export function EditorialStoriesSection({ stories = DEFAULT_STORIES, title = "Ed
                 <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-500">
                   <span>{story.tag}</span>{story.readTime ? <><span>·</span><span>{story.readTime}</span></> : null}
                 </div>
-                <h3 className="mt-2 font-serif text-xl font-semibold leading-snug text-neutral-950 group-hover:underline">{story.title}</h3>
+                <h3 className="mt-2 font-serif text-xl font-semibold leading-snug text-[#072a4a] group-hover:underline">{story.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-neutral-600">{story.excerpt}</p>
               </div>
               <span className="mt-4 inline-flex text-xs font-semibold uppercase tracking-[0.16em] text-neutral-900">Read more →</span>

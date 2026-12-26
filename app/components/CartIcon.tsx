@@ -25,7 +25,7 @@ export function CartIcon({ count }: CartIconProps) {
     <Link
       href="/bag"
       aria-label={`Shopping cart with ${count} items`}
-      className="group inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-[#122430] transition hover:bg-[#d7e8ea]"
+      className="group inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-[#d6ebf8] transition hover:bg-white/10"
     >
       <span
         className={`relative inline-flex transition-transform duration-300 ${
@@ -49,7 +49,7 @@ export function CartIcon({ count }: CartIconProps) {
 
         {count > 0 && (
           <span
-            className={`absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#176575] px-1 text-[11px] font-bold leading-none text-white shadow-sm transition-transform duration-300 ${
+            className={`absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1a73c7] px-1 text-[11px] font-bold leading-none text-white shadow-sm transition-transform duration-300 ${
               animate ? "scale-125" : "scale-100"
             }`}
           >
@@ -57,7 +57,7 @@ export function CartIcon({ count }: CartIconProps) {
           </span>
         )}
       </span>
-      <span className="transition group-hover:text-[#176575]">Cart</span>
+      <span className="transition group-hover:text-white">Cart</span>
     </Link>
   );
 }

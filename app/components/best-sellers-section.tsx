@@ -38,13 +38,13 @@ export function BestSellersSection({
           <p className="sea-eyebrow">
             Most Requested
           </p>
-          <h2 className="mt-1 font-serif text-2xl font-semibold text-[#0b1f33] sm:text-3xl">
+          <h2 className="mt-1 font-serif text-2xl font-semibold text-[#072a4a] sm:text-3xl">
             {title}
           </h2>
         </div>
         <Link
           href={viewAllHref}
-          className="text-sm font-medium text-[#176575] underline-offset-4 hover:underline"
+          className="text-sm font-medium text-[#0d5ea8] underline-offset-4 hover:underline"
         >
           View all
         </Link>
@@ -63,9 +63,9 @@ export function BestSellersSection({
             <Link
               key={product.id}
               href={href}
-              className="group overflow-hidden rounded-2xl border border-[#0b1f33]/8 bg-white/90 shadow-[0_12px_28px_-20px_rgba(11,31,51,0.4)] transition duration-300 hover:-translate-y-1 hover:border-[#176575]/25 hover:shadow-[0_18px_36px_-18px_rgba(23,101,117,0.35)]"
+              className="group overflow-hidden rounded-2xl border border-[#072a4a]/8 bg-[#e8f4fc] shadow-[0_12px_28px_-20px_rgba(11,31,51,0.4)] transition duration-300 hover:-translate-y-1 hover:border-[#0d5ea8]/25 hover:shadow-[0_18px_36px_-18px_rgba(23,101,117,0.35)]"
             >
-              <div className="aspect-[4/5] w-full overflow-hidden bg-[#d7e8ea]">
+              <div className="aspect-[4/5] w-full overflow-hidden bg-[#c5e3f5]">
                 {product.image_url ? (
                   <img
                     src={product.image_url}
@@ -79,7 +79,7 @@ export function BestSellersSection({
                 )}
               </div>
               <div className="p-3.5">
-                <p className="truncate text-sm font-medium text-neutral-950">
+                <p className="truncate text-sm font-medium text-[#072a4a]">
                   {product.name}
                 </p>
                 {formattedPrice && (

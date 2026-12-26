@@ -39,7 +39,7 @@ export function ProductImage({
   if (!currentSrc) {
     return (
       <div
-        className={`flex items-center justify-center bg-[#d7e8ea] text-sm text-[#4a616c] ${className}`}
+        className={`flex items-center justify-center bg-[#c5e3f5] text-sm text-[#2f5270] ${className}`}
         role="img"
         aria-label={alt}
       >
