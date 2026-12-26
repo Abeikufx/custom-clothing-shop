@@ -245,7 +245,22 @@ export default function CheckoutPage() {
     }
 
     const orderItems = Array.from(variantQuantities.values());
-    const orderNotes = deliveryNotes ? `Delivery notes:\n${deliveryNotes}` : "";
+    const digitalAddress = String(formData.get("digitalAddress") || "").trim().toUpperCase();
+    const orderSizeCounts = new Map<string, number>();
+    for (const item of items) {
+      const line = `- ${item.name} - size ${item.size}`;
+      orderSizeCounts.set(line, (orderSizeCounts.get(line) || 0) + 1);
+    }
+    const orderSizeList = Array.from(orderSizeCounts, ([line, n]) =>
+      n > 1 ? `${line} x ${n}` : line
+    );
+    const orderNotes = [
+      `Selected sizes:\n${orderSizeList.join("\n")}`,
+      deliveryNotes ? `Delivery notes:\n${deliveryNotes}` : "",
+      digitalAddress ? `GhanaPostGPS: ${digitalAddress}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
 
     setPlacingOrder(true);
 
@@ -397,6 +412,16 @@ export default function CheckoutPage() {
                     required
                     rows={3}
                     autoComplete="street-address"
+                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                  />
+                </label>
+
+                <label className="block text-sm">
+                  GhanaPostGPS digital address (optional)
+                  <input
+                    name="digitalAddress"
+                    maxLength={20}
+                    placeholder="e.g. GA-123-4567"
                     className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
                   />
                 </label>
