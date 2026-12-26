@@ -63,28 +63,28 @@ export default function Home() {
       <AnnouncementBar />
       <StorefrontHeader />
 
-      <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
+      <main className="sea-page min-h-screen text-[#122430]">
         <HeroVideoBanner
           posterSrc="/hero/campaign.PNG"
           title="MARS & CO."
-          subtitle="Elevated streetwear, artist capsules, and bespoke commissions — made in Ghana, shipped with care."
+          subtitle="Coastal atelier streetwear, artist capsules, and bespoke commissions — made in Ghana, shipped with care."
           ctaLabel="Shop Collection"
           ctaHref="/collection"
         />
 
         {/* Trust strip */}
-        <div className="border-b border-black/5 bg-[#eef7ee] px-4 py-2.5 text-[#1b6b29]">
+        <div className="border-b border-[#0b1f33]/8 bg-[#e7f4ee] px-4 py-2.5 text-[#1b6b4a]">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] font-semibold sm:justify-between sm:text-xs">
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
               <span>✓ Made in Ghana</span>
-              <span className="hidden text-black/20 sm:inline">|</span>
+              <span className="hidden text-[#0b1f33]/20 sm:inline">|</span>
               <span>✓ Nationwide delivery</span>
-              <span className="hidden text-black/20 sm:inline">|</span>
+              <span className="hidden text-[#0b1f33]/20 sm:inline">|</span>
               <span>✓ Paystack protected</span>
             </div>
             <a
               href="/delivery-returns"
-              className="text-[#1b6b29] underline-offset-2 hover:underline"
+              className="text-[#1b6b4a] underline-offset-2 hover:underline"
             >
               Delivery & returns
             </a>
@@ -102,12 +102,12 @@ export default function Home() {
               {[1, 2, 3, 4].map((n) => (
                 <div
                   key={n}
-                  className="animate-pulse overflow-hidden rounded-xl border border-neutral-200 bg-white"
+                  className="animate-pulse overflow-hidden rounded-xl border border-[#0b1f33]/8 bg-white"
                 >
-                  <div className="aspect-[4/5] w-full bg-stone-200" />
+                  <div className="aspect-[4/5] w-full bg-[#d7e8ea]" />
                   <div className="space-y-2 p-3.5">
-                    <div className="h-3 w-3/4 rounded bg-stone-200" />
-                    <div className="h-3 w-1/2 rounded bg-stone-200" />
+                    <div className="h-3 w-3/4 rounded bg-[#d7e8ea]" />
+                    <div className="h-3 w-1/2 rounded bg-[#d7e8ea]" />
                   </div>
                 </div>
               ))}
@@ -137,13 +137,13 @@ export default function Home() {
         >
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-neutral-500">
+              <p className="sea-eyebrow">
                 Our Approach
               </p>
-              <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
+              <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#0b1f33] sm:text-4xl">
                 Small-batch. Intentional. Rooted in Accra.
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-neutral-700 sm:text-base">
+              <p className="mt-4 text-sm leading-relaxed text-[#4a616c] sm:text-base">
                 Every piece is designed and produced with care — from heavyweight
                 essentials to limited artist capsules and made-to-measure
                 commissions. We prioritise fit, fabric, and finish over volume.
@@ -151,25 +151,25 @@ export default function Home() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <a
                   href="/custom-order"
-                  className="rounded-full bg-[#141712] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#f7f3eb] transition hover:bg-[#2f3729]"
+                  className="rounded-full bg-[#0b1f33] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#f4f8f9] transition hover:bg-[#1c6d7c]"
                 >
                   Start a custom brief
                 </a>
                 <a
                   href="/collection"
-                  className="rounded-full border border-[#141712]/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#141712] transition hover:bg-[#ebe6dc]"
+                  className="rounded-full border border-[#0b1f33]/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#0b1f33] transition hover:bg-[#d7e8ea]"
                 >
                   Browse collection
                 </a>
               </div>
             </div>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-[#ebe6dc] lg:aspect-[5/6]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-[#d7e8ea] lg:aspect-[5/6]">
               <img
                 src="/hero/campaign.PNG"
                 alt="MARS & CO. studio work"
                 className="h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#071624]/70 via-transparent to-transparent" />
               <p className="absolute bottom-5 left-5 right-5 text-sm font-medium text-white">
                 Studio notes from Accra — limited runs, tracked dispatch.
               </p>

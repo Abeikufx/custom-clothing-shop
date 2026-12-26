@@ -39,7 +39,7 @@ export default function ProductDetailsPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+        <main className="min-h-screen bg-[#f4f8f9] p-8 text-[#122430]">
           Loading product...
         </main>
       }
@@ -294,11 +294,11 @@ function ProductDetailsContent() {
   return (
     <>
       <StorefrontHeader />
-      <main className="min-h-screen bg-[#f7f3eb] pb-24 text-[#29251f] md:pb-0">
+      <main className="sea-page min-h-screen pb-24 text-[#122430] md:pb-0">
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
         <Link
           href="/collection"
-          className="text-sm underline decoration-[#b6a58d] underline-offset-4"
+          className="text-sm underline decoration-[#7aa3ad] underline-offset-4"
         >
           Back to the collection
         </Link>
@@ -319,7 +319,7 @@ function ProductDetailsContent() {
         ) : (
           <section className="mt-8 grid gap-10 md:grid-cols-2 md:items-start md:gap-16">
             <div className="md:sticky md:top-24">
-              <div className="overflow-hidden rounded-[1.75rem] bg-[#e8dfd1] ring-1 ring-black/5">
+              <div className="overflow-hidden rounded-[1.75rem] bg-[#cfe0e4] ring-1 ring-black/5">
                 {activeImage ? (
                   <img
                     src={activeImage}
@@ -343,7 +343,7 @@ function ProductDetailsContent() {
                       aria-pressed={activeImage === image}
                       className={`shrink-0 overflow-hidden rounded-xl border-2 transition ${
                         activeImage === image
-                          ? "border-[#343d30]"
+                          ? "border-[#176575]"
                           : "border-transparent opacity-80 hover:opacity-100"
                       }`}
                     >
@@ -359,7 +359,7 @@ function ProductDetailsContent() {
             </div>
 
             <div className="py-2 md:py-8">
-              <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#176575]">
                 {product.category}
               </p>
               <h1 className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">
@@ -385,7 +385,7 @@ function ProductDetailsContent() {
                   {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
                 </span>
               </a>
-              <div className="mt-6 border-y border-[#29251f]/10 py-6 text-sm leading-7 text-[#6b655c]">
+              <div className="mt-6 border-y border-[#122430]/10 py-6 text-sm leading-7 text-[#4a616c]">
                 {product.description?.trim() || (
                   <p>
                     A thoughtfully made piece designed for comfort, personal
@@ -416,8 +416,8 @@ function ProductDetailsContent() {
                         }}
                         className={`min-w-[3.25rem] rounded-full px-4 py-2.5 text-sm font-medium transition ${
                           active
-                            ? "bg-[#141712] text-white"
-                            : "border border-[#29251f]/20 bg-white text-[#29251f] hover:bg-[#ebe6dc]"
+                            ? "bg-[#0b1f33] text-white"
+                            : "border border-[#122430]/20 bg-white text-[#122430] hover:bg-[#d7e8ea]"
                         }`}
                       >
                         {size}
@@ -426,7 +426,7 @@ function ProductDetailsContent() {
                   })}
                 </div>
                 {!isClothingSize(selectedSize) && (
-                  <p className="mt-2 text-xs text-[#806d53]">
+                  <p className="mt-2 text-xs text-[#176575]">
                     Select a size to continue
                   </p>
                 )}
@@ -438,7 +438,7 @@ function ProductDetailsContent() {
                   type="button"
                   onClick={addToBag}
                   disabled={!isClothingSize(selectedSize)}
-                  className="w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#252c22] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-full bg-[#176575] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#114e5a] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Add to bag — GHS {Number(product.price).toFixed(2)}
                 </button>
@@ -447,7 +447,7 @@ function ProductDetailsContent() {
                   type="button"
                   onClick={() => void toggleWishlist()}
                   disabled={wishlistSaving}
-                  className="w-full rounded-full border border-[#29251f]/25 px-6 py-3.5 text-sm transition hover:bg-white disabled:opacity-60"
+                  className="w-full rounded-full border border-[#122430]/25 px-6 py-3.5 text-sm transition hover:bg-white disabled:opacity-60"
                 >
                   {wishlistSaving
                     ? "Saving..."
@@ -458,7 +458,7 @@ function ProductDetailsContent() {
               </div>
 
               {notice && (
-                <p role="status" className="mt-4 text-sm text-[#343d30]">
+                <p role="status" className="mt-4 text-sm text-[#176575]">
                   {notice}{" "}
                   <Link href="/bag" className="underline underline-offset-4">
                     View bag
@@ -482,7 +482,7 @@ function ProductDetailsContent() {
 
         {/* Sticky mobile purchase bar */}
         {!loading && product && (
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-[#f7f3eb]/95 px-4 py-3 backdrop-blur-md md:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-[#f4f8f9]/95 px-4 py-3 backdrop-blur-md md:hidden">
             <div className="mx-auto flex max-w-6xl items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-neutral-950">
@@ -499,7 +499,7 @@ function ProductDetailsContent() {
                 type="button"
                 onClick={addToBag}
                 disabled={!isClothingSize(selectedSize)}
-                className="shrink-0 rounded-full bg-[#343d30] px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
+                className="shrink-0 rounded-full bg-[#176575] px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
               >
                 Add to bag
               </button>
@@ -510,11 +510,11 @@ function ProductDetailsContent() {
         {!loading && product && (
           <section
             id="reviews"
-            className="mt-16 border-t border-[#29251f]/10 pt-10"
+            className="mt-16 border-t border-[#122430]/10 pt-10"
           >
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#176575]">
                   Customer feedback
                 </p>
                 <h2 className="mt-2 font-serif text-3xl sm:text-4xl">
@@ -527,7 +527,7 @@ function ProductDetailsContent() {
                     reviews.reduce((sum, review) => sum + review.rating, 0) /
                     reviews.length
                   ).toFixed(1)}
-                  <span className="ml-2 text-amber-600" aria-label="stars">
+                  <span className="ml-2 text-[#c9845a]" aria-label="stars">
                     ★
                   </span>
                   <span className="ml-2 text-sm text-stone-500">
@@ -558,7 +558,7 @@ function ProductDetailsContent() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="font-medium">{review.display_name}</h3>
                         <span
-                          className="text-amber-600"
+                          className="text-[#c9845a]"
                           aria-label={`${review.rating} out of 5 stars`}
                         >
                           {"★".repeat(review.rating)}
@@ -600,7 +600,7 @@ function ProductDetailsContent() {
                             onClick={() => setReviewRating(rating)}
                             className={`text-3xl ${
                               rating <= reviewRating
-                                ? "text-amber-500"
+                                ? "text-[#c9845a]"
                                 : "text-stone-300"
                             }`}
                             aria-label={`${rating} star${rating === 1 ? "" : "s"}`}
@@ -642,7 +642,7 @@ function ProductDetailsContent() {
                     <button
                       type="submit"
                       disabled={reviewSaving}
-                      className="w-full rounded-full bg-[#343d30] px-5 py-3 text-sm text-white disabled:opacity-60"
+                      className="w-full rounded-full bg-[#176575] px-5 py-3 text-sm text-white disabled:opacity-60"
                     >
                       {reviewSaving ? "Publishing..." : "Publish review"}
                     </button>
@@ -664,7 +664,7 @@ function ProductDetailsContent() {
                     </p>
                     <Link
                       href="/account"
-                      className="mt-4 inline-block rounded-full bg-[#343d30] px-5 py-3 text-sm text-white"
+                      className="mt-4 inline-block rounded-full bg-[#176575] px-5 py-3 text-sm text-white"
                     >
                       Sign in
                     </Link>

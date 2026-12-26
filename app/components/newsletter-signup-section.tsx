@@ -52,16 +52,16 @@ export function NewsletterSignupSection({
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="rounded-3xl border border-neutral-200 bg-[#f5f1e8] p-6 sm:p-10">
+      <div className="overflow-hidden rounded-3xl border border-[#0b1f33]/10 bg-[#0b1f33] p-6 text-white sm:p-10">
         <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-neutral-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9fe0da]">
               {eyebrow}
             </p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold text-neutral-950 sm:text-3xl">
+            <h2 className="mt-1 font-serif text-2xl font-semibold text-white sm:text-3xl">
               {heading}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-neutral-700">
+            <p className="mt-2 text-sm leading-relaxed text-[#d7e8ea]">
               {description}
             </p>
           </div>
@@ -75,12 +75,12 @@ export function NewsletterSignupSection({
                 placeholder="you@domain.com"
                 aria-label="Email address"
                 required
-                className="w-full flex-1 rounded-full border border-neutral-300 bg-white px-5 py-3 text-sm text-neutral-950 outline-none transition focus:border-neutral-950"
+                className="w-full flex-1 rounded-full border border-white/20 bg-white px-5 py-3 text-sm text-[#122430] outline-none transition focus:border-[#7ec8c3]"
               />
               <button
                 type="submit"
                 disabled={status === "submitting"}
-                className="rounded-full bg-[#191d16] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#f7f3eb] transition hover:bg-[#2f3729] disabled:opacity-60"
+                className="rounded-full bg-[#7ec8c3] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#0b1f33] transition hover:bg-[#a8ddd8] disabled:opacity-60"
               >
                 {status === "submitting" ? "Joining..." : "Join List"}
               </button>
@@ -88,7 +88,7 @@ export function NewsletterSignupSection({
             {message ? (
               <p
                 className={`mt-2.5 text-xs font-medium ${
-                  status === "error" ? "text-red-700" : "text-emerald-800"
+                  status === "error" ? "text-[#ffb4b4]" : "text-[#9fe0da]"
                 }`}
               >
                 {message}

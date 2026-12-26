@@ -28,7 +28,22 @@ export default function DiscountsPage() {
   }
 
   useEffect(() => {
-    void load();
+    let active = true;
+
+    async function loadCodes() {
+      const { data, error } = await supabase
+        .from("discount_codes")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!active) return;
+      if (error) setMessage(error.message);
+      else setCodes(data as Code[]);
+    }
+
+    void loadCodes();
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function create(e: FormEvent<HTMLFormElement>) {

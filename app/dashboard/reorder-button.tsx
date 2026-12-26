@@ -81,7 +81,7 @@ export function ReorderButton({ order }: Props) {
 
   return (
     <div className="mt-4">
-      <button type="button" onClick={() => void reorder()} disabled={busy} className="rounded-full bg-[#343d30] px-5 py-2.5 text-sm text-white disabled:opacity-60">
+      <button type="button" onClick={() => void reorder()} disabled={busy} className="rounded-full bg-[#176575] px-5 py-2.5 text-sm text-white disabled:opacity-60">
         {busy ? "Adding..." : "Reorder these items"}
       </button>
       {message && <p className="mt-2 text-sm text-stone-600">{message}</p>}

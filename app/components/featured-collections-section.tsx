@@ -27,22 +27,22 @@ export function FeaturedCollectionsSection({ collections = DEFAULT_COLLECTIONS, 
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-6 flex items-end justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-neutral-500">{eyebrow}</p>
-          <h2 className="mt-1 font-serif text-2xl font-semibold text-neutral-950 sm:text-3xl">{title}</h2>
+          <p className="sea-eyebrow">{eyebrow}</p>
+          <h2 className="mt-1 font-serif text-2xl font-semibold text-[#0b1f33] sm:text-3xl">{title}</h2>
         </div>
-        <Link href="/collection" className="text-sm font-medium text-neutral-800 underline-offset-4 hover:underline">Explore all</Link>
+        <Link href="/collection" className="text-sm font-medium text-[#176575] underline-offset-4 hover:underline">Explore all</Link>
       </div>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {collections.map((item) => (
-          <Link key={item.id} href={item.href} className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-[#141712] p-6 text-white transition hover:border-amber-300/60">
+          <Link key={item.id} href={item.href} className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-2xl border border-[#0b1f33]/10 bg-[#0b1f33] p-6 text-white transition hover:border-[#7ec8c3]/70">
             {item.imageSrc ? <img src={item.imageSrc} alt={item.title} className="absolute inset-0 h-full w-full object-cover opacity-80 transition duration-300 group-hover:scale-[1.04]" /> : null}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#071624]/90 via-[#0b1f33]/40 to-[#0b1f33]/20" />
             <div className="relative z-10 flex justify-end">
-              {item.badge ? <span className="rounded-full border border-white/25 bg-black/50 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-amber-200">{item.badge}</span> : null}
+              {item.badge ? <span className="rounded-full border border-white/25 bg-[#071624]/55 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[#9fe0da] backdrop-blur-sm">{item.badge}</span> : null}
             </div>
             <div className="relative z-10">
               <h3 className="font-serif text-2xl font-semibold tracking-tight">{item.title}</h3>
-              {item.subtitle ? <p className="mt-1.5 text-sm text-neutral-200">{item.subtitle}</p> : null}
+              {item.subtitle ? <p className="mt-1.5 text-sm text-[#d7e8ea]">{item.subtitle}</p> : null}
             </div>
           </Link>
         ))}

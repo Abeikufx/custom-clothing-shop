@@ -25,17 +25,17 @@ export function CategoryShowcaseSection({ categories = DEFAULT_CATEGORIES, title
   return (
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-neutral-500">{eyebrow}</p>
-        <h2 className="mt-1 font-serif text-2xl font-semibold text-neutral-950 sm:text-3xl">{title}</h2>
+        <p className="sea-eyebrow">{eyebrow}</p>
+        <h2 className="mt-1 font-serif text-2xl font-semibold text-[#0b1f33] sm:text-3xl">{title}</h2>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {categories.map((category) => (
-          <Link key={category.href} href={category.href} className="group relative flex min-h-[190px] flex-col justify-end overflow-hidden rounded-2xl border border-neutral-200 bg-[#141712] p-5 text-white transition hover:border-amber-300/60">
+          <Link key={category.href} href={category.href} className="group relative flex min-h-[190px] flex-col justify-end overflow-hidden rounded-2xl border border-[#0b1f33]/10 bg-[#0b1f33] p-5 text-white transition hover:border-[#7ec8c3]/70">
             {category.imageSrc ? <img src={category.imageSrc} alt={category.title} className="absolute inset-0 h-full w-full object-cover opacity-80 transition duration-300 group-hover:scale-[1.04]" /> : null}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#071624]/90 via-[#0b1f33]/40 to-transparent" />
             <div className="relative z-10">
               <p className="font-serif text-xl font-semibold tracking-tight">{category.title}</p>
-              {category.subtitle ? <p className="mt-1 text-xs text-neutral-300">{category.subtitle}</p> : null}
+              {category.subtitle ? <p className="mt-1 text-xs text-[#d7e8ea]">{category.subtitle}</p> : null}
             </div>
           </Link>
         ))}

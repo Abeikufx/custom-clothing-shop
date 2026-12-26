@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
@@ -73,11 +72,11 @@ export default function AccountPage() {
   return (
     <>
       <StorefrontHeader showSearch={false} />
-      <main className="min-h-screen bg-[#f7f3eb] px-4 py-8 text-[#29251f] sm:px-6 lg:px-8">
+      <main className="sea-page min-h-screen px-4 py-8 text-[#122430] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <div className="mx-auto mt-4 grid max-w-4xl overflow-hidden rounded-[2rem] bg-white shadow-sm md:grid-cols-2">
-          <section className="flex min-h-80 flex-col justify-between bg-[#343d30] p-8 text-white sm:p-10">
-            <p className="text-xs uppercase tracking-[0.2em] text-[#d4c4a8]">
+          <section className="flex min-h-80 flex-col justify-between bg-[#0b1f33] p-8 text-white sm:p-10">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#b7d9d6]">
               Welcome to MARS & CO.
             </p>
             <div>
@@ -94,7 +93,7 @@ export default function AccountPage() {
           </section>
 
           <section className="p-6 sm:p-10">
-            <div className="grid grid-cols-2 rounded-full bg-[#f2eee6] p-1 text-center text-sm">
+            <div className="grid grid-cols-2 rounded-full bg-[#e8f1f3] p-1 text-center text-sm">
               <button
                 type="button"
                 onClick={() => {
@@ -142,7 +141,7 @@ export default function AccountPage() {
                     required
                     autoComplete="name"
                     placeholder="Your name"
-                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#806d53]"
+                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#176575]"
                   />
                 </label>
               )}
@@ -155,7 +154,7 @@ export default function AccountPage() {
                   required
                   autoComplete="email"
                   placeholder="you@example.com"
-                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#806d53]"
+                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#176575]"
                 />
               </label>
 
@@ -170,7 +169,7 @@ export default function AccountPage() {
                     tab === "signup" ? "new-password" : "current-password"
                   }
                   placeholder="Enter your password"
-                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#806d53]"
+                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#176575]"
                 />
               </label>
 
@@ -189,7 +188,7 @@ export default function AccountPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-full bg-[#343d30] px-5 py-3.5 text-sm text-white transition hover:bg-[#252c22] disabled:opacity-60"
+                className="w-full rounded-full bg-[#176575] px-5 py-3.5 text-sm text-white transition hover:bg-[#114e5a] disabled:opacity-60"
               >
                 {loading
                   ? "Please wait..."

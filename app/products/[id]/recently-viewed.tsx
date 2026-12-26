@@ -45,7 +45,7 @@ export function RecentlyViewed() {
   if (!items.length) return null;
 
   return (
-    <section className="bg-[#f7f3eb] px-6 pb-24 pt-10 text-[#29251f]">
+    <section className="px-6 pb-24 pt-10 text-[#122430]">
       <div className="mx-auto max-w-6xl">
         <h2 className="font-serif text-2xl">Recently viewed</h2>
         <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">

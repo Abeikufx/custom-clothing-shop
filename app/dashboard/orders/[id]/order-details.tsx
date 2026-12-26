@@ -64,10 +64,10 @@ export function OrderDetails() {
     }
   }
 
-  if (loading) return <main className="min-h-screen bg-[#f7f3eb] p-8">Loading order...</main>;
+  if (loading) return <main className="min-h-screen bg-[#f4f8f9] p-8">Loading order...</main>;
   if (!order) {
     return (
-      <main className="min-h-screen bg-[#f7f3eb] p-8">
+      <main className="min-h-screen bg-[#f4f8f9] p-8">
         <p>Order not found.</p>
         <Link href="/dashboard" className="underline">Back to your account</Link>
       </main>
@@ -79,7 +79,7 @@ export function OrderDetails() {
   const help = "https://wa.me/233533611142?text=" + encodeURIComponent("Hello, I need help with order " + order.id);
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-5 py-8 text-[#29251f]">
+    <main className="sea-page min-h-screen px-5 py-8 text-[#122430]">
       <div className="mx-auto max-w-2xl space-y-4">
         <Link href="/dashboard" className="text-sm underline">&larr; Back to your account</Link>
         <h1 className="font-serif text-4xl">Order details</h1>
@@ -91,7 +91,7 @@ export function OrderDetails() {
             <ol className="mt-4 space-y-2">
               {STEPS.map((s, i) => (
                 <li key={s} className="flex items-center gap-3 text-sm capitalize">
-                  <span className={"flex h-7 w-7 items-center justify-center rounded-full text-xs " + (i <= step ? "bg-[#343d30] text-white" : "bg-[#e8dfd1]")}>{i + 1}</span>
+                  <span className={"flex h-7 w-7 items-center justify-center rounded-full text-xs " + (i <= step ? "bg-[#176575] text-white" : "bg-[#cfe0e4]")}>{i + 1}</span>
                   <span className={i === step ? "font-semibold" : "text-stone-500"}>{s}</span>
                 </li>
               ))}
@@ -99,7 +99,7 @@ export function OrderDetails() {
           )}
           {order.tracking_number && <p className="mt-3 text-sm">Tracking: {order.delivery_carrier} {order.tracking_number}</p>}
           {order.status === "pending" && order.payment_status !== "paid" && (
-            <button type="button" onClick={() => void pay()} disabled={paying} className="mt-4 rounded-full bg-[#343d30] px-6 py-3 text-sm text-white disabled:opacity-60">
+            <button type="button" onClick={() => void pay()} disabled={paying} className="mt-4 rounded-full bg-[#176575] px-6 py-3 text-sm text-white disabled:opacity-60">
               {paying ? "Starting payment..." : "Pay now"}
             </button>
           )}

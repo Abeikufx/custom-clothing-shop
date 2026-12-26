@@ -1,25 +1,44 @@
 @import "tailwindcss";
 
 :root {
-  /* Brand palette */
-  --mars-ink: #141712;
-  --mars-ink-soft: #1f1f1f;
-  --mars-forest: #343d30;
-  --mars-forest-deep: #191d16;
-  --mars-cream: #f7f3eb;
-  --mars-cream-soft: #f5f1e8;
-  --mars-sand: #ebe6dc;
-  --mars-stone: #e8dfd1;
-  --mars-text: #29251f;
-  --mars-muted: #6b6560;
-  --mars-amber: #e8c47a;
-  --mars-amber-bright: #f0d78c;
-  --mars-accent: #b46e4d;
-  --mars-success: #1b6b29;
-  --mars-success-bg: #eef7ee;
+  /* Sea / coastal palette */
+  --sea-abyss: #071624;
+  --sea-navy: #0b1f33;
+  --sea-slate: #163044;
+  --sea-teal: #176575;
+  --sea-teal-deep: #114e5a;
+  --sea-cerulean: #2a8a9a;
+  --sea-glass: #7ec8c3;
+  --sea-foam: #d7e8ea;
+  --sea-mist: #e8f1f3;
+  --sea-salt: #f4f8f9;
+  --sea-sand: #e7d8c3;
+  --sea-driftwood: #c4b09a;
+  --sea-ink: #122430;
+  --sea-muted: #4a616c;
+  --sea-sun: #c9845a;
+  --sea-success: #1b6b4a;
+  --sea-success-bg: #e7f4ee;
 
-  --background: var(--mars-cream);
-  --foreground: var(--mars-text);
+  /* Legacy brand tokens remapped to the coastal system */
+  --mars-ink: var(--sea-navy);
+  --mars-ink-soft: var(--sea-slate);
+  --mars-forest: var(--sea-teal);
+  --mars-forest-deep: var(--sea-abyss);
+  --mars-cream: var(--sea-salt);
+  --mars-cream-soft: var(--sea-mist);
+  --mars-sand: var(--sea-foam);
+  --mars-stone: #cfe0e4;
+  --mars-text: var(--sea-ink);
+  --mars-muted: var(--sea-muted);
+  --mars-amber: var(--sea-glass);
+  --mars-amber-bright: #a8ddd8;
+  --mars-accent: var(--sea-cerulean);
+  --mars-success: var(--sea-success);
+  --mars-success-bg: var(--sea-success-bg);
+
+  --background: var(--sea-salt);
+  --foreground: var(--sea-ink);
 }
 
 @theme inline {
@@ -40,42 +59,167 @@
   --color-mars-accent: var(--mars-accent);
   --color-mars-success: var(--mars-success);
   --color-mars-success-bg: var(--mars-success-bg);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-sea-abyss: var(--sea-abyss);
+  --color-sea-navy: var(--sea-navy);
+  --color-sea-slate: var(--sea-slate);
+  --color-sea-teal: var(--sea-teal);
+  --color-sea-teal-deep: var(--sea-teal-deep);
+  --color-sea-cerulean: var(--sea-cerulean);
+  --color-sea-glass: var(--sea-glass);
+  --color-sea-foam: var(--sea-foam);
+  --color-sea-mist: var(--sea-mist);
+  --color-sea-salt: var(--sea-salt);
+  --color-sea-sand: var(--sea-sand);
+  --color-sea-driftwood: var(--sea-driftwood);
+  --color-sea-ink: var(--sea-ink);
+  --color-sea-muted: var(--sea-muted);
+  --color-sea-sun: var(--sea-sun);
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-serif: ui-serif, Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
 }
 
 body {
-  background: var(--mars-cream);
-  color: var(--mars-text);
+  background:
+    radial-gradient(1100px 520px at 8% -12%, rgba(126, 200, 195, 0.22), transparent 58%),
+    radial-gradient(900px 480px at 100% 0%, rgba(11, 31, 51, 0.08), transparent 52%),
+    linear-gradient(180deg, #f7fbfc 0%, var(--sea-salt) 38%, #eef5f6 100%);
+  color: var(--sea-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Focus ring for accessibility */
 :focus-visible {
-  outline: 2px solid var(--mars-ink);
+  outline: 2px solid var(--sea-teal);
   outline-offset: 2px;
 }
 
-/* Subtle selection */
 ::selection {
-  background: color-mix(in srgb, var(--mars-amber) 40%, transparent);
-  color: var(--mars-ink);
+  background: color-mix(in srgb, var(--sea-glass) 45%, transparent);
+  color: var(--sea-navy);
 }
 
-/* Smooth image loading */
 img {
   max-width: 100%;
   height: auto;
 }
 
-/* Utility: hide scrollbar while keeping scroll */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+.sea-page {
+  min-height: 100vh;
+  color: var(--sea-ink);
+}
+
+.sea-glass {
+  background: color-mix(in srgb, var(--sea-salt) 78%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.sea-card {
+  border: 1px solid color-mix(in srgb, var(--sea-navy) 8%, transparent);
+  background: color-mix(in srgb, white 88%, var(--sea-mist));
+  box-shadow: 0 10px 30px -18px rgba(11, 31, 51, 0.28);
+}
+
+.sea-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--sea-teal);
+}
+
+.sea-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--sea-teal);
+  color: white;
+  font-weight: 600;
+  transition: background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+.sea-btn:hover {
+  background: var(--sea-teal-deep);
+}
+.sea-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.sea-btn-navy {
+  background: var(--sea-navy);
+  color: var(--sea-salt);
+}
+.sea-btn-navy:hover {
+  background: var(--sea-slate);
+}
+
+.sea-btn-ghost {
+  border: 1px solid color-mix(in srgb, var(--sea-navy) 18%, transparent);
+  background: transparent;
+  color: var(--sea-navy);
+}
+.sea-btn-ghost:hover {
+  background: var(--sea-foam);
+}
+
+.sea-hero-depth {
+  background:
+    linear-gradient(180deg, rgba(7, 22, 36, 0.18) 0%, rgba(11, 31, 51, 0.28) 38%, rgba(7, 22, 36, 0.88) 100%),
+    linear-gradient(115deg, rgba(23, 101, 117, 0.28), transparent 46%);
+}
+
+.sea-wave {
+  display: block;
+  width: 110%;
+  margin-left: -5%;
+  height: 72px;
+}
+
+.sea-tide {
+  animation: sea-tide 14s ease-in-out infinite;
+}
+
+@keyframes sea-tide {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-2.4%);
+  }
+}
+
+@keyframes sea-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+.sea-horizon {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--sea-glass) 70%, white),
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sea-tide {
+    animation: none;
+  }
 }

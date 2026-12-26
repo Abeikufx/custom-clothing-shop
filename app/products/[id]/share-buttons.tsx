@@ -22,10 +22,10 @@ export function ShareButtons() {
 
   return (
     <div className="fixed bottom-4 right-4 z-40 flex gap-2">
-      <button type="button" onClick={shareWhatsApp} className="rounded-full bg-[#343d30] px-4 py-3 text-sm font-medium text-white shadow-lg">
+      <button type="button" onClick={shareWhatsApp} className="rounded-full bg-[#176575] px-4 py-3 text-sm font-medium text-white shadow-lg">
         Share on WhatsApp
       </button>
-      <button type="button" onClick={copyLink} className="rounded-full border border-black/10 bg-white px-4 py-3 text-sm font-medium text-[#29251f] shadow-lg">
+      <button type="button" onClick={copyLink} className="rounded-full border border-black/10 bg-white px-4 py-3 text-sm font-medium text-[#122430] shadow-lg">
         {copied ? "Copied!" : "Copy link"}
       </button>
     </div>

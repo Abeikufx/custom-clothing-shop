@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import {
@@ -13,6 +13,39 @@ import {
   useShoppingBag,
   type BagItem,
 } from "@/lib/shopping-bag";
+
+const SAVED_ITEMS_KEY = "mars-saved-for-later";
+const savedItemsListeners = new Set<() => void>();
+
+function subscribeSavedItems(listener: () => void) {
+  savedItemsListeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    savedItemsListeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+function getSavedItemsSnapshot() {
+  return window.localStorage.getItem(SAVED_ITEMS_KEY) ?? "[]";
+}
+
+function getSavedItemsServerSnapshot() {
+  return "[]";
+}
+
+function emitSavedItems() {
+  savedItemsListeners.forEach((listener) => listener());
+}
+
+function parseSavedItems(raw: string): BagItem[] {
+  try {
+    const stored = JSON.parse(raw);
+    return Array.isArray(stored) ? stored : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function BagPage() {
   const { items: bagItems, loaded } = useShoppingBag();
@@ -50,14 +83,12 @@ export default function BagPage() {
     );
   }
 
-  const [saved, setSaved] = useState<BagItem[]>([]);
-
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(window.localStorage.getItem("mars-saved-for-later") ?? "[]");
-      if (Array.isArray(stored)) setSaved(stored);
-    } catch {}
-  }, []);
+  const savedRaw = useSyncExternalStore(
+    subscribeSavedItems,
+    getSavedItemsSnapshot,
+    getSavedItemsServerSnapshot
+  );
+  const saved = useMemo(() => parseSavedItems(savedRaw), [savedRaw]);
 
   function storeSaved(next: BagItem[]) {
     try {
@@ -65,7 +96,7 @@ export default function BagPage() {
     } catch {
       return false;
     }
-    setSaved(next);
+    emitSavedItems();
     return true;
   }
 
@@ -109,13 +140,13 @@ export default function BagPage() {
   return (
     <>
       <StorefrontHeader showSearch={false} />
-      <main className="min-h-screen bg-[#f7f3eb] px-4 py-8 text-[#29251f] sm:px-6 lg:px-8">
+      <main className="sea-page min-h-screen px-4 py-8 text-[#122430] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <div className="flex items-end justify-between gap-4">
           <h1 className="font-serif text-4xl sm:text-5xl">Your bag</h1>
           <Link
             href="/collection"
-            className="shrink-0 rounded-full border border-black/20 px-5 py-2 text-sm transition hover:bg-[#ebe6dc]"
+            className="shrink-0 rounded-full border border-black/20 px-5 py-2 text-sm transition hover:bg-[#d7e8ea]"
           >
             Continue shopping
           </Link>
@@ -128,7 +159,7 @@ export default function BagPage() {
             <p className="text-lg">Your bag is empty.</p>
             <Link
               href="/"
-              className="mt-6 inline-block rounded-full bg-[#1c1917] px-6 py-3 text-sm text-white"
+              className="mt-6 inline-block rounded-full bg-[#0b1f33] px-6 py-3 text-sm text-white"
             >
               Browse collections
             </Link>
@@ -217,7 +248,7 @@ export default function BagPage() {
               ))}
             </section>
 
-            <aside className="h-fit rounded-2xl bg-[#1c1917] p-6 text-white">
+            <aside className="h-fit rounded-2xl bg-[#0b1f33] p-6 text-white">
               <h2 className="font-serif text-2xl">Order summary</h2>
               <div className="mt-6 flex justify-between border-t border-white/20 pt-5">
                 <span>Subtotal</span>
@@ -228,7 +259,7 @@ export default function BagPage() {
               </p>
               <Link
   href="/checkout"
-  className="mt-6 block w-full rounded-full bg-white px-5 py-3 text-center text-sm font-medium text-[#1c1917]"
+  className="mt-6 block w-full rounded-full bg-white px-5 py-3 text-center text-sm font-medium text-[#0b1f33]"
 >
   Proceed to checkout
 </Link>
