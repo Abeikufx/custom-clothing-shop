@@ -46,15 +46,8 @@ export function NewsletterSignupSection({
       // Fallback below if /api/newsletter is not wired yet
     }
 
-    try {
-      window.localStorage.setItem("mars_newsletter_email", trimmed);
-      setStatus("success");
-      setMessage("Saved to your local list. We'll connect backend sync next.");
-      setEmail("");
-    } catch {
-      setStatus("error");
-      setMessage("Could not save right now. Try again.");
-    }
+    setStatus("error");
+    setMessage("Could not sign you up. Please try again.");
   }
 
   return (
