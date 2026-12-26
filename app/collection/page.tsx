@@ -249,8 +249,8 @@ function CollectionContent() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((n) => (
               <div key={n} className="animate-pulse">
-                <div className="h-72 rounded-[1.5rem] bg-[#c5e3f5]" />
-                <div className="mt-3 h-4 w-32 rounded bg-[#b7daf3]" />
+                <div className="h-72 rounded-[1.5rem] bg-[#8fb6d4]" />
+                <div className="mt-3 h-4 w-32 rounded bg-[#7aa8c9]" />
               </div>
             ))}
           </div>

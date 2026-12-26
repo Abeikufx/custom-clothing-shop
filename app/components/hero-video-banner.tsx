@@ -28,7 +28,7 @@ export function HeroVideoBanner({
       <img
         src={posterSrc}
         alt={title}
-        className="absolute inset-0 h-full w-full object-cover opacity-75"
+        className="absolute inset-0 h-full w-full object-cover opacity-90"
       />
 
       {showVideo && (
@@ -45,8 +45,9 @@ export function HeroVideoBanner({
         </video>
       )}
 
+      <div className="absolute inset-0 bg-[#1a73c7]/40 mix-blend-screen" />
       <div className="sea-hero-depth absolute inset-0" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#041526]/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#072a4a]/55 to-transparent" />
 
       <div className="relative z-10 flex h-full flex-col items-start justify-end px-6 pb-28 sm:px-12 lg:px-20">
         <p className="mb-3 text-xs font-semibold uppercase tracking-[0.28em] text-[#7ec4f0]">

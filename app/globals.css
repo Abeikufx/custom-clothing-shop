@@ -179,8 +179,8 @@ img {
 
 .sea-hero-depth {
   background:
-    linear-gradient(180deg, rgba(4, 21, 38, 0.28) 0%, rgba(7, 42, 74, 0.42) 38%, rgba(4, 21, 38, 0.9) 100%),
-    linear-gradient(115deg, rgba(13, 94, 168, 0.48), transparent 50%);
+    linear-gradient(180deg, rgba(13, 94, 168, 0.42) 0%, rgba(7, 42, 74, 0.55) 42%, rgba(4, 21, 38, 0.88) 100%),
+    linear-gradient(115deg, rgba(26, 115, 199, 0.55), rgba(4, 21, 38, 0.2) 58%);
 }
 
 .sea-wave {
