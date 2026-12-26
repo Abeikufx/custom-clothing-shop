@@ -88,10 +88,7 @@ export default function CheckoutPage() {
   async function applyCode() {
     const code = discountInput.trim().toUpperCase();
     if (!code) return;
-    const { data, error } = await supabase.rpc("discount_for", {
-      p_code: code,
-      p_items: estimatedTotal,
-    });
+    const { data, error } = await supabase.rpc("discount_for_bag", { p_code: code, p_ids: items.map((i) => i.productId).filter(Boolean) });
     setDiscountCode(error ? "" : code);
     setDiscount(error ? 0 : Number(data));
     setDiscountMessage(error ? error.message : code + " applied.");

@@ -26,6 +26,9 @@ type ProductForm = {
   category: string;
   price: string;
   discount_percent: string;
+  promo_code: string;
+  promo_kind: string;
+  promo_value: string;
   delivery_fee: string;
   free_delivery: boolean;
   image_urls: string;
@@ -38,6 +41,9 @@ const emptyForm: ProductForm = {
   category: "",
   price: "",
   discount_percent: "",
+  promo_code: "",
+  promo_kind: "percent",
+  promo_value: "",
   delivery_fee: "",
   free_delivery: true,
   image_urls: "",
@@ -122,6 +128,9 @@ export default function AdminProductsPage() {
           : product.image_url || "",
       description: product.description,
       is_active: product.is_active,
+      promo_code: "",
+      promo_kind: "percent",
+      promo_value: "",
     });
     setError("");
     setNotice("");
@@ -158,6 +167,12 @@ export default function AdminProductsPage() {
       return;
     }
     const salePrice = Math.round(price * (100 - discountPercent)) / 100;
+    const promoCode = form.promo_code.trim().toUpperCase();
+    const promoValue = Number(form.promo_value);
+    if (promoCode && !(promoValue > 0 && (form.promo_kind === "fixed" || promoValue <= 100))) {
+      setError("Enter a valid amount for the discount code.");
+      return;
+    }
     setSaving(true);
 
     const imageUrls = Array.from(
@@ -185,8 +200,8 @@ export default function AdminProductsPage() {
       ? await supabase
           .from("products")
           .update(productData)
-          .eq("id", editingId)
-      : await supabase.from("products").insert(productData);
+          .eq("id", editingId).select("id").single()
+      : await supabase.from("products").insert(productData).select("id").single();
 
     if (result.error) {
       setError(result.error.message);
@@ -194,6 +209,17 @@ export default function AdminProductsPage() {
       return;
     }
 
+    if (promoCode) {
+      const { error: codeError } = await supabase.from("discount_codes").insert({
+        code: promoCode,
+        kind: form.promo_kind,
+        value: promoValue,
+        product_id: result.data?.id,
+      });
+      if (codeError) {
+        window.alert("Product saved, but the code was not: " + codeError.message);
+      }
+    }
     const { data, error: loadError } = await supabase
       .from("products")
       .select("*")
@@ -390,6 +416,36 @@ export default function AdminProductsPage() {
                 className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
               />
             </label>
+
+            <fieldset className="grid gap-3 rounded-xl border border-stone-300 p-4 sm:col-span-2 sm:grid-cols-3">
+              <legend className="px-1 text-sm">Product discount code (optional)</legend>
+              <input
+                placeholder="Code, e.g. SHIRT10"
+                aria-label="Discount code"
+                value={form.promo_code}
+                onChange={(event) => setForm({ ...form, promo_code: event.target.value })}
+                className="rounded-xl border border-stone-300 px-4 py-3 text-sm"
+              />
+              <select
+                aria-label="Discount type"
+                value={form.promo_kind}
+                onChange={(event) => setForm({ ...form, promo_kind: event.target.value })}
+                className="rounded-xl border border-stone-300 px-4 py-3 text-sm"
+              >
+                <option value="percent">Percentage off (%)</option>
+                <option value="fixed">Fixed amount off (GHS)</option>
+              </select>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                placeholder="Amount"
+                aria-label="Discount amount"
+                value={form.promo_value}
+                onChange={(event) => setForm({ ...form, promo_value: event.target.value })}
+                className="rounded-xl border border-stone-300 px-4 py-3 text-sm"
+              />
+            </fieldset>
 
             <label className="text-sm sm:col-span-2">
               Product photo URLs (one per line)
