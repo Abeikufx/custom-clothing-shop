@@ -1,5 +1,6 @@
 "use client";
 
+import { AnnouncementBar } from "./components/announcement-bar";
 import { NewsletterSignupSection } from "./components/newsletter-signup-section";
 import { CategoryShowcaseSection } from "./components/category-showcase-section";
 import { FeaturedCollectionsSection } from "./components/featured-collections-section";
@@ -181,6 +182,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
+      <AnnouncementBar />
       {/* Top Announcement Bar */}
       <div className="bg-[#343d30] px-4 py-2 text-center text-xs tracking-wide text-white">
         Thoughtfully made in Ghana Â· Delivered across Ghana Â· Orders crafted with care
