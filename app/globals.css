@@ -82,10 +82,12 @@
 }
 
 body {
-  background:
+  background-color: #d6ebf8;
+  background-image:
     radial-gradient(1100px 560px at 6% -10%, rgba(26, 115, 199, 0.38), transparent 58%),
-    radial-gradient(900px 520px at 100% 0%, rgba(7, 42, 74, 0.22), transparent 54%),
-    linear-gradient(180deg, #c5e4f6 0%, #d6ebf8 42%, #cfe8f7 100%);
+    radial-gradient(900px 520px at 100% 0%, rgba(7, 42, 74, 0.22), transparent 54%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: var(--sea-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -118,14 +120,13 @@ img {
 .sea-page {
   min-height: 100vh;
   color: var(--sea-ink);
-  background:
-    linear-gradient(180deg, rgba(197, 228, 246, 0.55), rgba(214, 235, 248, 0.2));
+  background: transparent;
 }
 
 .sea-glass {
-  background: color-mix(in srgb, var(--sea-navy) 92%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: color-mix(in srgb, var(--sea-navy) 97%, transparent);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 .sea-card {

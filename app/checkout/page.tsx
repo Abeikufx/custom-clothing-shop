@@ -356,9 +356,13 @@ export default function CheckoutPage() {
 
   if (loading || !bagLoaded) {
     return (
-      <main className="min-h-screen bg-[#d7eefb] p-8 text-[#06243d]">
-        Loading checkout...
-      </main>
+      <>
+        <StorefrontHeader showSearch={false} />
+        <main className="sea-page min-h-screen p-8 text-[#06243d]">
+          Loading checkout...
+        </main>
+        <StorefrontFooter />
+      </>
     );
   }
 
@@ -597,7 +601,7 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            <p className="mt-3 text-xs leading-5 text-white/65">
+            <p className="mt-3 text-xs leading-5 text-[#d6ebf8]">
               The final total is calculated using current store prices. <Link href="/delivery-returns" target="_blank" className="mt-4 block rounded-full bg-[#d7eefb] px-4 py-3 text-center text-sm font-medium text-[#06243d]">Delivery &amp; Returns &rarr;</Link>
             </p>
           </aside>

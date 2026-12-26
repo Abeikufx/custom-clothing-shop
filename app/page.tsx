@@ -169,7 +169,7 @@ export default function Home() {
                 alt="MARS & CO. studio work"
                 className="h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#041526]/70 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#041526]/90 via-[#041526]/35 to-transparent" />
               <p className="absolute bottom-5 left-5 right-5 text-sm font-medium text-white">
                 Studio notes from Accra — limited runs, tracked dispatch.
               </p>
