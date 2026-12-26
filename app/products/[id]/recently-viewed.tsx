@@ -1,0 +1,63 @@
+﻿"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+
+type Item = { id: string; name: string; price: number; image_url: string | null };
+const KEY = "mars-recently-viewed";
+
+export function RecentlyViewed() {
+  const id = usePathname().split("/").pop() ?? "";
+  const [items, setItems] = useState<Item[]>([]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function load() {
+      let saved: string[] = [];
+      try {
+        const stored = JSON.parse(window.localStorage.getItem(KEY) ?? "[]");
+        if (Array.isArray(stored)) saved = stored;
+        window.localStorage.setItem(KEY, JSON.stringify([id, ...saved.filter((s) => s !== id)].slice(0, 5)));
+      } catch {}
+
+      const others = saved.filter((s) => s !== id).slice(0, 4);
+      if (!others.length) return setItems([]);
+
+      const { data } = await supabase
+        .from("products")
+        .select("id, name, price, image_url")
+        .in("id", others)
+        .eq("is_active", true);
+      if (active) {
+        setItems(others.flatMap((o) => (data ?? []).filter((p) => p.id === o)));
+      }
+    }
+
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (!items.length) return null;
+
+  return (
+    <section className="bg-[#f7f3eb] px-6 pb-24 pt-10 text-[#29251f]">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="font-serif text-2xl">Recently viewed</h2>
+        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {items.map((item) => (
+            <Link key={item.id} href={`/products/${item.id}`} className="rounded-2xl bg-white p-3 shadow-sm">
+              <img src={item.image_url || "/dress.svg"} alt={item.name} className="h-40 w-full rounded-xl object-cover" />
+              <p className="mt-2 text-sm">{item.name}</p>
+              <p className="text-sm font-medium">GHS {Number(item.price).toFixed(2)}</p>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
