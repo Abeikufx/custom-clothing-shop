@@ -1,5 +1,6 @@
 "use client";
 
+import { NewsletterSignupSection } from "./components/newsletter-signup-section";
 import { CategoryShowcaseSection } from "./components/category-showcase-section";
 import { FeaturedCollectionsSection } from "./components/featured-collections-section";
 import { EditorialStoriesSection } from "./components/editorial-stories-section";
@@ -548,6 +549,7 @@ export default function Home() {
           <FeaturedCollectionsSection />
       <CategoryShowcaseSection />
           <EditorialStoriesSection />
+          <NewsletterSignupSection />
     </main>
   );
 }
