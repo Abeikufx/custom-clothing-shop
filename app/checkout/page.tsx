@@ -74,6 +74,29 @@ export default function CheckoutPage() {
     return total + Number(amount || 0);
   }, 0);
 
+  const [discountInput, setDiscountInput] = useState("");
+  const [discountCode, setDiscountCode] = useState("");
+  const [discount, setDiscount] = useState(0);
+  const [discountMessage, setDiscountMessage] = useState("");
+
+  useEffect(() => {
+    setDiscountCode("");
+    setDiscount(0);
+    setDiscountMessage("");
+  }, [estimatedTotal]);
+
+  async function applyCode() {
+    const code = discountInput.trim().toUpperCase();
+    if (!code) return;
+    const { data, error } = await supabase.rpc("discount_for", {
+      p_code: code,
+      p_items: estimatedTotal,
+    });
+    setDiscountCode(error ? "" : code);
+    setDiscount(error ? 0 : Number(data));
+    setDiscountMessage(error ? error.message : code + " applied.");
+  }
+
   const [deliveryFeeResult, setDeliveryFeeResult] = useState<{
     productIds: string;
     fee: number;
@@ -252,6 +275,13 @@ export default function CheckoutPage() {
       }
 
       const savedOrderId = String(orderId);
+      if (discountCode) {
+        const { error: discountError } = await supabase.rpc("apply_discount", {
+          p_order_id: savedOrderId,
+          p_code: discountCode,
+        });
+        if (discountError) throw new Error(discountError.message);
+      }
       setSavedOrderId(savedOrderId);
       try {
         if (checkoutStorageKey) {
@@ -457,11 +487,35 @@ export default function CheckoutPage() {
               ))}
             </ul>
 
+            {!savedOrderId && items.length > 0 && (
+              <div className="mt-4 border-t border-white/20 pt-4">
+                <div className="flex gap-2">
+                  <input
+                    value={discountInput}
+                    onChange={(e) => setDiscountInput(e.target.value)}
+                    placeholder="Discount code"
+                    aria-label="Discount code"
+                    className="min-w-0 flex-1 rounded-full bg-white px-4 py-2 text-sm text-[#29251f]"
+                  />
+                  <button type="button" onClick={() => void applyCode()} className="rounded-full bg-[#f7f3eb] px-4 py-2 text-sm font-medium text-[#29251f]">
+                    Apply
+                  </button>
+                </div>
+                {discountMessage && <p className="mt-2 text-xs">{discountMessage}</p>}
+              </div>
+            )}
+
             <div className="mt-4 space-y-2 border-t border-white/20 pt-5">
               <div className="flex justify-between text-sm">
                 <span>Subtotal</span>
                 <span>GHS {estimatedTotal.toFixed(2)}</span>
               </div>
+              {discount > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span>Discount</span>
+                  <span>- GHS {discount.toFixed(2)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-sm">
                 <span>Delivery</span>
                 <span>
@@ -477,7 +531,7 @@ export default function CheckoutPage() {
                 <strong>
                   {deliveryFee === null
                     ? "..."
-                    : "GHS " + (estimatedTotal + deliveryFee).toFixed(2)}
+                    : "GHS " + (estimatedTotal - discount + deliveryFee).toFixed(2)}
                 </strong>
               </div>
             </div>
