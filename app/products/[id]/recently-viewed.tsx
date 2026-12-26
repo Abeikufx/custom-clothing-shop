@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { isUuid } from "@/lib/ids";
+import { formatPriceGhs } from "@/lib/format-price";
 
 type Item = { id: string; name: string; price: number; image_url: string | null };
 const KEY = "mars-recently-viewed";
@@ -19,12 +21,14 @@ export function RecentlyViewed() {
       let saved: string[] = [];
       try {
         const stored = JSON.parse(window.localStorage.getItem(KEY) ?? "[]");
-        if (Array.isArray(stored)) saved = stored;
-        window.localStorage.setItem(KEY, JSON.stringify([id, ...saved.filter((s) => s !== id)].slice(0, 5)));
+        if (Array.isArray(stored)) saved = stored.filter((s) => typeof s === "string" && isUuid(s));
+        if (isUuid(id)) {
+          window.localStorage.setItem(KEY, JSON.stringify([id, ...saved.filter((s) => s !== id)].slice(0, 5)));
+        }
       } catch {}
 
-      const others = saved.filter((s) => s !== id).slice(0, 4);
-      if (!others.length) return setItems([]);
+      const others = saved.filter((s) => s !== id && isUuid(s)).slice(0, 4);
+      if (!isUuid(id) || !others.length) return setItems([]);
 
       const { data } = await supabase
         .from("products")
@@ -53,7 +57,7 @@ export function RecentlyViewed() {
             <Link key={item.id} href={`/products/${item.id}`} className="rounded-2xl bg-white p-3 shadow-sm">
               <img src={item.image_url || "/dress.svg"} alt={item.name} className="h-40 w-full rounded-xl object-cover" />
               <p className="mt-2 text-sm">{item.name}</p>
-              <p className="text-sm font-medium">GHS {Number(item.price).toFixed(2)}</p>
+              <p className="text-sm font-medium">{formatPriceGhs(Number(item.price))}</p>
             </Link>
           ))}
         </div>

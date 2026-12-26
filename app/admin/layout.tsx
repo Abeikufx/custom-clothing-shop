@@ -14,6 +14,14 @@ const links = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <AdminGuard>
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#f7f3eb] px-4 py-3">
+        <Link href="/" className="font-serif text-lg font-semibold tracking-tight text-[#141712]">
+          MARS &amp; <span className="italic">CO.</span>
+        </Link>
+        <Link href="/" className="text-sm underline underline-offset-4">
+          View storefront
+        </Link>
+      </div>
       <nav
         aria-label="Admin tools"
         className="flex flex-wrap gap-2 bg-[#343d30] px-4 py-3"

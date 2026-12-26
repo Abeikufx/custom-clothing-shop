@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
@@ -23,9 +22,35 @@ export default function AccountPage() {
     setLoading(true);
 
     const formData = new FormData(event.currentTarget);
-    const email = String(formData.get("email") || "");
+    const email = String(formData.get("email") || "").trim();
     const password = String(formData.get("password") || "");
-    const name = String(formData.get("name") || "");
+    const name = String(formData.get("name") || "").trim();
+
+    if (tab === "signup" && !name) {
+      setError("Enter your name to create an account.");
+      setLoading(false);
+      return;
+    }
+    if (!email) {
+      setError("Enter your email address.");
+      setLoading(false);
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Enter a valid email address.");
+      setLoading(false);
+      return;
+    }
+    if (!password) {
+      setError("Enter your password.");
+      setLoading(false);
+      return;
+    }
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      setLoading(false);
+      return;
+    }
 
     try {
       if (tab === "signup") {
@@ -132,14 +157,13 @@ export default function AccountPage() {
                 : "Sign in to see your account and orders."}
             </p>
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
               {tab === "signup" && (
                 <label className="block text-sm">
                   Your name
                   <input
                     name="name"
                     type="text"
-                    required
                     autoComplete="name"
                     placeholder="Your name"
                     className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#806d53]"
@@ -152,7 +176,6 @@ export default function AccountPage() {
                 <input
                   name="email"
                   type="email"
-                  required
                   autoComplete="email"
                   placeholder="you@example.com"
                   className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#806d53]"
@@ -164,7 +187,6 @@ export default function AccountPage() {
                 <input
                   name="password"
                   type="password"
-                  required
                   minLength={6}
                   autoComplete={
                     tab === "signup" ? "new-password" : "current-password"

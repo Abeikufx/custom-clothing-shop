@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ProductCard } from "@/app/components/product-card";
@@ -89,11 +88,12 @@ function CollectionContent() {
 
   const [sort, setSort] = useState("newest");
   const [maxPrice, setMaxPrice] = useState("");
-  const [visible, setVisible] = useState(12);
-
-  useEffect(() => {
-    setVisible(12);
-  }, [selectedCategory, searchTerm, sort, maxPrice]);
+  const filterKey = `${selectedCategory}\0${searchTerm}\0${sort}\0${maxPrice}`;
+  const [visibleState, setVisibleState] = useState({ key: filterKey, count: 12 });
+  if (visibleState.key !== filterKey) {
+    setVisibleState({ key: filterKey, count: 12 });
+  }
+  const visible = visibleState.key === filterKey ? visibleState.count : 12;
 
   const sortedProducts = filteredProducts
     .filter((p) => !maxPrice || Number(p.price) <= Number(maxPrice))
@@ -295,7 +295,12 @@ function CollectionContent() {
           <div className="mt-8 text-center">
             <button
               type="button"
-              onClick={() => setVisible((v) => v + 12)}
+              onClick={() =>
+                setVisibleState((current) => ({
+                  key: filterKey,
+                  count: current.count + 12,
+                }))
+              }
               className="rounded-full bg-[#343d30] px-6 py-3 text-sm text-white"
             >
               Load more

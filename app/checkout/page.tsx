@@ -7,11 +7,17 @@ import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
 import {
+  formatPriceGhs,
   getBagItemKey,
   isClothingSize,
   saveShoppingBag,
   useShoppingBag,
 } from "@/lib/shopping-bag";
+import {
+  isMissingAuthSession,
+  toDiscountErrorMessage,
+  toUserFacingError,
+} from "@/lib/user-facing-error";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -33,13 +39,10 @@ export default function CheckoutPage() {
 
       if (cancelled) return;
 
-      if (authError) {
-        setError(authError.message);
-        setLoading(false);
-        return;
-      }
-
       if (!user) {
+        if (authError && !isMissingAuthSession(authError)) {
+          console.error("Could not confirm checkout sign-in:", authError);
+        }
         router.replace("/account");
         return;
       }
@@ -80,20 +83,50 @@ export default function CheckoutPage() {
   const [discountCode, setDiscountCode] = useState("");
   const [discount, setDiscount] = useState(0);
   const [discountMessage, setDiscountMessage] = useState("");
+  const [discountBasis, setDiscountBasis] = useState(estimatedTotal);
 
-  useEffect(() => {
+  if (discountBasis !== estimatedTotal) {
+    setDiscountBasis(estimatedTotal);
     setDiscountCode("");
     setDiscount(0);
     setDiscountMessage("");
-  }, [estimatedTotal]);
+  }
 
   async function applyCode() {
     const code = discountInput.trim().toUpperCase();
-    if (!code) return;
-    const { data, error } = await supabase.rpc("discount_for_bag", { p_code: code, p_ids: items.map((i) => i.productId).filter(Boolean) });
+    if (!code) {
+      setDiscountMessage("Enter a discount code.");
+      return;
+    }
+
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError && !isMissingAuthSession(authError)) {
+      setDiscountCode("");
+      setDiscount(0);
+      setDiscountMessage("Could not confirm your sign-in. Please sign in and try again.");
+      return;
+    }
+
+    if (!user) {
+      setDiscountCode("");
+      setDiscount(0);
+      setDiscountMessage("Sign in to apply a discount code.");
+      return;
+    }
+
+    const { data, error } = await supabase.rpc("discount_for_bag", {
+      p_code: code,
+      p_ids: items.map((i) => i.productId).filter(Boolean),
+    });
     setDiscountCode(error ? "" : code);
     setDiscount(error ? 0 : Number(data));
-    setDiscountMessage(error ? error.message : code + " applied.");
+    setDiscountMessage(
+      error ? toDiscountErrorMessage(error, true) : code + " applied."
+    );
   }
 
   const [deliveryFeeResult, setDeliveryFeeResult] = useState<{
@@ -281,7 +314,9 @@ export default function CheckoutPage() {
       );
 
       if (orderError) {
-        throw new Error(orderError.message);
+        throw new Error(
+          toUserFacingError(orderError, "Could not place your order. Please try again.")
+        );
       }
 
       if (!orderId) {
@@ -294,7 +329,9 @@ export default function CheckoutPage() {
           p_order_id: savedOrderId,
           p_code: discountCode,
         });
-        if (discountError) throw new Error(discountError.message);
+        if (discountError) {
+          throw new Error(toDiscountErrorMessage(discountError, true));
+        }
       }
       setSavedOrderId(savedOrderId);
       try {
@@ -532,12 +569,12 @@ export default function CheckoutPage() {
             <div className="mt-4 space-y-2 border-t border-white/20 pt-5">
               <div className="flex justify-between text-sm">
                 <span>Subtotal</span>
-                <span>GHS {estimatedTotal.toFixed(2)}</span>
+                <span>{formatPriceGhs(estimatedTotal)}</span>
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-sm">
                   <span>Discount</span>
-                  <span>- GHS {discount.toFixed(2)}</span>
+                  <span>- {formatPriceGhs(discount)}</span>
                 </div>
               )}
               <div className="flex justify-between text-sm">
@@ -546,7 +583,7 @@ export default function CheckoutPage() {
                   {deliveryFee === null
                     ? "..."
                     : deliveryFee > 0
-                      ? "GHS " + deliveryFee.toFixed(2)
+                      ? formatPriceGhs(deliveryFee)
                       : "Free"}
                 </span>
               </div>
@@ -555,7 +592,7 @@ export default function CheckoutPage() {
                 <strong>
                   {deliveryFee === null
                     ? "..."
-                    : "GHS " + (estimatedTotal - discount + deliveryFee).toFixed(2)}
+                    : formatPriceGhs(estimatedTotal - discount + deliveryFee)}
                 </strong>
               </div>
             </div>

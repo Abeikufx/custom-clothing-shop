@@ -57,8 +57,7 @@ export function StorefrontHeader({
         >
           {NAV_LINKS.map((link) => {
             const active =
-              pathname === link.href ||
-              (link.href !== "/" && pathname.startsWith(link.href));
+              pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <Link
                 key={link.href}

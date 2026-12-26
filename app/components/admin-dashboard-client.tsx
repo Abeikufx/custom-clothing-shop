@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { formatPriceGhs } from "@/lib/format-price";
 
 export type RecentOrderItem = {
   product_name: string;
@@ -125,7 +126,7 @@ function canSelectStatus(order: RecentOrder, nextStatus: string) {
 function formatMoney(value: number | string | null | undefined) {
   if (value === null || value === undefined || value === "") return "—";
   const num = Number(value);
-  return Number.isFinite(num) ? `GHS ${num.toFixed(2)}` : String(value);
+  return Number.isFinite(num) ? formatPriceGhs(num) : String(value);
 }
 
 export function AdminDashboardClient({
