@@ -25,6 +25,10 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
     void check();
   }, [router]);
 
-  if (!allowed) return <p className="p-8">Checking access...</p>;
+  if (!allowed) {
+    return (
+      <p className="sea-page min-h-screen p-8 text-[#06243d]">Checking access...</p>
+    );
+  }
   return <>{children}</>;
 }

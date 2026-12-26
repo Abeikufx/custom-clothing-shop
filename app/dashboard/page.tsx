@@ -88,7 +88,13 @@ export default function CustomerDashboard() {
   }
 
   if (loading) {
-    return <main className="min-h-screen animate-pulse bg-[#d7eefb] p-8 text-[#06243d]">Loading your account...</main>;
+    return (
+      <>
+        <StorefrontHeader showSearch={false} />
+        <main className="sea-page min-h-screen animate-pulse p-8 text-[#06243d]">Loading your account...</main>
+        <StorefrontFooter />
+      </>
+    );
   }
 
   const shown = orders.filter(
@@ -222,7 +228,7 @@ export default function CustomerDashboard() {
             <p className="text-sm text-[#2f5270]">{user?.email}</p>
             <label className="mt-4 block text-sm">
               Your name
-              <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className="mt-2 block w-full rounded-xl border border-stone-300 px-4 py-3" />
+              <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className="mt-2 block w-full rounded-xl border border-[#8fb6d4] bg-white px-4 py-3" />
             </label>
             <button type="submit" className="mt-4 rounded-full bg-[#0d5ea8] px-6 py-3 text-sm text-white transition active:scale-95">Save name</button>
           </form>

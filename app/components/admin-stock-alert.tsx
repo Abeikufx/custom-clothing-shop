@@ -52,7 +52,7 @@ export function AdminStockAlerts({
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-100">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-semibold uppercase tracking-wider text-[#e6cb95]">
+        <span className="font-semibold uppercase tracking-wider text-[#7ec4f0]">
           Alerts
         </span>
 
@@ -65,8 +65,8 @@ export function AdminStockAlerts({
               onClick={() => onSelectSize(isSelected ? "all" : size)}
               className={`rounded-full border px-3 py-1 font-mono transition ${
                 isSelected
-                  ? "border-[#c8a96e] bg-[#c8a96e] font-semibold text-[#141812]"
-                  : "border-amber-300/30 bg-black/25 text-amber-100 hover:border-[#c8a96e]"
+                  ? "border-[#7ec4f0] bg-[#7ec4f0] font-semibold text-[#041526]"
+                  : "border-amber-300/30 bg-black/25 text-amber-100 hover:border-[#7ec4f0]"
               }`}
             >
               {size}: {units} active units
@@ -84,7 +84,7 @@ export function AdminStockAlerts({
 
       <Link
         href="/admin/products"
-        className="font-medium text-[#e6cb95] underline underline-offset-4 hover:text-white"
+        className="font-medium text-[#7ec4f0] underline underline-offset-4 hover:text-white"
       >
         Restock products
       </Link>

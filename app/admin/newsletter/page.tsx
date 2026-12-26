@@ -87,16 +87,16 @@ export default function AdminNewsletterPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <main className="sea-page mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-neutral-500">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#3a5d78]">
             Admin Console
           </p>
-          <h1 className="mt-1 font-serif text-3xl font-semibold text-neutral-950">
+          <h1 className="mt-1 font-serif text-3xl font-semibold text-[#06243d]">
             Newsletter Subscribers
           </h1>
-          <p className="mt-1 text-sm text-neutral-600">
+          <p className="mt-1 text-sm text-[#2f5270]">
             {rows.length} total saved · {filtered.length} shown
           </p>
         </div>
@@ -106,7 +106,7 @@ export default function AdminNewsletterPage() {
             type="button"
             onClick={copyEmails}
             disabled={filtered.length === 0}
-            className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-neutral-900 transition hover:border-neutral-950 disabled:opacity-50"
+            className="rounded-full border border-[#8fb6d4] bg-[#e8f4fc] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#06243d] transition hover:border-[#0d5ea8] disabled:opacity-50"
           >
             {copied ? "Copied" : "Copy Emails"}
           </button>
@@ -114,13 +114,13 @@ export default function AdminNewsletterPage() {
             type="button"
             onClick={exportCsv}
             disabled={filtered.length === 0}
-            className="rounded-full bg-[#191d16] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#f7f3eb] transition hover:bg-[#2f3729] disabled:opacity-50"
+            className="rounded-full bg-[#072a4a] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#d7eefb] transition hover:bg-[#0a4a86] disabled:opacity-50"
           >
             Export CSV
           </button>
           <Link
             href="/admin"
-            className="rounded-full border border-neutral-300 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-neutral-700 hover:text-neutral-950"
+            className="rounded-full border border-[#8fb6d4] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#2f5270] hover:text-[#06243d]"
           >
             Back to Admin
           </Link>
@@ -133,19 +133,19 @@ export default function AdminNewsletterPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter by email or source..."
-          className="w-full max-w-md rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-sm text-neutral-950 outline-none focus:border-neutral-950"
+          className="w-full max-w-md rounded-full border border-[#8fb6d4] bg-[#e8f4fc] px-5 py-2.5 text-sm text-[#06243d] outline-none focus:border-[#0d5ea8]"
         />
         <button
           type="button"
           onClick={() => setReloadKey((k) => k + 1)}
-          className="rounded-full border border-neutral-300 bg-white px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-neutral-900 hover:border-neutral-950"
+          className="rounded-full border border-[#8fb6d4] bg-[#e8f4fc] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#06243d] hover:border-[#0d5ea8]"
         >
           Refresh
         </button>
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-neutral-200 bg-white p-8 text-sm text-neutral-600">
+        <div className="rounded-2xl border border-[#8fb6d4]/50 bg-[#e8f4fc] p-8 text-sm text-[#2f5270]">
           Loading subscribers...
         </div>
       ) : error ? (
@@ -153,28 +153,28 @@ export default function AdminNewsletterPage() {
           {error}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
-          <table className="min-w-full divide-y divide-neutral-200 text-left text-sm">
-            <thead className="bg-[#f5f1e8] text-xs font-semibold uppercase tracking-[0.16em] text-neutral-700">
+        <div className="overflow-hidden rounded-2xl border border-[#8fb6d4]/50 bg-[#e8f4fc]">
+          <table className="min-w-full divide-y divide-[#8fb6d4]/40 text-left text-sm">
+            <thead className="bg-[#d6ebf8] text-xs font-semibold uppercase tracking-[0.16em] text-[#2f5270]">
               <tr>
                 <th className="px-5 py-3.5">Email</th>
                 <th className="px-5 py-3.5">Source</th>
                 <th className="px-5 py-3.5">Subscribed</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100">
+            <tbody className="divide-y divide-[#c5e3f5]">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="px-5 py-8 text-center text-neutral-500">
+                  <td colSpan={3} className="px-5 py-8 text-center text-[#3a5d78]">
                     No matching subscribers yet.
                   </td>
                 </tr>
               ) : (
                 filtered.map((row, idx) => (
-                  <tr key={row.id ?? `${row.email}-${idx}`} className="hover:bg-neutral-50">
-                    <td className="px-5 py-3.5 font-medium text-neutral-950">{row.email}</td>
-                    <td className="px-5 py-3.5 text-neutral-600">{row.source ?? "homepage"}</td>
-                    <td className="px-5 py-3.5 text-neutral-600">
+                  <tr key={row.id ?? `${row.email}-${idx}`} className="hover:bg-[#d6ebf8]">
+                    <td className="px-5 py-3.5 font-medium text-[#06243d]">{row.email}</td>
+                    <td className="px-5 py-3.5 text-[#2f5270]">{row.source ?? "homepage"}</td>
+                    <td className="px-5 py-3.5 text-[#2f5270]">
                       {row.subscribed_at
                         ? new Date(row.subscribed_at).toLocaleString()
                         : "—"}

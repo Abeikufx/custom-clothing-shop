@@ -13,7 +13,7 @@ type Code = {
   active: boolean;
 };
 
-const field = "rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm";
+const field = "rounded-xl border border-[#8fb6d4] bg-[#e8f4fc] px-4 py-3 text-sm";
 
 export default function DiscountsPage() {
   const [codes, setCodes] = useState<Code[]>([]);
@@ -77,11 +77,11 @@ export default function DiscountsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f]">
+    <main className="sea-page min-h-screen bg-[#d7eefb] px-6 py-8 text-[#06243d]">
       <div className="mx-auto max-w-3xl">
         <h1 className="font-serif text-4xl">Discount codes</h1>
 
-        <form onSubmit={create} className="mt-6 grid gap-4 rounded-2xl bg-white p-6 sm:grid-cols-2">
+        <form onSubmit={create} className="mt-6 grid gap-4 rounded-2xl bg-[#e8f4fc] p-6 sm:grid-cols-2">
           <input name="code" required placeholder="Code, e.g. WELCOME10" className={field} />
           <select name="kind" className={field}>
             <option value="percent">Percentage off (%)</option>
@@ -93,7 +93,7 @@ export default function DiscountsPage() {
             Expiry date (optional)
             <input name="expiry" type="date" className={field + " mt-1 block w-full"} />
           </label>
-          <button type="submit" className="self-end rounded-full bg-[#343d30] px-6 py-3 text-sm text-white">
+          <button type="submit" className="self-end rounded-full bg-[#0d5ea8] px-6 py-3 text-sm text-white">
             Create code
           </button>
         </form>
@@ -102,10 +102,10 @@ export default function DiscountsPage() {
 
         <ul className="mt-6 space-y-3">
           {codes.map((c) => (
-            <li key={c.code} className="flex items-center justify-between gap-4 rounded-2xl bg-white p-5">
+            <li key={c.code} className="flex items-center justify-between gap-4 rounded-2xl bg-[#e8f4fc] p-5">
               <div>
                 <p className="font-mono font-semibold">{c.code}</p>
-                <p className="text-sm text-stone-600">
+                <p className="text-sm text-[#2f5270]">
                   {c.kind === "percent" ? c.value + "% off" : formatPriceGhs(Number(c.value)) + " off"}
                   {c.max_uses ? " | max " + c.max_uses + " uses" : ""}
                   {c.expires_at ? " | until " + c.expires_at.slice(0, 10) : ""}

@@ -45,7 +45,7 @@ export function ProfileName({ current, email, onSaved }: { current: string; emai
       <p className="mt-2 text-sm text-[#2f5270]">{email}</p>
       <label className="mt-4 block text-sm">
         Your name
-        <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className="mt-2 block w-full max-w-sm rounded-xl border border-stone-300 px-4 py-3" />
+        <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className="mt-2 block w-full max-w-sm rounded-xl border border-[#8fb6d4] bg-white px-4 py-3" />
       </label>
       <button type="submit" className="mt-4 rounded-full bg-[#0d5ea8] px-6 py-3 text-sm text-white">Save name</button>
       {message && <p className="mt-3 text-sm">{message}</p>}
