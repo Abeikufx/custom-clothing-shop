@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
   getBagItemKey,
   isClothingSize,
@@ -45,6 +46,41 @@ export default function BagPage() {
       bagItems.filter((bagItem) => getBagItemKey(bagItem) !== itemKey)
     );
   }
+
+  const [saved, setSaved] = useState<BagItem[]>([]);
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem("mars-saved-for-later") ?? "[]");
+      if (Array.isArray(stored)) setSaved(stored);
+    } catch {}
+  }, []);
+
+  function storeSaved(next: BagItem[]) {
+    try {
+      window.localStorage.setItem("mars-saved-for-later", JSON.stringify(next));
+    } catch {
+      return false;
+    }
+    setSaved(next);
+    return true;
+  }
+
+  function saveForLater(item: BagItem) {
+    const key = getBagItemKey(item);
+    const units = bagItems.filter((i) => getBagItemKey(i) === key);
+    if (storeSaved([...saved, ...units])) removeItem(item);
+  }
+
+  function moveToBag(item: BagItem) {
+    const key = getBagItemKey(item);
+    saveShoppingBag([...bagItems, ...saved.filter((i) => getBagItemKey(i) === key)]);
+    storeSaved(saved.filter((i) => getBagItemKey(i) !== key));
+  }
+
+  const savedItems = saved.filter(
+    (item, index) => saved.findIndex((o) => getBagItemKey(o) === getBagItemKey(item)) === index
+  );
 
   const uniqueItems = bagItems.filter(
     (item, index, items) =>
@@ -148,6 +184,10 @@ export default function BagPage() {
                         </button>
                       </div>
 
+                      <button type="button" onClick={() => saveForLater(item)} className="text-sm underline">
+                        Save for later
+                      </button>
+
                       <button
                         type="button"
                         onClick={() => removeItem(item)}
@@ -180,6 +220,33 @@ export default function BagPage() {
             </aside>
           </div>
         )}
+        {loaded && savedItems.length > 0 && (
+          <section className="mt-10">
+            <h2 className="font-serif text-2xl">Saved for later</h2>
+            <ul className="mt-4 space-y-3">
+              {savedItems.map((item) => (
+                <li key={getBagItemKey(item)} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 text-sm">
+                  <span>
+                    {item.name} (size {item.size || "not selected"}) - {item.price}
+                  </span>
+                  <span className="flex gap-4">
+                    <button type="button" onClick={() => moveToBag(item)} className="underline">
+                      Move to bag
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => storeSaved(saved.filter((i) => getBagItemKey(i) !== getBagItemKey(item)))}
+                      className="underline"
+                    >
+                      Remove
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
       </div>
     </main>
   );
