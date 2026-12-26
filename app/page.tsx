@@ -506,12 +506,6 @@ export default function Home() {
           </Link>
         </div>
       </section>
-      <footer className="mt-16 border-t border-[#29251f]/10 px-6 py-8 sm:px-10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 text-sm text-[#6b655c] sm:flex-row sm:items-center sm:justify-between">
-          <BrandLogo src="/logo.jpeg" size="sm" showWordmark={false} />
-          <p>© 2026 MARS &amp; CO.</p>
-        </div>
-      </footer>
           <FeaturedCollectionsSection />
       <CategoryShowcaseSection />
           <EditorialStoriesSection />
