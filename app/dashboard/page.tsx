@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -180,6 +180,7 @@ export default function CustomerDashboard() {
                         <p className="mt-2 whitespace-pre-line">{order.delivery_notes}</p>
                         <p className="mt-2 capitalize">Payment: {order.payment_status}</p>
                       </div>
+                      <Link href={"/dashboard/orders/" + order.id} className="mr-4 mt-3 inline-block text-xs font-semibold underline">View full details</Link>
                       <button type="button" onClick={() => void copy(order.id)} className="mt-3 text-xs underline">Copy order number</button>
                       <ReorderButton order={order} />
                     </div>
