@@ -1,3 +1,4 @@
+import { AdminGuard } from "./admin-guard";
 import { AdminSignOut } from "./admin-sign-out";
 import Link from "next/link";
 
@@ -11,7 +12,7 @@ const links = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <AdminGuard>
       <nav
         aria-label="Admin tools"
         className="flex flex-wrap gap-2 bg-[#343d30] px-4 py-3"
@@ -28,6 +29,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <AdminSignOut />
       </nav>
       {children}
-    </>
+    </AdminGuard>
   );
 }
