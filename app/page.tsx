@@ -1,4 +1,5 @@
-﻿import { CategoryShowcaseSection } from "./components/category-showcase-section";
+﻿import { FeaturedCollectionsSection } from "./components/featured-collections-section";
+import { CategoryShowcaseSection } from "./components/category-showcase-section";
 "use client";
 
 import Link from "next/link";
@@ -543,7 +544,9 @@ export default function Home() {
           <p>Â© 2026 MARS &amp; CO.</p>
         </div>
       </footer>
-          <CategoryShowcaseSection />
+          <FeaturedCollectionsSection />
+      <CategoryShowcaseSection />
     </main>
   );
 }
+
