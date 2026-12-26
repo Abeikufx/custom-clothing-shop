@@ -36,7 +36,7 @@ export function BrandLogo({
       <img
         src={src}
         alt="MARS & CO."
-        className={`${frameSize} bg-[#eef6f9] object-cover`}
+        className={`${frameSize} bg-[#d7eefb] object-cover`}
       />
       {showWordmark && (
         <span className={`font-serif tracking-tight ${textSize}`}>

@@ -15,7 +15,7 @@ export function StarRating({ rating, className = "" }: StarRatingProps) {
         <span
           key={star}
           aria-hidden="true"
-          className={star <= filled ? "text-amber-500" : "text-stone-300"}
+          className={star <= filled ? "text-[#c9845a]" : "text-[#8fb6d4]"}
         >
           {star <= filled ? "★" : "☆"}
         </span>

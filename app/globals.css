@@ -1,40 +1,46 @@
 @import "tailwindcss";
 
 :root {
-  /* Blue sea palette */
-  --sea-navy: #062033;
-  --sea-deep: #0a3a52;
-  --sea-ocean: #0d6e8a;
-  --sea-marine: #1488a8;
-  --sea-cerulean: #1aa6c9;
-  --sea-mist: #eef6f9;
-  --sea-ice: #f7fbfd;
-  --sea-foam: #d7eef4;
-  --sea-spray: #c5e4ee;
-  --sea-text: #0c2430;
-  --sea-muted: #4d6a78;
-  --sea-success: #0f6b5c;
-  --sea-success-bg: #e5f6f2;
+  /* Dominant ocean / coastal blues */
+  --sea-abyss: #041526;
+  --sea-navy: #072a4a;
+  --sea-slate: #0b3d66;
+  --sea-ocean: #0d5ea8;
+  --sea-ocean-deep: #0a4a86;
+  --sea-cerulean: #1a73c7;
+  --sea-sky: #4aa3e0;
+  --sea-glass: #7ec4f0;
+  --sea-foam: #b9daf0;
+  --sea-mist: #d6ebf8;
+  --sea-ice: #e8f4fc;
+  --sea-salt: #d7eefb;
+  --sea-sand: #c5e3f5;
+  --sea-driftwood: #8fb6d4;
+  --sea-ink: #06243d;
+  --sea-muted: #2f5270;
+  --sea-sun: #7ec4f0;
+  --sea-success: #0f6a4d;
+  --sea-success-bg: #d7efe6;
 
-  /* Legacy tokens remapped so existing storefront classes follow the sea system */
+  /* Legacy brand tokens remapped to the ocean system */
   --mars-ink: var(--sea-navy);
-  --mars-ink-soft: var(--sea-deep);
+  --mars-ink-soft: var(--sea-slate);
   --mars-forest: var(--sea-ocean);
-  --mars-forest-deep: var(--sea-navy);
-  --mars-cream: var(--sea-mist);
-  --mars-cream-soft: var(--sea-ice);
+  --mars-forest-deep: var(--sea-abyss);
+  --mars-cream: var(--sea-salt);
+  --mars-cream-soft: var(--sea-mist);
   --mars-sand: var(--sea-foam);
-  --mars-stone: var(--sea-spray);
-  --mars-text: var(--sea-text);
+  --mars-stone: var(--sea-sand);
+  --mars-text: var(--sea-ink);
   --mars-muted: var(--sea-muted);
-  --mars-amber: #7ed0e4;
-  --mars-amber-bright: #b7e7f2;
+  --mars-amber: var(--sea-glass);
+  --mars-amber-bright: #a9d8f6;
   --mars-accent: var(--sea-cerulean);
   --mars-success: var(--sea-success);
   --mars-success-bg: var(--sea-success-bg);
 
-  --background: var(--sea-mist);
-  --foreground: var(--sea-text);
+  --background: var(--sea-salt);
+  --foreground: var(--sea-ink);
 }
 
 @theme inline {
@@ -55,14 +61,21 @@
   --color-mars-accent: var(--mars-accent);
   --color-mars-success: var(--mars-success);
   --color-mars-success-bg: var(--mars-success-bg);
+  --color-sea-abyss: var(--sea-abyss);
   --color-sea-navy: var(--sea-navy);
-  --color-sea-deep: var(--sea-deep);
-  --color-sea-ocean: var(--sea-ocean);
-  --color-sea-marine: var(--sea-marine);
+  --color-sea-slate: var(--sea-slate);
+  --color-sea-teal: var(--sea-ocean);
+  --color-sea-teal-deep: var(--sea-ocean-deep);
   --color-sea-cerulean: var(--sea-cerulean);
-  --color-sea-mist: var(--sea-mist);
-  --color-sea-ice: var(--sea-ice);
+  --color-sea-glass: var(--sea-glass);
   --color-sea-foam: var(--sea-foam);
+  --color-sea-mist: var(--sea-mist);
+  --color-sea-salt: var(--sea-salt);
+  --color-sea-sand: var(--sea-sand);
+  --color-sea-driftwood: var(--sea-driftwood);
+  --color-sea-ink: var(--sea-ink);
+  --color-sea-muted: var(--sea-muted);
+  --color-sea-sun: var(--sea-sun);
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-serif: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
@@ -70,22 +83,22 @@
 
 body {
   background:
-    radial-gradient(1200px 480px at 10% -10%, rgba(26, 166, 201, 0.16), transparent 55%),
-    radial-gradient(900px 420px at 100% 0%, rgba(13, 110, 138, 0.12), transparent 50%),
-    var(--sea-mist);
-  color: var(--sea-text);
+    radial-gradient(1100px 560px at 6% -10%, rgba(26, 115, 199, 0.38), transparent 58%),
+    radial-gradient(900px 520px at 100% 0%, rgba(7, 42, 74, 0.22), transparent 54%),
+    linear-gradient(180deg, #c5e4f6 0%, #d6ebf8 42%, #cfe8f7 100%);
+  color: var(--sea-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 :focus-visible {
-  outline: 2px solid var(--sea-cerulean);
+  outline: 2px solid var(--sea-ocean);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--sea-cerulean) 35%, transparent);
+  background: color-mix(in srgb, var(--sea-cerulean) 40%, transparent);
   color: var(--sea-navy);
 }
 
@@ -102,8 +115,106 @@ img {
   display: none;
 }
 
+.sea-page {
+  min-height: 100vh;
+  color: var(--sea-ink);
+  background:
+    linear-gradient(180deg, rgba(197, 228, 246, 0.55), rgba(214, 235, 248, 0.2));
+}
+
+.sea-glass {
+  background: color-mix(in srgb, var(--sea-navy) 92%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.sea-card {
+  border: 1px solid color-mix(in srgb, var(--sea-navy) 14%, transparent);
+  background: var(--sea-ice);
+  box-shadow: 0 12px 32px -18px rgba(7, 42, 74, 0.38);
+}
+
+.sea-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--sea-ocean);
+}
+
+.sea-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--sea-ocean);
+  color: white;
+  font-weight: 600;
+  transition: background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+.sea-btn:hover {
+  background: var(--sea-ocean-deep);
+}
+.sea-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.sea-btn-navy {
+  background: var(--sea-navy);
+  color: var(--sea-ice);
+}
+.sea-btn-navy:hover {
+  background: var(--sea-slate);
+}
+
+.sea-btn-ghost {
+  border: 1px solid color-mix(in srgb, var(--sea-navy) 22%, transparent);
+  background: color-mix(in srgb, var(--sea-ice) 70%, transparent);
+  color: var(--sea-navy);
+}
+.sea-btn-ghost:hover {
+  background: var(--sea-foam);
+}
+
+.sea-hero-depth {
+  background:
+    linear-gradient(180deg, rgba(13, 94, 168, 0.42) 0%, rgba(7, 42, 74, 0.55) 42%, rgba(4, 21, 38, 0.88) 100%),
+    linear-gradient(115deg, rgba(26, 115, 199, 0.55), rgba(4, 21, 38, 0.2) 58%);
+}
+
 .sea-wave {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120'%3E%3Cpath fill='%23eef6f9' d='M0 64c120 32 240 48 360 32s240-64 360-64 240 48 360 48 240-32 360-48v88H0z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-size: cover;
+  display: block;
+  width: 110%;
+  margin-left: -5%;
+  height: 72px;
+}
+
+.sea-tide {
+  animation: sea-tide 14s ease-in-out infinite;
+}
+
+@keyframes sea-tide {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-2.4%);
+  }
+}
+
+.sea-horizon {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--sea-glass) 80%, white),
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sea-tide {
+    animation: none;
+  }
 }

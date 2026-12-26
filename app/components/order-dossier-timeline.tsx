@@ -170,13 +170,13 @@ export function OrderDossierTimeline({
       <div
         className={`rounded-2xl border p-4 ${
           isDark
-            ? "border-white/10 bg-[#191e17]"
-            : "border-black/10 bg-white"
+            ? "border-white/10 bg-[#0b3d66]"
+            : "border-black/10 bg-[#e8f4fc]"
         }`}
       >
         <h4
           className={`text-[11px] font-medium uppercase tracking-wider ${
-            isDark ? "text-[#9c9588]" : "text-stone-500"
+            isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"
           }`}
         >
           Internal fulfillment notes
@@ -190,8 +190,8 @@ export function OrderDossierTimeline({
             placeholder="Add sizing check, courier reference, or packing note..."
             className={`w-full rounded-xl border px-3 py-2 text-xs outline-none transition ${
               isDark
-                ? "border-white/15 bg-[#0d100c] text-[#f3efe6] placeholder:text-[#767066] focus:border-[#c8a96e]"
-                : "border-black/15 bg-[#faf8f4] text-[#0c2430] focus:border-[#191d16]"
+                ? "border-white/15 bg-[#041526] text-[#d6ebf8] placeholder:text-[#8fb6d4] focus:border-[#7ec4f0]"
+                : "border-black/15 bg-[#e8f4fc] text-[#06243d] focus:border-[#072a4a]"
             }`}
           />
           <div className="flex justify-end">
@@ -200,8 +200,8 @@ export function OrderDossierTimeline({
               disabled={saving || !draft.trim()}
               className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition disabled:opacity-50 ${
                 isDark
-                  ? "bg-[#c8a96e] text-[#141812] hover:bg-[#d8bc85]"
-                  : "bg-[#191d16] text-[#eef6f9] hover:bg-[#2f3729]"
+                  ? "bg-[#7ec4f0] text-[#041526] hover:bg-[#a9d8f6]"
+                  : "bg-[#072a4a] text-[#d7eefb] hover:bg-[#0a4a86]"
               }`}
             >
               {saving ? "Saving..." : "Save note"}
@@ -216,7 +216,7 @@ export function OrderDossierTimeline({
         {loading ? (
           <p
             className={`mt-3 text-xs ${
-              isDark ? "text-[#9c9588]" : "text-stone-500"
+              isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"
             }`}
           >
             Loading notes...
@@ -224,7 +224,7 @@ export function OrderDossierTimeline({
         ) : notes.length === 0 ? (
           <p
             className={`mt-3 text-xs ${
-              isDark ? "text-[#767066]" : "text-stone-400"
+              isDark ? "text-[#8fb6d4]" : "text-[#5b8fb3]"
             }`}
           >
             No internal notes yet.
@@ -240,7 +240,7 @@ export function OrderDossierTimeline({
                 <p className="whitespace-pre-wrap leading-relaxed">{note.body}</p>
                 <span
                   className={`mt-1 block font-mono text-[10px] ${
-                    isDark ? "text-[#8d8679]" : "text-stone-400"
+                    isDark ? "text-[#8fb6d4]" : "text-[#5b8fb3]"
                   }`}
                 >
                   {formatTimestamp(note.created_at)}
@@ -254,13 +254,13 @@ export function OrderDossierTimeline({
       <div
         className={`rounded-2xl border p-4 ${
           isDark
-            ? "border-white/10 bg-[#191e17]"
-            : "border-black/10 bg-white"
+            ? "border-white/10 bg-[#0b3d66]"
+            : "border-black/10 bg-[#e8f4fc]"
         }`}
       >
         <h4
           className={`text-[11px] font-medium uppercase tracking-wider ${
-            isDark ? "text-[#9c9588]" : "text-stone-500"
+            isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"
           }`}
         >
           Activity log
@@ -269,7 +269,7 @@ export function OrderDossierTimeline({
         {loading ? (
           <p
             className={`mt-3 text-xs ${
-              isDark ? "text-[#9c9588]" : "text-stone-500"
+              isDark ? "text-[#8fb6d4]" : "text-[#3a5d78]"
             }`}
           >
             Loading activity...
@@ -277,7 +277,7 @@ export function OrderDossierTimeline({
         ) : activity.length === 0 ? (
           <p
             className={`mt-3 text-xs ${
-              isDark ? "text-[#767066]" : "text-stone-400"
+              isDark ? "text-[#8fb6d4]" : "text-[#5b8fb3]"
             }`}
           >
             No status or note events recorded yet.
@@ -286,12 +286,12 @@ export function OrderDossierTimeline({
           <ol className="mt-3 space-y-2.5 text-xs">
             {activity.map((entry) => (
               <li key={entry.id} className="flex items-start gap-2.5">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#c8a96e]" />
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#7ec4f0]" />
                 <div className="min-w-0 flex-1">
                   <p className="leading-snug">{entry.summary}</p>
                   <span
                     className={`font-mono text-[10px] ${
-                      isDark ? "text-[#8d8679]" : "text-stone-400"
+                      isDark ? "text-[#8fb6d4]" : "text-[#5b8fb3]"
                     }`}
                   >
                     {formatTimestamp(entry.created_at)}

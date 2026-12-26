@@ -19,7 +19,7 @@ type Order = {
 };
 
 const STEPS = ["pending", "processing", "ready", "shipped", "delivered"];
-const card = "rounded-2xl bg-white p-5 shadow-sm";
+const card = "rounded-2xl bg-[#e8f4fc] p-5 shadow-sm";
 const money = (n: number) => formatPriceGhs(Number(n));
 
 export function OrderDetails() {
@@ -71,7 +71,7 @@ export function OrderDetails() {
     return (
       <>
         <StorefrontHeader showSearch={false} />
-        <main className="min-h-screen bg-[#eef6f9] p-8">Loading order...</main>
+        <main className="sea-page min-h-screen p-8 text-[#06243d]">Loading order...</main>
         <StorefrontFooter />
       </>
     );
@@ -80,7 +80,7 @@ export function OrderDetails() {
     return (
       <>
         <StorefrontHeader showSearch={false} />
-        <main className="min-h-screen bg-[#eef6f9] p-8">
+        <main className="sea-page min-h-screen p-8 text-[#06243d]">
           <p>Order not found.</p>
           <Link href="/dashboard" className="underline">Back to your account</Link>
         </main>
@@ -96,11 +96,11 @@ export function OrderDetails() {
   return (
     <>
     <StorefrontHeader showSearch={false} />
-    <main className="min-h-screen bg-[#eef6f9] px-5 py-8 text-[#0c2430]">
+    <main className="sea-page min-h-screen px-5 py-8 text-[#06243d]">
       <div className="mx-auto max-w-2xl space-y-4">
         <Link href="/dashboard" className="text-sm underline">&larr; Back to your account</Link>
         <h1 className="font-serif text-4xl">Order details</h1>
-        <p className="break-all text-xs text-stone-500">{order.id} &middot; {new Date(order.created_at).toLocaleString()}</p>
+        <p className="break-all text-xs text-[#3a5d78]">{order.id} &middot; {new Date(order.created_at).toLocaleString()}</p>
 
         <section className={card}>
           <p className="font-medium capitalize">{order.status} &middot; Payment {order.payment_status}</p>
@@ -108,15 +108,15 @@ export function OrderDetails() {
             <ol className="mt-4 space-y-2">
               {STEPS.map((s, i) => (
                 <li key={s} className="flex items-center gap-3 text-sm capitalize">
-                  <span className={"flex h-7 w-7 items-center justify-center rounded-full text-xs " + (i <= step ? "bg-[#0d6e8a] text-white" : "bg-[#c5e4ee]")}>{i + 1}</span>
-                  <span className={i === step ? "font-semibold" : "text-stone-500"}>{s}</span>
+                  <span className={"flex h-7 w-7 items-center justify-center rounded-full text-xs " + (i <= step ? "bg-[#0d5ea8] text-white" : "bg-[#c5e3f5]")}>{i + 1}</span>
+                  <span className={i === step ? "font-semibold" : "text-[#3a5d78]"}>{s}</span>
                 </li>
               ))}
             </ol>
           )}
           {order.tracking_number && <p className="mt-3 text-sm">Tracking: {order.delivery_carrier} {order.tracking_number}</p>}
           {order.status === "pending" && order.payment_status !== "paid" && (
-            <button type="button" onClick={() => void pay()} disabled={paying} className="mt-4 rounded-full bg-[#0d6e8a] px-6 py-3 text-sm text-white disabled:opacity-60">
+            <button type="button" onClick={() => void pay()} disabled={paying} className="mt-4 rounded-full bg-[#0d5ea8] px-6 py-3 text-sm text-white disabled:opacity-60">
               {paying ? "Starting payment..." : "Pay now"}
             </button>
           )}

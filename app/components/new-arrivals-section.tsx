@@ -40,16 +40,16 @@ export function NewArrivalsSection({
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-6 flex items-end justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-neutral-500">
+          <p className="sea-eyebrow">
             Just Dropped
           </p>
-          <h2 className="mt-1 font-serif text-2xl font-semibold text-neutral-950 sm:text-3xl">
+          <h2 className="mt-1 font-serif text-2xl font-semibold text-[#072a4a] sm:text-3xl">
             {title}
           </h2>
         </div>
         <Link
           href={viewAllHref}
-          className="text-sm font-medium text-neutral-800 underline-offset-4 hover:underline"
+          className="text-sm font-medium text-[#0d5ea8] underline-offset-4 hover:underline"
         >
           View all
         </Link>
@@ -67,9 +67,9 @@ export function NewArrivalsSection({
             <Link
               key={product.id}
               href={href}
-              className="group overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:border-neutral-300 hover:shadow-sm"
+              className="group overflow-hidden rounded-2xl border border-[#072a4a]/8 bg-[#e8f4fc] shadow-[0_12px_28px_-20px_rgba(11,31,51,0.4)] transition duration-300 hover:-translate-y-1 hover:border-[#0d5ea8]/25 hover:shadow-[0_18px_36px_-18px_rgba(23,101,117,0.35)]"
             >
-              <div className="aspect-[4/5] w-full overflow-hidden bg-[#d7eef4]">
+              <div className="aspect-[4/5] w-full overflow-hidden bg-[#c5e3f5]">
                 {product.image_url ? (
                   <img
                     src={product.image_url}
@@ -83,7 +83,7 @@ export function NewArrivalsSection({
                 )}
               </div>
               <div className="p-3.5">
-                <p className="truncate text-sm font-medium text-neutral-950">
+                <p className="truncate text-sm font-medium text-[#072a4a]">
                   {product.name}
                 </p>
                 {formattedPrice && (

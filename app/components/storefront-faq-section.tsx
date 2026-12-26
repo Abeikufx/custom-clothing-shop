@@ -52,17 +52,17 @@ export function StorefrontFaqSection({
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="rounded-3xl border border-neutral-200 bg-white p-6 sm:p-10">
+      <div className="rounded-3xl border border-[#7ec4f0]/25 bg-[#072a4a] p-6 text-white shadow-[0_12px_28px_-18px_rgba(7,42,74,0.45)] sm:p-10">
         <div className="mb-8 max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-neutral-500">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#7ec4f0]">
             {eyebrow}
           </p>
-          <h2 className="mt-1 font-serif text-2xl font-semibold text-neutral-950 sm:text-3xl">
+          <h2 className="mt-1 font-serif text-2xl font-semibold text-white sm:text-3xl">
             {heading}
           </h2>
         </div>
 
-        <div className="divide-y divide-neutral-200 border-y border-neutral-200">
+        <div className="divide-y divide-white/15 border-y border-white/15">
           {items.map((item) => {
             const isOpen = openId === item.id;
             return (
@@ -73,15 +73,15 @@ export function StorefrontFaqSection({
                   aria-expanded={isOpen}
                   className="flex w-full items-center justify-between gap-4 text-left"
                 >
-                  <span className="font-serif text-lg font-semibold text-neutral-950">
+                  <span className="font-serif text-lg font-semibold text-white">
                     {item.question}
                   </span>
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-sm font-semibold text-neutral-800">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#7ec4f0]/50 text-sm font-semibold text-[#7ec4f0]">
                     {isOpen ? "−" : "+"}
                   </span>
                 </button>
                 {isOpen ? (
-                  <p className="mt-3 pr-10 text-sm leading-relaxed text-neutral-600">
+                  <p className="mt-3 pr-10 text-sm leading-relaxed text-[#d6ebf8]">
                     {item.answer}
                   </p>
                 ) : null}

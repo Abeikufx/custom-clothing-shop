@@ -14,30 +14,32 @@ const links = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <AdminGuard>
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#eef6f9] px-4 py-3">
-        <Link href="/" className="font-serif text-lg font-semibold tracking-tight text-[#062033]">
-          MARS &amp; <span className="italic">CO.</span>
-        </Link>
-        <Link href="/" className="text-sm underline underline-offset-4">
-          View storefront
-        </Link>
-      </div>
-      <nav
-        aria-label="Admin tools"
-        className="flex flex-wrap gap-2 bg-[#0d6e8a] px-4 py-3"
-      >
-        {links.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className="rounded-full bg-[#eef6f9] px-4 py-2 text-sm font-medium text-[#0c2430]"
-          >
-            {link.label}
+      <div className="sea-page min-h-screen text-[#06243d]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#7ec4f0]/20 bg-[#041526] px-4 py-3 text-white">
+          <Link href="/" className="font-serif text-lg font-semibold tracking-tight text-white">
+            MARS &amp; <span className="italic text-[#7ec4f0]">CO.</span>
           </Link>
-        ))}
-        <AdminSignOut />
-      </nav>
-      {children}
+          <Link href="/" className="text-sm text-[#d6ebf8] underline underline-offset-4 hover:text-white">
+            View storefront
+          </Link>
+        </div>
+        <nav
+          aria-label="Admin tools"
+          className="flex flex-wrap gap-2 bg-[#072a4a] px-4 py-3"
+        >
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="rounded-full bg-[#e8f4fc] px-4 py-2 text-sm font-medium text-[#06243d] transition hover:bg-white"
+            >
+              {link.label}
+            </Link>
+          ))}
+          <AdminSignOut />
+        </nav>
+        {children}
+      </div>
     </AdminGuard>
   );
 }

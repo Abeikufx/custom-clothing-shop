@@ -290,14 +290,14 @@ export default function AdminProductsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#eef6f9] p-8 text-[#0c2430]">
+      <main className="sea-page min-h-screen bg-[#d7eefb] p-8 text-[#06243d]">
         Loading products...
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#eef6f9] px-6 py-8 text-[#0c2430] sm:px-10">
+    <main className="sea-page min-h-screen bg-[#d7eefb] px-6 py-8 text-[#06243d] sm:px-10">
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5">
           <div>
@@ -327,7 +327,7 @@ export default function AdminProductsPage() {
           </p>
         )}
 
-        <section className="mt-8 rounded-2xl bg-white p-6 sm:p-8">
+        <section className="mt-8 rounded-2xl bg-[#e8f4fc] p-6 sm:p-8">
           <h2 className="font-serif text-2xl">
             {editingId ? "Edit product" : "Add a product"}
           </h2>
@@ -344,7 +344,7 @@ export default function AdminProductsPage() {
                 onChange={(event) =>
                   setForm({ ...form, name: event.target.value })
                 }
-                className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3"
               />
             </label>
 
@@ -356,7 +356,7 @@ export default function AdminProductsPage() {
                 onChange={(event) =>
                   setForm({ ...form, category: event.target.value })
                 }
-                className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3"
               />
             </label>
 
@@ -371,7 +371,7 @@ export default function AdminProductsPage() {
                 onChange={(event) =>
                   setForm({ ...form, price: event.target.value })
                 }
-                className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3"
               />
             </label>
 
@@ -398,7 +398,7 @@ export default function AdminProductsPage() {
                   onChange={(event) =>
                     setForm({ ...form, delivery_fee: event.target.value })
                   }
-                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                  className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3"
                 />
               </label>
             )}
@@ -414,24 +414,24 @@ export default function AdminProductsPage() {
                 onChange={(event) =>
                   setForm({ ...form, discount_percent: event.target.value })
                 }
-                className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3"
               />
             </label>
 
-            <fieldset className="grid gap-3 rounded-xl border border-stone-300 p-4 sm:col-span-2 sm:grid-cols-3">
+            <fieldset className="grid gap-3 rounded-xl border border-[#8fb6d4] p-4 sm:col-span-2 sm:grid-cols-3">
               <legend className="px-1 text-sm">Product discount code (optional)</legend>
               <input
                 placeholder="Code, e.g. SHIRT10"
                 aria-label="Discount code"
                 value={form.promo_code}
                 onChange={(event) => setForm({ ...form, promo_code: event.target.value })}
-                className="rounded-xl border border-stone-300 px-4 py-3 text-sm"
+                className="rounded-xl border border-[#8fb6d4] px-4 py-3 text-sm"
               />
               <select
                 aria-label="Discount type"
                 value={form.promo_kind}
                 onChange={(event) => setForm({ ...form, promo_kind: event.target.value })}
-                className="rounded-xl border border-stone-300 px-4 py-3 text-sm"
+                className="rounded-xl border border-[#8fb6d4] px-4 py-3 text-sm"
               >
                 <option value="percent">Percentage off (%)</option>
                 <option value="fixed">Fixed amount off (GHS)</option>
@@ -444,7 +444,7 @@ export default function AdminProductsPage() {
                 aria-label="Discount amount"
                 value={form.promo_value}
                 onChange={(event) => setForm({ ...form, promo_value: event.target.value })}
-                className="rounded-xl border border-stone-300 px-4 py-3 text-sm"
+                className="rounded-xl border border-[#8fb6d4] px-4 py-3 text-sm"
               />
             </fieldset>
 
@@ -457,9 +457,9 @@ export default function AdminProductsPage() {
                   setForm({ ...form, image_urls: event.target.value })
                 }
                 placeholder={"/shirt-front.jpg\n/shirt-back.jpg"}
-                className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3"
               />
-              <span className="mt-1 block text-xs text-stone-500">
+              <span className="mt-1 block text-xs text-[#3a5d78]">
                 Use public image URLs or paths, one per line. The first photo
                 is used as the main product image.
               </span>
@@ -473,7 +473,7 @@ export default function AdminProductsPage() {
                 onChange={(event) =>
                   setForm({ ...form, description: event.target.value })
                 }
-                className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
+                className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3"
               />
             </label>
 
@@ -492,7 +492,7 @@ export default function AdminProductsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-full bg-[#0d6e8a] px-6 py-3 text-sm text-white disabled:opacity-60"
+                className="rounded-full bg-[#0d5ea8] px-6 py-3 text-sm text-white disabled:opacity-60"
               >
                 {saving
                   ? "Saving..."
@@ -518,7 +518,7 @@ export default function AdminProductsPage() {
           <h2 className="font-serif text-2xl">Product list</h2>
 
           {products.length === 0 ? (
-            <p className="mt-4 rounded-2xl bg-white p-6 text-sm text-stone-600">
+            <p className="mt-4 rounded-2xl bg-[#e8f4fc] p-6 text-sm text-[#2f5270]">
               No products yet. Add your first product above.
             </p>
           ) : (
@@ -526,37 +526,37 @@ export default function AdminProductsPage() {
               {products.map((product) => (
                 <article
                   key={product.id}
-                  className="flex flex-col gap-4 rounded-2xl bg-white p-5 sm:flex-row sm:items-center"
+                  className="flex flex-col gap-4 rounded-2xl bg-[#e8f4fc] p-5 sm:flex-row sm:items-center"
                 >
                   {(product.image_urls?.[0] || product.image_url) ? (
                     <img
                       src={product.image_urls?.[0] || product.image_url}
                       alt={product.name}
-                      className="h-24 w-24 rounded-xl bg-[#d7eef4] object-cover"
+                      className="h-24 w-24 rounded-xl bg-[#d4ebf8] object-cover"
                     />
                   ) : (
-                    <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-[#d7eef4] text-xs text-stone-500">
+                    <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-[#d4ebf8] text-xs text-[#3a5d78]">
                       No image
                     </div>
                   )}
 
                   <div className="flex-1">
-                    <p className="text-xs uppercase tracking-wide text-stone-500">
+                    <p className="text-xs uppercase tracking-wide text-[#3a5d78]">
                       {product.category}
                     </p>
                     <h3 className="mt-1 font-serif text-xl">{product.name}</h3>
                     <p className="mt-1 text-sm">
                       {formatPriceGhs(Number(product.price))}{Number(product.discount_percent) > 0 ? ` (${Number(product.discount_percent)}% off ${formatPriceGhs(Number(product.original_price))})` : ""}
                     </p>
-                    <p className="mt-1 text-xs text-stone-500">
+                    <p className="mt-1 text-xs text-[#3a5d78]">
                       {Number(product.delivery_fee) > 0
                         ? `Delivery: ${formatPriceGhs(Number(product.delivery_fee))}`
                         : "Free delivery"}
                     </p>
-                    <p className="mt-1 text-xs text-stone-500">
+                    <p className="mt-1 text-xs text-[#3a5d78]">
                       {product.is_active ? "Active" : "Hidden"}
                     </p>
-                    <p className="mt-1 text-xs text-stone-500">
+                    <p className="mt-1 text-xs text-[#3a5d78]">
                       {(product.image_urls?.length ||
                         (product.image_url ? 1 : 0))}{" "}
                       photo

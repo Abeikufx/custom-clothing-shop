@@ -49,12 +49,12 @@ export function RecentlyViewed() {
   if (!items.length) return null;
 
   return (
-    <section className="bg-[#eef6f9] px-6 pb-24 pt-10 text-[#0c2430]">
+    <section className="px-6 pb-24 pt-10 text-[#06243d]">
       <div className="mx-auto max-w-6xl">
         <h2 className="font-serif text-2xl">Recently viewed</h2>
         <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {items.map((item) => (
-            <Link key={item.id} href={`/products/${item.id}`} className="rounded-2xl bg-white p-3 shadow-sm">
+            <Link key={item.id} href={`/products/${item.id}`} className="rounded-2xl bg-[#e8f4fc] p-3 shadow-sm">
               <img src={item.image_url || "/dress.svg"} alt={item.name} className="h-40 w-full rounded-xl object-cover" />
               <p className="mt-2 text-sm">{item.name}</p>
               <p className="text-sm font-medium">{formatPriceGhs(Number(item.price))}</p>
