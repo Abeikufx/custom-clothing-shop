@@ -292,6 +292,10 @@ export function AdminDashboardClient({
     }
   }
 
+  useEffect(() => {
+    void refreshOrders();
+  }, []);
+
   async function refreshOrders() {
     setRefreshing(true);
     setFeedback(null);
@@ -299,7 +303,7 @@ export function AdminDashboardClient({
     const { data, error } = await supabase
       .from("orders")
       .select(
-        "id, customer_name, customer_email, total_amount, created_at, status, payment_status, payment_reference, order_items(product_name, quantity, size, image_url)"
+        "id, customer_name, total_amount:total, created_at, status, payment_status, payment_reference, order_items(product_name, quantity)"
       )
       .order("created_at", { ascending: false })
       .limit(20);
