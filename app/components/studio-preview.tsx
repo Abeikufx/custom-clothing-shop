@@ -1,15 +1,72 @@
 "use client";
 
-import { STUDIO_FONTS, type StudioDesign } from "@/lib/studio";
+import { useRef } from "react";
+import {
+  STUDIO_FONTS,
+  clampRotation,
+  clampScale,
+  isSideActive,
+  type Placement,
+  type StudioDesign,
+} from "@/lib/studio";
 
-export function StudioPreview({ design }: { design: StudioDesign }) {
-  const font = STUDIO_FONTS.find((item) => item.id === design.font)?.family ?? "sans-serif";
-  const showBack = design.placement === "Back";
-  const chest = design.placement === "Left Chest";
-  const sleeve = design.placement.includes("Sleeve");
+type DragTarget = "artwork" | "text";
+
+export function StudioPreview({
+  design,
+  placement,
+  interactive = false,
+  onMove,
+}: {
+  design: StudioDesign;
+  placement?: Placement;
+  interactive?: boolean;
+  onMove?: (target: DragTarget, next: { x: number; y: number }) => void;
+}) {
+  const view = placement ?? design.placement;
+  const side = design.sides[view];
+  const font = STUDIO_FONTS.find((item) => item.id === side.font)?.family ?? "sans-serif";
+  const showBack = view === "Back";
+  const chest = view === "Left Chest";
+  const sleeve = view.includes("Sleeve");
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ target: DragTarget; startX: number; startY: number; originX: number; originY: number } | null>(null);
+
+  function startDrag(target: DragTarget, event: React.PointerEvent) {
+    if (!interactive || !onMove) return;
+    event.preventDefault();
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    dragRef.current = {
+      target,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: target === "artwork" ? side.artworkX : side.textX,
+      originY: target === "artwork" ? side.artworkY : side.textY,
+    };
+  }
+
+  function onPointerMove(event: React.PointerEvent) {
+    if (!dragRef.current || !onMove) return;
+    const dx = event.clientX - dragRef.current.startX;
+    const dy = event.clientY - dragRef.current.startY;
+    onMove(dragRef.current.target, {
+      x: Math.round(dragRef.current.originX + dx),
+      y: Math.round(dragRef.current.originY + dy),
+    });
+  }
+
+  function endDrag() {
+    dragRef.current = null;
+  }
 
   return (
-    <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-[2rem] bg-[#d6ebf8]">
+    <div
+      ref={canvasRef}
+      className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-[2rem] bg-[#d6ebf8] touch-none"
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+    >
       <svg viewBox="0 0 320 400" className="h-full w-full">
         {design.garment === "cap" ? (
           <g>
@@ -34,29 +91,45 @@ export function StudioPreview({ design }: { design: StudioDesign }) {
             {design.garment === "hoodie" && (
               <path d="M118 78c8-28 76-28 84 0" fill="none" stroke={design.garmentColour} strokeWidth="18" />
             )}
+            {showBack && <path d="M150 92h20v18h-20z" fill="rgba(255,255,255,0.18)" />}
           </g>
         )}
       </svg>
 
-      <div
-        className="absolute inset-0 flex items-center justify-center"
-        style={{
-          transform: `translate(${design.artworkX}px, ${design.artworkY + (showBack ? 12 : chest ? -36 : sleeve ? 8 : 0)}px)`,
-        }}
-      >
-        <div className="flex flex-col items-center" style={{ transform: `scale(${design.artworkScale})` }}>
-          {design.artworkDataUrl ? (
-            <img src={design.artworkDataUrl} alt="Uploaded artwork" className="max-h-28 max-w-28 object-contain" />
-          ) : null}
-          {design.text ? (
-            <p className="mt-2 text-center text-lg font-semibold" style={{ color: design.printColour, fontFamily: font }}>
-              {design.text}
-            </p>
-          ) : null}
-        </div>
-      </div>
+      {side.artworkDataUrl ? (
+        <img
+          src={side.artworkDataUrl}
+          alt={`${view} artwork`}
+          onPointerDown={(event) => startDrag("artwork", event)}
+          className={`absolute left-1/2 top-1/2 max-h-28 max-w-28 object-contain ${interactive ? "cursor-grab" : ""}`}
+          style={{
+            transform: `translate(calc(-50% + ${side.artworkX + (chest ? -28 : sleeve ? 36 : 0)}px), calc(-50% + ${side.artworkY + (showBack ? 12 : chest ? -36 : 0)}px)) scale(${clampScale(side.artworkScale)}) rotate(${clampRotation(side.artworkRotation)}deg)`,
+          }}
+        />
+      ) : null}
+
+      {side.text ? (
+        <p
+          onPointerDown={(event) => startDrag("text", event)}
+          className={`absolute left-1/2 top-1/2 max-w-[70%] text-center text-lg font-semibold ${interactive ? "cursor-grab" : ""}`}
+          style={{
+            color: side.printColour,
+            fontFamily: font,
+            transform: `translate(calc(-50% + ${side.textX}px), calc(-50% + ${side.textY + (showBack ? 12 : chest ? -20 : 0)}px)) scale(${clampScale(side.textScale)}) rotate(${clampRotation(side.textRotation)}deg)`,
+          }}
+        >
+          {side.text}
+        </p>
+      ) : null}
+
+      {!isSideActive(side) && (
+        <p className="absolute inset-x-0 top-1/2 text-center text-xs text-[#072a4a]/60">
+          Add artwork or text for the {view.toLowerCase()}
+        </p>
+      )}
+
       <p className="absolute bottom-4 left-0 right-0 text-center text-xs uppercase tracking-[0.18em] text-[#072a4a]/70">
-        {design.placement} view
+        {view} view
       </p>
     </div>
   );

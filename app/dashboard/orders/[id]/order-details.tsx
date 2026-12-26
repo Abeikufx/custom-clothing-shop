@@ -8,6 +8,7 @@ import { ReorderButton } from "../../reorder-button";
 import { formatPriceGhs } from "@/lib/format-price";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
+import { InvoicePrint } from "@/app/components/invoice-print";
 
 type Item = { product_id: string | null; product_name: string; unit_price: number; quantity: number; size?: string | null };
 type Order = {
@@ -147,6 +148,17 @@ export function OrderDetails() {
           <p className="mt-2 whitespace-pre-line">{order.delivery_notes}</p>
         </section>
 
+        <InvoicePrint
+          orderId={order.id}
+          createdAt={order.created_at}
+          customerName={order.customer_name}
+          phone={order.phone}
+          address={[order.address, order.city, order.region].filter(Boolean).join(", ")}
+          items={order.order_items}
+          total={Number(order.total)}
+          deliveryFee={order.delivery_fee}
+          paymentStatus={order.payment_status}
+        />
         <ReorderButton order={order} />
         <a href={help} target="_blank" rel="noreferrer" className="inline-block rounded-full border border-black/20 px-5 py-2.5 text-sm">Get help on WhatsApp</a>
       </div>

@@ -19,6 +19,9 @@ import {
   uniqueSavedItems,
 } from "@/lib/saved-for-later";
 import { closeMiniCart, subscribeMiniCart } from "@/lib/mini-cart";
+import { DisplayPrice } from "@/app/components/display-price";
+import { whatsappCartHref } from "@/lib/whatsapp-cart";
+import { bagQualifiesForBundle, bundleDiscountAmount } from "@/lib/bundles";
 import { useSyncExternalStore } from "react";
 
 export function MiniCartDrawer() {
@@ -89,6 +92,7 @@ export function MiniCartDrawer() {
     (total, item) => total + getBagItemPrice(item) * quantity(item),
     0
   );
+  const bundleOff = bundleDiscountAmount(bagItems);
   const savedItems = uniqueSavedItems(saved);
 
   if (!open) return null;
@@ -136,7 +140,7 @@ export function MiniCartDrawer() {
                       Size {item.size || "not selected"}
                     </p>
                     <p className="mt-1 text-sm">
-                      {formatPriceGhs(getBagItemPrice(item))}
+                      <DisplayPrice amount={getBagItemPrice(item)} />
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                       <button
@@ -204,8 +208,11 @@ export function MiniCartDrawer() {
         <div className="border-t border-[#0d6e8a]/15 px-5 py-4">
           <div className="flex justify-between text-sm">
             <span>Subtotal</span>
-            <strong>{formatPriceGhs(subtotal)}</strong>
+            <strong><DisplayPrice amount={subtotal} /></strong>
           </div>
+          {bagQualifiesForBundle(bagItems) && (
+            <p className="mt-2 text-xs text-[#0d6e8a]">Bundle 10% off at checkout (−{formatPriceGhs(bundleOff)})</p>
+          )}
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Link
               href="/bag"
@@ -222,6 +229,16 @@ export function MiniCartDrawer() {
               Checkout
             </Link>
           </div>
+          {uniqueItems.length > 0 && (
+            <a
+              href={whatsappCartHref({ items: bagItems, totalGhs: Math.max(0, subtotal - bundleOff) })}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 block rounded-full border border-[#0d6e8a]/25 px-4 py-3 text-center text-sm"
+            >
+              Order via WhatsApp
+            </a>
+          )}
         </div>
       </aside>
     </div>

@@ -22,9 +22,13 @@ import { isMissingFunctionError } from "@/lib/schema-fallback";
 import {
   DELIVERY_ZONES,
   GHANA_REGIONS,
+  formatDeliveryFeeLabel,
   getDeliveryZone,
+  inferDeliveryZone,
 } from "@/lib/delivery";
 import { BANK_TRANSFER_DETAILS } from "@/lib/store-contact";
+import { bagQualifiesForBundle, bundleDiscountAmount } from "@/lib/bundles";
+import { whatsappCartHref } from "@/lib/whatsapp-cart";
 import { readConsent, saveConsent } from "@/lib/consent";
 
 type CheckoutMode = "account" | "guest";
@@ -47,6 +51,7 @@ export default function CheckoutPage() {
   const [giftMessage, setGiftMessage] = useState("");
   const [whatsappOptIn, setWhatsappOptIn] = useState(false);
   const [cartOptIn, setCartOptIn] = useState(false);
+  const [gpsPreview, setGpsPreview] = useState("");
   const { items, loaded: bagLoaded } = useShoppingBag();
 
   useEffect(() => {
@@ -110,7 +115,8 @@ export default function CheckoutPage() {
   const [discountMessage, setDiscountMessage] = useState("");
   const zone = getDeliveryZone(zoneId);
   const deliveryFee = zone.fee;
-  const grandTotal = Math.max(0, estimatedTotal - discount - giftBalance + deliveryFee);
+  const bundleOff = discount > 0 ? 0 : bundleDiscountAmount(items);
+  const grandTotal = Math.max(0, estimatedTotal - discount - bundleOff - giftBalance + deliveryFee);
 
   async function applyCode() {
     const code = discountInput.trim().toUpperCase();
@@ -312,6 +318,16 @@ export default function CheckoutPage() {
 
       if (!orderId) throw new Error("The order was not created. Please try again.");
 
+      if (!discountCode && bagQualifiesForBundle(items)) {
+        const bundle = await supabase.rpc("apply_bundle_discount", {
+          p_order_id: orderId,
+          p_guest_token: token || null,
+        });
+        if (bundle.error && !isMissingFunctionError(bundle.error)) {
+          throw new Error(toUserFacingError(bundle.error, "Could not apply the bundle discount."));
+        }
+      }
+
       setSavedOrderId(orderId);
       setGuestToken(token);
       persistOrder(orderId, token);
@@ -423,7 +439,9 @@ export default function CheckoutPage() {
                     <select value={zoneId} onChange={(event) => setZoneId(event.target.value)} className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3">
                       {DELIVERY_ZONES.map((item) => (
                         <option key={item.id} value={item.id}>
-                          {item.label} · {formatPriceGhs(item.fee)} · {item.window}
+                          {item.id === "central"
+                            ? `${item.label} · ${item.window}`
+                            : `${item.label} · ${formatDeliveryFeeLabel(item.fee)} · ${item.window}`}
                         </option>
                       ))}
                     </select>
@@ -435,16 +453,35 @@ export default function CheckoutPage() {
                   </label>
                   <label className="block text-sm">
                     GhanaPostGPS digital address
-                    <input name="digitalAddress" maxLength={20} placeholder="e.g. GA-123-4567" className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3" />
+                    <input name="digitalAddress" maxLength={20} placeholder="e.g. GA-123-4567" value={gpsPreview} onChange={(event) => setGpsPreview(event.target.value.toUpperCase())} className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3" />
                   </label>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block text-sm">
                       City / Town *
-                      <input name="city" required className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3" />
+                      <input
+                        name="city"
+                        required
+                        onBlur={(event) => {
+                          const regionSelect = event.currentTarget.form?.elements.namedItem("region");
+                          const region = regionSelect instanceof HTMLSelectElement ? regionSelect.value : "";
+                          setZoneId(inferDeliveryZone(event.target.value, region));
+                        }}
+                        className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3"
+                      />
                     </label>
                     <label className="block text-sm">
                       Region *
-                      <select name="region" required defaultValue="" className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3">
+                      <select
+                        name="region"
+                        required
+                        defaultValue=""
+                        onChange={(event) => {
+                          const cityInput = event.currentTarget.form?.elements.namedItem("city");
+                          const city = cityInput instanceof HTMLInputElement ? cityInput.value : "";
+                          setZoneId(inferDeliveryZone(city, event.target.value));
+                        }}
+                        className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3"
+                      >
                         <option value="" disabled>Select region</option>
                         {GHANA_REGIONS.map((region) => (
                           <option key={region}>{region}</option>
@@ -546,9 +583,26 @@ export default function CheckoutPage() {
               <div className="mt-4 space-y-2 border-t border-white/20 pt-5 text-sm">
                 <div className="flex justify-between"><span>Subtotal</span><span>{formatPriceGhs(estimatedTotal)}</span></div>
                 {discount > 0 && <div className="flex justify-between"><span>Discount</span><span>- {formatPriceGhs(discount)}</span></div>}
+                {bundleOff > 0 && <div className="flex justify-between"><span>Bundle 10%</span><span>- {formatPriceGhs(bundleOff)}</span></div>}
                 {giftBalance > 0 && <div className="flex justify-between"><span>Gift card</span><span>- {formatPriceGhs(giftBalance)}</span></div>}
-                <div className="flex justify-between"><span>Delivery · {zone.label}</span><span>{formatPriceGhs(deliveryFee)}</span></div>
+                <div className="flex justify-between"><span>Delivery · {zone.label}</span><span>{deliveryFee === 0 ? "Free Delivery — GHS 0" : formatPriceGhs(deliveryFee)}</span></div>
                 <div className="flex justify-between text-base"><span>Total</span><strong>{formatPriceGhs(grandTotal)}</strong></div>
+                <p className="pt-2 text-xs text-white/70">Display currencies are approximate. Paystack settles every payment in GHS.</p>
+                {items.length > 0 && (
+                  <a
+                    href={whatsappCartHref({
+                      items,
+                      totalGhs: grandTotal,
+                      zone: zone.label,
+                      ghanaPostGps: gpsPreview,
+                    })}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 block rounded-full border border-white/25 px-4 py-3 text-center text-sm"
+                  >
+                    Order via WhatsApp
+                  </a>
+                )}
               </div>
             </aside>
           </div>

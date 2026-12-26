@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 import { formatPriceGhs } from "@/lib/format-price";
+import { downloadCsv, toCsv, validateProductCsv } from "@/lib/csv";
 
 type Product = {
   id: string;
@@ -84,6 +85,9 @@ export default function AdminProductsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState("");
+  const [importErrors, setImportErrors] = useState<string[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -317,6 +321,32 @@ export default function AdminProductsPage() {
     );
   }
 
+  async function importProducts() {
+    const { rows, errors } = validateProductCsv(importText);
+    setImportErrors(errors);
+    if (rows.length === 0) return;
+    const { error: importError } = await supabase.from("products").insert(
+      rows.map((row) => ({
+        name: row.name,
+        category: row.category,
+        price: row.price,
+        original_price: row.price,
+        description: row.description,
+        image_url: row.image_url,
+        is_active: row.is_active,
+      }))
+    );
+    if (importError) {
+      setImportErrors([importError.message]);
+      return;
+    }
+    setNotice(`Imported ${rows.length} product${rows.length === 1 ? "" : "s"}.`);
+    setImportOpen(false);
+    setImportText("");
+    const { data } = await supabase.from("products").select("*").order("created_at", { ascending: false });
+    setProducts(data ?? []);
+  }
+
   async function deleteProduct(product: Product) {
     if (!window.confirm(`Delete "${product.name}"? This cannot be undone.`)) {
       return;
@@ -367,10 +397,53 @@ export default function AdminProductsPage() {
             <h1 className="mt-3 font-serif text-4xl">Products</h1>
           </div>
 
-          <Link href="/" className="text-sm underline underline-offset-4">
-            View storefront
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                downloadCsv(
+                  "mars-products.csv",
+                  toCsv(
+                    products.map((product) => ({
+                      name: product.name,
+                      category: product.category,
+                      price: product.price,
+                      description: product.description,
+                      image_url: product.image_url,
+                      is_active: product.is_active,
+                    }))
+                  )
+                )
+              }
+              className="rounded-full bg-[#0d5ea8] px-4 py-2 text-sm text-white"
+            >
+              Export products CSV
+            </button>
+            <button type="button" onClick={() => setImportOpen(true)} className="rounded-full border px-4 py-2 text-sm">
+              Import products CSV
+            </button>
+            <Link href="/" className="text-sm underline underline-offset-4">
+              View storefront
+            </Link>
+          </div>
         </header>
+
+        {importOpen && (
+          <section className="mt-6 rounded-2xl bg-white p-5">
+            <h2 className="font-serif text-2xl">Import products</h2>
+            <p className="mt-2 text-sm text-[#2f5270]">Required columns: name, category, price. Optional: description, image_url, is_active.</p>
+            <textarea value={importText} onChange={(event) => setImportText(event.target.value)} rows={8} className="mt-3 w-full rounded-xl border px-3 py-2 text-sm" placeholder="name,category,price,description,image_url,is_active" />
+            {importErrors.length > 0 && (
+              <ul className="mt-2 list-disc pl-5 text-sm text-red-700">
+                {importErrors.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            )}
+            <div className="mt-3 flex gap-2">
+              <button type="button" onClick={() => void importProducts()} className="rounded-full bg-[#0d5ea8] px-4 py-2 text-sm text-white">Validate and import</button>
+              <button type="button" onClick={() => setImportOpen(false)} className="rounded-full border px-4 py-2 text-sm">Cancel</button>
+            </div>
+          </section>
+        )}
 
         {error && (
           <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">

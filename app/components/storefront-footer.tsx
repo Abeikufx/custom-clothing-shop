@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CurrencySwitcher } from "@/app/components/currency-switcher";
 
 interface StorefrontFooterProps {
   brandName?: string;
@@ -42,6 +43,7 @@ export function StorefrontFooter({
               <li><Link href="/footballers" className="hover:text-[#b7e7f2] hover:underline">Footballers</Link></li>
               <li><Link href="/custom-order" className="hover:text-[#b7e7f2] hover:underline">Custom Orders</Link></li>
               <li><Link href="/custom-studio" className="hover:text-[#b7e7f2] hover:underline">Custom Studio</Link></li>
+              <li><Link href="/bundles" className="hover:text-[#b7e7f2] hover:underline">Bundles</Link></li>
               <li><Link href="/drops" className="hover:text-[#b7e7f2] hover:underline">Drops</Link></li>
               <li><Link href="/gift-cards" className="hover:text-[#b7e7f2] hover:underline">Gift Cards</Link></li>
             </ul>
@@ -68,6 +70,7 @@ export function StorefrontFooter({
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row">
           <p>© {year} {brandName} All rights reserved.</p>
           <div className="flex items-center gap-5">
+            <CurrencySwitcher />
             <Link href="/collection" className="hover:text-white">Lookbook</Link>
             <Link href="/custom-order" className="hover:text-[#b7e7f2]">Commissions</Link>
             <Link href="/payment/verify" className="hover:text-white">Verify Payment</Link>

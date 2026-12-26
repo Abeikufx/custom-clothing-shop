@@ -19,6 +19,13 @@ type CustomOrder = {
   status: string;
   admin_notes: string | null;
   created_at: string;
+  proof_status?: string | null;
+  proof_url?: string | null;
+  quote_amount?: number | null;
+  revision_notes?: string | null;
+  payment_status?: string | null;
+  paid_amount?: number | null;
+  design_payload?: unknown;
 };
 
 export default function AdminCustomOrdersPage() {
@@ -251,6 +258,14 @@ function CustomOrderCard({
           </p>
         )}
 
+        <div className="mt-4 rounded-xl bg-white p-3 text-sm">
+          <p>Proof: {order.proof_status || "Quote Requested"}</p>
+          {order.quote_amount != null && <p>Quote: GHS {Number(order.quote_amount).toFixed(2)}</p>}
+          <p>Payment: {order.payment_status || "unpaid"}{order.paid_amount ? ` · GHS ${Number(order.paid_amount).toFixed(2)}` : ""}</p>
+          {order.revision_notes && <p className="mt-2">Customer markup: {order.revision_notes}</p>}
+          {order.proof_url && <img src={order.proof_url} alt="Studio proof" className="mt-3 h-32 rounded-xl object-cover" />}
+        </div>
+
         <div className="mt-5 grid gap-3 sm:grid-cols-[180px_1fr]">
           <label className="text-sm">
             Status
@@ -288,6 +303,27 @@ function CustomOrderCard({
           </button>
           <button type="button" onClick={() => void onSave(order.id, "reviewing", notes || "Proof ready")} className="rounded-full border px-4 py-2 text-sm">Send proof</button>
           <button type="button" onClick={() => void onSave(order.id, "approved", notes)} className="rounded-full border px-4 py-2 text-sm">Mark approved</button>
+          <button
+            type="button"
+            onClick={() => {
+              const proofUrl = window.prompt("Proof image URL") || order.proof_url || "";
+              const quote = window.prompt("Quote amount in GHS", String(order.quote_amount ?? "")) || "";
+              void supabase
+                .from("custom_orders")
+                .update({
+                  proof_status: "Proof Ready",
+                  proof_url: proofUrl || null,
+                  quote_amount: quote ? Number(quote) : order.quote_amount,
+                  status: "reviewing",
+                  admin_notes: notes,
+                })
+                .eq("id", order.id)
+                .then(() => onSave(order.id, "reviewing", notes || "Proof ready"));
+            }}
+            className="rounded-full border px-4 py-2 text-sm"
+          >
+            Send proof + quote
+          </button>
           <button type="button" onClick={() => void onSave(order.id, "in_production", notes)} className="rounded-full border px-4 py-2 text-sm">In production</button>
         </div>
       </div>

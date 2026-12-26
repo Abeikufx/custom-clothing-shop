@@ -6,6 +6,7 @@ import { ProductCard } from "@/app/components/product-card";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { QuickViewModal } from "@/app/components/quick-view-modal";
+import { CompareDrawer } from "@/app/components/compare-drawer";
 import {
   clothingSizes,
   formatPriceGhs,
@@ -55,6 +56,8 @@ function CollectionContent() {
   const [imageProfile, setImageProfile] = useState<ImageSearchProfile | null>(null);
   const [imageError, setImageError] = useState("");
   const [visible, setVisible] = useState(12);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -325,8 +328,33 @@ function CollectionContent() {
                   >
                     Quick view
                   </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCompareIds((current) =>
+                        current.includes(product.id)
+                          ? current.filter((id) => id !== product.id)
+                          : [...current, product.id].slice(0, 3)
+                      )
+                    }
+                    className="w-full rounded-full border border-[#0d6e8a]/20 bg-white px-4 py-2 text-xs"
+                  >
+                    {compareIds.includes(product.id) ? "Selected to compare" : "Compare"}
+                  </button>
                 </div>
               ))}
+            </div>
+          )}
+
+          {compareIds.length >= 2 && (
+            <div className="mt-6 text-center">
+              <button
+                type="button"
+                onClick={() => setCompareOpen(true)}
+                className="rounded-full bg-[#072a4a] px-6 py-3 text-sm text-white"
+              >
+                Compare {compareIds.length} pieces
+              </button>
             </div>
           )}
 
@@ -345,6 +373,12 @@ function CollectionContent() {
       </main>
       <StorefrontFooter />
       {quickView && <QuickViewModal product={quickView} onClose={() => setQuickView(null)} />}
+      {compareOpen && (
+        <CompareDrawer
+          products={products.filter((product) => compareIds.includes(product.id))}
+          onClose={() => setCompareOpen(false)}
+        />
+      )}
     </>
   );
 }

@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { ReorderButton } from "./reorder-button";
 import { AddressBook } from "./address-book";
 import { StudioProofs } from "./studio-proofs";
+import { MeasurementProfiles } from "@/app/components/measurement-profiles";
 import { formatPriceGhs } from "@/lib/format-price";
 import { parseSavedForLater, readSavedForLaterRaw, subscribeSavedForLater } from "@/lib/saved-for-later";
 
@@ -240,7 +241,20 @@ export default function CustomerDashboard() {
 
         {tab === "addresses" && user && <AddressBook userId={user.id} />}
 
-        {tab === "studio" && user && <StudioProofs userId={user.id} />}
+        {tab === "studio" && user && (
+          <>
+            <div className="mt-6">
+              <MeasurementProfiles
+                unit="cm"
+                measurements={{}}
+                onLoad={() => {
+                  router.push("/custom-studio");
+                }}
+              />
+            </div>
+            <StudioProofs userId={user.id} />
+          </>
+        )}
 
         {tab === "rewards" && (
           <section className="mt-6 rounded-2xl bg-white p-6 text-sm">
