@@ -114,7 +114,7 @@ export default function AdminNewsletterPage() {
             type="button"
             onClick={exportCsv}
             disabled={filtered.length === 0}
-            className="rounded-full bg-[#191d16] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#f7f3eb] transition hover:bg-[#2f3729] disabled:opacity-50"
+            className="rounded-full bg-[#191d16] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#eef6f9] transition hover:bg-[#2f3729] disabled:opacity-50"
           >
             Export CSV
           </button>
@@ -155,7 +155,7 @@ export default function AdminNewsletterPage() {
       ) : (
         <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
           <table className="min-w-full divide-y divide-neutral-200 text-left text-sm">
-            <thead className="bg-[#f5f1e8] text-xs font-semibold uppercase tracking-[0.16em] text-neutral-700">
+            <thead className="bg-[#f7fbfd] text-xs font-semibold uppercase tracking-[0.16em] text-neutral-700">
               <tr>
                 <th className="px-5 py-3.5">Email</th>
                 <th className="px-5 py-3.5">Source</th>

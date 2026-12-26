@@ -52,7 +52,7 @@ export function NewsletterSignupSection({
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="rounded-3xl border border-neutral-200 bg-[#f5f1e8] p-6 sm:p-10">
+      <div className="rounded-3xl border border-neutral-200 bg-[#f7fbfd] p-6 sm:p-10">
         <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-neutral-600">
@@ -80,7 +80,7 @@ export function NewsletterSignupSection({
               <button
                 type="submit"
                 disabled={status === "submitting"}
-                className="rounded-full bg-[#191d16] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#f7f3eb] transition hover:bg-[#2f3729] disabled:opacity-60"
+                className="rounded-full bg-[#191d16] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#eef6f9] transition hover:bg-[#2f3729] disabled:opacity-60"
               >
                 {status === "submitting" ? "Joining..." : "Join List"}
               </button>

@@ -7,22 +7,22 @@ interface StorefrontFooterProps {
 
 export function StorefrontFooter({
   brandName = "MARS & CO.",
-  tagline = "Contemporary tailoring, small-batch artist capsules, and bespoke commissions crafted with Accra roots and global dispatch.",
+  tagline = "Coastal tailoring, small-batch artist capsules, and bespoke commissions from Accra, delivered across Ghana.",
 }: StorefrontFooterProps) {
   const year = 2026;
 
   return (
-    <footer className="mt-16 border-t border-neutral-200 bg-[#141712] text-[#f5f1e8]">
+    <footer className="mt-16 border-t border-white/10 bg-[#062033] text-[#eef6f9]">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="font-serif text-2xl font-semibold tracking-[0.14em] text-white">
               {brandName}
             </p>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-neutral-300">
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/70">
               {tagline}
             </p>
-            <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200/90">
+            <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#b7e7f2]">
               <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1">
                 Paystack Protected
               </span>
@@ -33,37 +33,38 @@ export function StorefrontFooter({
           </div>
 
           <div className="lg:col-span-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/50">
               Shop
             </p>
-            <ul className="mt-4 space-y-2.5 text-sm text-neutral-200">
-              <li><Link href="/collection" className="hover:text-amber-200 hover:underline">All Collection</Link></li>
-              <li><Link href="/artist-merch" className="hover:text-amber-200 hover:underline">Artist Merch</Link></li>
-              <li><Link href="/footballers" className="hover:text-amber-200 hover:underline">Footballers</Link></li>
-              <li><Link href="/custom-order" className="hover:text-amber-200 hover:underline">Custom Orders</Link></li>
+            <ul className="mt-4 space-y-2.5 text-sm text-white/85">
+              <li><Link href="/collection" className="hover:text-[#b7e7f2] hover:underline">All Collection</Link></li>
+              <li><Link href="/artist-merch" className="hover:text-[#b7e7f2] hover:underline">Artist Merch</Link></li>
+              <li><Link href="/footballers" className="hover:text-[#b7e7f2] hover:underline">Footballers</Link></li>
+              <li><Link href="/custom-order" className="hover:text-[#b7e7f2] hover:underline">Custom Orders</Link></li>
             </ul>
           </div>
 
           <div className="lg:col-span-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/50">
               Client Care
             </p>
-            <ul className="mt-4 space-y-2.5 text-sm text-neutral-200">
-              <li><Link href="/dashboard" className="hover:text-amber-200 hover:underline">Order Tracking</Link></li>
-              <li><Link href="/account" className="hover:text-amber-200 hover:underline">Account</Link></li>
-              <li><Link href="/bag" className="hover:text-amber-200 hover:underline">Shopping Bag</Link></li>
-              <li><Link href="/checkout" className="hover:text-amber-200 hover:underline">Checkout</Link></li>
-              <li><Link href="/delivery-returns" className="hover:text-amber-200 hover:underline">Delivery &amp; Returns</Link></li>
+            <ul className="mt-4 space-y-2.5 text-sm text-white/85">
+              <li><Link href="/orders/track" className="hover:text-[#b7e7f2] hover:underline">Order Tracking</Link></li>
+              <li><Link href="/dashboard" className="hover:text-[#b7e7f2] hover:underline">Account</Link></li>
+              <li><Link href="/faq" className="hover:text-[#b7e7f2] hover:underline">FAQ</Link></li>
+              <li><Link href="/delivery-returns" className="hover:text-[#b7e7f2] hover:underline">Delivery &amp; Returns</Link></li>
+              <li><Link href="/quality-promise" className="hover:text-[#b7e7f2] hover:underline">Quality Promise</Link></li>
+              <li><Link href="/returns" className="hover:text-[#b7e7f2] hover:underline">Returns portal</Link></li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-neutral-400 sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row">
           <p>© {year} {brandName} All rights reserved.</p>
           <div className="flex items-center gap-5">
-            <Link href="/collection" className="hover:text-neutral-200">Lookbook</Link>
-            <Link href="/custom-order" className="hover:text-amber-200">Commissions</Link>
-            <Link href="/payment/verify" className="hover:text-neutral-200">Verify Payment</Link>
+            <Link href="/collection" className="hover:text-white">Lookbook</Link>
+            <Link href="/custom-order" className="hover:text-[#b7e7f2]">Commissions</Link>
+            <Link href="/payment/verify" className="hover:text-white">Verify Payment</Link>
           </div>
         </div>
       </div>

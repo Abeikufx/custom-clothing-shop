@@ -77,7 +77,7 @@ export default function DiscountsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f]">
+    <main className="min-h-screen bg-[#eef6f9] px-6 py-8 text-[#0c2430]">
       <div className="mx-auto max-w-3xl">
         <h1 className="font-serif text-4xl">Discount codes</h1>
 
@@ -93,7 +93,7 @@ export default function DiscountsPage() {
             Expiry date (optional)
             <input name="expiry" type="date" className={field + " mt-1 block w-full"} />
           </label>
-          <button type="submit" className="self-end rounded-full bg-[#343d30] px-6 py-3 text-sm text-white">
+          <button type="submit" className="self-end rounded-full bg-[#0d6e8a] px-6 py-3 text-sm text-white">
             Create code
           </button>
         </form>

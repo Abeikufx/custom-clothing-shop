@@ -36,7 +36,7 @@ export function EditorialStoriesSection({ stories = DEFAULT_STORIES, title = "Ed
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {stories.map((story) => (
           <Link key={story.id} href={story.href} className="group flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:border-neutral-400">
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#141712]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#062033]">
               {story.imageSrc ? <img src={story.imageSrc} alt={story.title} className="h-full w-full object-cover opacity-90 transition duration-300 group-hover:scale-[1.03]" /> : null}
               <span className="absolute bottom-3 left-3 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300">{story.tag}</span>
             </div>

@@ -69,7 +69,7 @@ export function NewArrivalsSection({
               href={href}
               className="group overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:border-neutral-300 hover:shadow-sm"
             >
-              <div className="aspect-[4/5] w-full overflow-hidden bg-[#ebe6dc]">
+              <div className="aspect-[4/5] w-full overflow-hidden bg-[#d7eef4]">
                 {product.image_url ? (
                   <img
                     src={product.image_url}

@@ -12,7 +12,7 @@ export function AdminSignOut() {
     <button
       type="button"
       onClick={signOut}
-      className="ml-auto rounded-full bg-[#b46e4d] px-4 py-2 text-sm font-medium text-white"
+      className="ml-auto rounded-full bg-[#1aa6c9] px-4 py-2 text-sm font-medium text-white"
     >
       Sign out
     </button>

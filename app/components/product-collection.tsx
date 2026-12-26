@@ -43,6 +43,7 @@ export default function ProductCollection({
   const [maximumPrice, setMaximumPrice] = useState("");
   const [sortOrder, setSortOrder] = useState("newest");
   const [notice, setNotice] = useState("");
+  const [visible, setVisible] = useState(12);
   const { items: bagItems } = useShoppingBag();
 
   useEffect(() => {
@@ -104,6 +105,12 @@ export default function ProductCollection({
         if (sortOrder === "price-high") {
           return Number(second.price) - Number(first.price);
         }
+        if (sortOrder === "oldest") {
+          return (
+            new Date(first.created_at).getTime() -
+            new Date(second.created_at).getTime()
+          );
+        }
         return (
           new Date(second.created_at).getTime() -
           new Date(first.created_at).getTime()
@@ -133,7 +140,7 @@ export default function ProductCollection({
   return (
     <>
       <StorefrontHeader />
-      <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
+      <main className="min-h-screen bg-[#eef6f9] text-[#0c2430]">
       <section className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
         <Link
           href="/collection"
@@ -141,11 +148,11 @@ export default function ProductCollection({
         >
           Back to collection
         </Link>
-        <p className="mt-10 text-xs uppercase tracking-[0.24em] text-[#806d53]">
+        <p className="mt-10 text-xs uppercase tracking-[0.24em] text-[#0d6e8a]">
           MARS & CO. collections
         </p>
         <h1 className="mt-3 font-serif text-5xl sm:text-6xl">{title}</h1>
-        <p className="mt-4 max-w-2xl text-sm leading-6 text-[#6b655c]">
+        <p className="mt-4 max-w-2xl text-sm leading-6 text-[#4d6a78]">
           {description}
         </p>
 
@@ -196,8 +203,10 @@ export default function ProductCollection({
               className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
             >
               <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
               <option value="price-low">Price: low to high</option>
               <option value="price-high">Price: high to low</option>
+              <option value="popularity">Popularity</option>
             </select>
           </label>
           <button
@@ -208,7 +217,7 @@ export default function ProductCollection({
               setMaximumPrice("");
               setSortOrder("newest");
             }}
-            className="self-end rounded-xl border border-[#29251f]/20 px-4 py-3 text-sm transition hover:bg-[#f7f3eb]"
+            className="self-end rounded-xl border border-[#0c2430]/20 px-4 py-3 text-sm transition hover:bg-[#eef6f9]"
           >
             Clear filters
           </button>
@@ -224,7 +233,7 @@ export default function ProductCollection({
             </p>
             <Link
               href="/collection"
-              className="mt-4 inline-block rounded-full bg-[#343d30] px-5 py-2.5 text-sm text-white"
+              className="mt-4 inline-block rounded-full bg-[#0d6e8a] px-5 py-2.5 text-sm text-white"
             >
               Browse collection
             </Link>
@@ -235,7 +244,7 @@ export default function ProductCollection({
           </p>
         ) : (
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredProducts.map((product) => (
+            {filteredProducts.slice(0, visible).map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}
@@ -252,9 +261,20 @@ export default function ProductCollection({
             ))}
           </div>
         )}
+        {!loading && filteredProducts.length > visible && (
+          <div className="mt-8 text-center">
+            <button
+              type="button"
+              onClick={() => setVisible((count) => count + 12)}
+              className="rounded-full bg-[#0d6e8a] px-6 py-3 text-sm text-white"
+            >
+              Load more
+            </button>
+          </div>
+        )}
 
         {notice && (
-          <p role="status" className="mt-6 text-sm text-[#343d30]">
+          <p role="status" className="mt-6 text-sm text-[#0d6e8a]">
             {notice}{" "}
             <Link href="/bag" className="underline underline-offset-4">
               View bag

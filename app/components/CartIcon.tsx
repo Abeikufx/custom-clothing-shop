@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { openMiniCart } from "@/lib/mini-cart";
 
 type CartIconProps = {
   count: number;
@@ -22,10 +22,11 @@ export function CartIcon({ count }: CartIconProps) {
   }, [count]);
 
   return (
-    <Link
-      href="/bag"
+    <button
+      type="button"
+      onClick={() => openMiniCart()}
       aria-label={`Shopping cart with ${count} items`}
-      className="group inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-[#29251f] transition hover:bg-[#eee8dd]"
+      className="group inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-[#0c2430] transition hover:bg-[#d7eef4]"
     >
       <span
         className={`relative inline-flex transition-transform duration-300 ${
@@ -49,7 +50,7 @@ export function CartIcon({ count }: CartIconProps) {
 
         {count > 0 && (
           <span
-            className={`absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#b46e4d] px-1 text-[11px] font-bold leading-none text-white shadow-sm transition-transform duration-300 ${
+            className={`absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1aa6c9] px-1 text-[11px] font-bold leading-none text-white shadow-sm ${
               animate ? "scale-125" : "scale-100"
             }`}
           >
@@ -57,7 +58,7 @@ export function CartIcon({ count }: CartIconProps) {
           </span>
         )}
       </span>
-      <span className="transition group-hover:text-[#967c5c]">Cart</span>
-    </Link>
+      <span>Bag</span>
+    </button>
   );
 }

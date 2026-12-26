@@ -133,13 +133,13 @@ export default function BagPage() {
   return (
     <>
       <StorefrontHeader showSearch={false} />
-      <main className="min-h-screen bg-[#f7f3eb] px-4 py-8 text-[#29251f] sm:px-6 lg:px-8">
+      <main className="min-h-screen bg-[#eef6f9] px-4 py-8 text-[#0c2430] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <div className="flex items-end justify-between gap-4">
           <h1 className="font-serif text-4xl sm:text-5xl">Your bag</h1>
           <Link
             href="/collection"
-            className="shrink-0 rounded-full border border-black/20 px-5 py-2 text-sm transition hover:bg-[#ebe6dc]"
+            className="shrink-0 rounded-full border border-black/20 px-5 py-2 text-sm transition hover:bg-[#d7eef4]"
           >
             Continue shopping
           </Link>
@@ -152,7 +152,7 @@ export default function BagPage() {
             <p className="text-lg">Your bag is empty.</p>
             <Link
               href="/"
-              className="mt-6 inline-block rounded-full bg-[#1c1917] px-6 py-3 text-sm text-white"
+              className="mt-6 inline-block rounded-full bg-[#062033] px-6 py-3 text-sm text-white"
             >
               Browse collections
             </Link>
@@ -241,7 +241,7 @@ export default function BagPage() {
               ))}
             </section>
 
-            <aside className="h-fit rounded-2xl bg-[#1c1917] p-6 text-white">
+            <aside className="h-fit rounded-2xl bg-[#062033] p-6 text-white">
               <h2 className="font-serif text-2xl">Order summary</h2>
               <div className="mt-6 flex justify-between border-t border-white/20 pt-5">
                 <span>Subtotal</span>
@@ -252,7 +252,7 @@ export default function BagPage() {
               </p>
               <Link
   href="/checkout"
-  className="mt-6 block w-full rounded-full bg-white px-5 py-3 text-center text-sm font-medium text-[#1c1917]"
+  className="mt-6 block w-full rounded-full bg-white px-5 py-3 text-center text-sm font-medium text-[#062033]"
 >
   Proceed to checkout
 </Link>

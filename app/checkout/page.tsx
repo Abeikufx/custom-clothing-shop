@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { supabase } from "@/lib/supabase";
@@ -18,6 +18,16 @@ import {
   toDiscountErrorMessage,
   toUserFacingError,
 } from "@/lib/user-facing-error";
+import { isMissingFunctionError } from "@/lib/schema-fallback";
+import {
+  DELIVERY_ZONES,
+  GHANA_REGIONS,
+  getDeliveryZone,
+} from "@/lib/delivery";
+import { BANK_TRANSFER_DETAILS } from "@/lib/store-contact";
+
+type CheckoutMode = "account" | "guest";
+type PaymentMethod = "paystack" | "bank_transfer";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -25,7 +35,12 @@ export default function CheckoutPage() {
   const [placingOrder, setPlacingOrder] = useState(false);
   const [error, setError] = useState("");
   const [savedOrderId, setSavedOrderId] = useState("");
-  const [checkoutStorageKey, setCheckoutStorageKey] = useState("");
+  const [guestToken, setGuestToken] = useState("");
+  const [checkoutStorageKey, setCheckoutStorageKey] = useState("mars-co-checkout-order:guest");
+  const [mode, setMode] = useState<CheckoutMode>("guest");
+  const [signedIn, setSignedIn] = useState(false);
+  const [zoneId, setZoneId] = useState("accra");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("paystack");
   const { items, loaded: bagLoaded } = useShoppingBag();
 
   useEffect(() => {
@@ -39,58 +54,57 @@ export default function CheckoutPage() {
 
       if (cancelled) return;
 
-      if (!user) {
-        if (authError && !isMissingAuthSession(authError)) {
-          console.error("Could not confirm checkout sign-in:", authError);
-        }
-        router.replace("/account");
-        return;
+      if (authError && !isMissingAuthSession(authError)) {
+        console.error("Could not confirm checkout sign-in:", authError);
       }
 
-      const storageKey = `mars-co-checkout-order:${user.id}`;
-      setCheckoutStorageKey(storageKey);
-
-      try {
-        const existingOrderId =
-          window.localStorage.getItem(storageKey) ||
-          window.sessionStorage.getItem(storageKey);
-        if (existingOrderId) {
-          window.localStorage.setItem(storageKey, existingOrderId);
-        }
-        window.sessionStorage.removeItem(storageKey);
-        if (existingOrderId) setSavedOrderId(existingOrderId);
-      } catch (storageError) {
-        console.error("Could not restore the saved checkout order:", storageError);
-        setError("Could not restore your saved checkout. Keep this page open to retry.");
+      if (user) {
+        setSignedIn(true);
+        setMode("account");
+        const storageKey = `mars-co-checkout-order:${user.id}`;
+        setCheckoutStorageKey(storageKey);
+        restoreSavedOrder(storageKey);
+      } else {
+        setSignedIn(false);
+        setMode("guest");
+        restoreSavedOrder("mars-co-checkout-order:guest");
       }
 
       if (!cancelled) setLoading(false);
     }
 
     void loadCheckout();
-
     return () => {
       cancelled = true;
     };
-  }, [router]);
+  }, []);
+
+  function restoreSavedOrder(storageKey: string) {
+    try {
+      const existingOrderId =
+        window.localStorage.getItem(storageKey) ||
+        window.sessionStorage.getItem(storageKey);
+      const existingToken = window.localStorage.getItem(`${storageKey}:token`) || "";
+      if (existingOrderId) setSavedOrderId(existingOrderId);
+      if (existingToken) setGuestToken(existingToken);
+    } catch (storageError) {
+      console.error("Could not restore the saved checkout order:", storageError);
+      setError("Could not restore your saved checkout. Keep this page open to retry.");
+    }
+  }
 
   const estimatedTotal = items.reduce((total, item) => {
-    const amount = item.price?.replace(/,/g, "").match(/[\d.]+/)?.[0];
-    return total + Number(amount || 0);
+    const amount = item.priceValue ?? Number(String(item.price ?? "").replace(/[^\d.]/g, ""));
+    return total + (Number.isFinite(amount) ? amount : 0);
   }, 0);
 
   const [discountInput, setDiscountInput] = useState("");
   const [discountCode, setDiscountCode] = useState("");
   const [discount, setDiscount] = useState(0);
   const [discountMessage, setDiscountMessage] = useState("");
-  const [discountBasis, setDiscountBasis] = useState(estimatedTotal);
-
-  if (discountBasis !== estimatedTotal) {
-    setDiscountBasis(estimatedTotal);
-    setDiscountCode("");
-    setDiscount(0);
-    setDiscountMessage("");
-  }
+  const zone = getDeliveryZone(zoneId);
+  const deliveryFee = zone.fee;
+  const grandTotal = Math.max(0, estimatedTotal - discount + deliveryFee);
 
   async function applyCode() {
     const code = discountInput.trim().toUpperCase();
@@ -98,117 +112,61 @@ export default function CheckoutPage() {
       setDiscountMessage("Enter a discount code.");
       return;
     }
-
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError && !isMissingAuthSession(authError)) {
-      setDiscountCode("");
-      setDiscount(0);
-      setDiscountMessage("Could not confirm your sign-in. Please sign in and try again.");
-      return;
-    }
-
-    if (!user) {
-      setDiscountCode("");
-      setDiscount(0);
+    if (!signedIn) {
       setDiscountMessage("Sign in to apply a discount code.");
       return;
     }
-
-    const { data, error } = await supabase.rpc("discount_for_bag", {
+    const { data, error: discountError } = await supabase.rpc("discount_for_bag", {
       p_code: code,
-      p_ids: items.map((i) => i.productId).filter(Boolean),
+      p_ids: items.map((item) => item.productId).filter(Boolean),
     });
-    setDiscountCode(error ? "" : code);
-    setDiscount(error ? 0 : Number(data));
+    setDiscountCode(discountError ? "" : code);
+    setDiscount(discountError ? 0 : Number(data));
     setDiscountMessage(
-      error ? toDiscountErrorMessage(error, true) : code + " applied."
+      discountError ? toDiscountErrorMessage(discountError, true) : `${code} applied.`
     );
   }
 
-  const [deliveryFeeResult, setDeliveryFeeResult] = useState<{
-    productIds: string;
-    fee: number;
-  } | null>(null);
-  const productIds = items.map((item) => item.productId).filter(Boolean).join(",");
-  const deliveryFee =
-    deliveryFeeResult?.productIds === productIds ? deliveryFeeResult.fee : null;
-
-  useEffect(() => {
-    let active = true;
-    if (!productIds) return;
-
-    async function loadDeliveryFee() {
-      const { data, error } = await supabase
-        .from("products")
-        .select("delivery_fee")
-        .in("id", productIds.split(","));
-      if (active && !error && data) {
-        setDeliveryFeeResult({
-          productIds,
-          fee: Math.max(0, ...data.map((p) => Number(p.delivery_fee))),
-        });
-      }
-    }
-
-    void loadDeliveryFee();
-    return () => {
-      active = false;
-    };
-  }, [productIds]);
-
-  async function initializePayment(orderId: string) {
+  async function initializePayment(orderId: string, token?: string) {
     const paymentResponse = await fetch("/api/paystack/initialize", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ orderId }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId, guestToken: token || undefined }),
     });
-
     const paymentResult = await paymentResponse.json();
-
     if (!paymentResponse.ok) {
-      throw new Error(
-        paymentResult.error ||
-          "The order was saved, but payment could not be initialized."
-      );
+      throw new Error(paymentResult.error || "The order was saved, but payment could not be initialized.");
     }
-
     if (!paymentResult.authorizationUrl) {
       throw new Error("Paystack did not return a payment link.");
     }
-
     saveShoppingBag([]);
-    setSavedOrderId("");
+    persistOrder("", "");
+    window.location.assign(paymentResult.authorizationUrl);
+  }
+
+  function persistOrder(orderId: string, token: string) {
     try {
-      if (checkoutStorageKey) {
+      if (orderId) {
+        window.localStorage.setItem(checkoutStorageKey, orderId);
+        if (token) window.localStorage.setItem(`${checkoutStorageKey}:token`, token);
+      } else {
         window.localStorage.removeItem(checkoutStorageKey);
-        window.sessionStorage.removeItem(checkoutStorageKey);
+        window.localStorage.removeItem(`${checkoutStorageKey}:token`);
       }
     } catch (storageError) {
-      console.error("Could not clear the saved checkout order:", storageError);
+      console.error("Could not persist the saved checkout order:", storageError);
     }
-    window.location.assign(paymentResult.authorizationUrl);
   }
 
   async function retrySavedOrder() {
     if (!savedOrderId) return;
-
     setError("");
     setPlacingOrder(true);
-
     try {
-      await initializePayment(savedOrderId);
+      await initializePayment(savedOrderId, guestToken);
     } catch (caughtError) {
-      setError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : "Could not restart payment. Please try again."
-      );
+      setError(caughtError instanceof Error ? caughtError.message : "Could not restart payment. Please try again.");
       setPlacingOrder(false);
     }
   }
@@ -216,22 +174,13 @@ export default function CheckoutPage() {
   function startNewOrder() {
     setError("");
     setSavedOrderId("");
-
-    try {
-      if (checkoutStorageKey) {
-        window.localStorage.removeItem(checkoutStorageKey);
-        window.sessionStorage.removeItem(checkoutStorageKey);
-      }
-    } catch (storageError) {
-      console.error("Could not clear the saved checkout order:", storageError);
-      setError("Could not clear the saved order in this browser.");
-    }
+    setGuestToken("");
+    persistOrder("", "");
   }
 
   async function placeOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-
     if (items.length === 0) {
       setError("Your bag is empty.");
       return;
@@ -240,36 +189,32 @@ export default function CheckoutPage() {
     const formData = new FormData(event.currentTarget);
     const customerName = String(formData.get("customerName") || "").trim();
     const phone = String(formData.get("phone") || "").trim();
+    const email = String(formData.get("email") || "").trim();
     const address = String(formData.get("address") || "").trim();
     const city = String(formData.get("city") || "").trim();
     const region = String(formData.get("region") || "").trim();
     const deliveryNotes = String(formData.get("deliveryNotes") || "").trim();
+    const digitalAddress = String(formData.get("digitalAddress") || "").trim().toUpperCase();
 
     if (!customerName || !phone || !address || !city || !region) {
       setError("Complete all required delivery fields.");
       return;
     }
+    if (mode === "guest" && !email) {
+      setError("Enter an email address for guest checkout.");
+      return;
+    }
 
-    const variantQuantities = new Map<
-      string,
-      { product_id: string; size: string; quantity: number }
-    >();
-
+    const variantQuantities = new Map<string, { product_id: string; size: string; quantity: number }>();
     for (const item of items) {
       if (!item.productId) {
-        setError(
-          "An item in your bag needs refreshing. Remove it, then add it again from the homepage."
-        );
+        setError("An item in your bag needs refreshing. Remove it, then add it again from the collection.");
         return;
       }
-
       if (!isClothingSize(item.size)) {
-        setError(
-          "Choose a size for each item in your bag. Remove older items and add them again with a size."
-        );
+        setError("Choose a size for each item in your bag.");
         return;
       }
-
       const key = getBagItemKey(item);
       const existing = variantQuantities.get(key);
       variantQuantities.set(key, {
@@ -279,20 +224,10 @@ export default function CheckoutPage() {
       });
     }
 
-    const orderItems = Array.from(variantQuantities.values());
-    const digitalAddress = String(formData.get("digitalAddress") || "").trim().toUpperCase();
-    const orderSizeCounts = new Map<string, number>();
-    for (const item of items) {
-      const line = `- ${item.name} - size ${item.size}`;
-      orderSizeCounts.set(line, (orderSizeCounts.get(line) || 0) + 1);
-    }
-    const orderSizeList = Array.from(orderSizeCounts, ([line, n]) =>
-      n > 1 ? `${line} x ${n}` : line
-    );
     const orderNotes = [
-      `Selected sizes:\n${orderSizeList.join("\n")}`,
-      deliveryNotes ? `Delivery notes:\n${deliveryNotes}` : "",
+      `Delivery zone: ${zone.label} · ${zone.window}`,
       digitalAddress ? `GhanaPostGPS: ${digitalAddress}` : "",
+      deliveryNotes ? `Delivery notes:\n${deliveryNotes}` : "",
     ]
       .filter(Boolean)
       .join("\n\n");
@@ -300,309 +235,284 @@ export default function CheckoutPage() {
     setPlacingOrder(true);
 
     try {
-      const { data: orderId, error: orderError } = await supabase.rpc(
-        "create_order",
-        {
-          p_items: orderItems,
+      let orderId = "";
+      let token = "";
+
+      if (mode === "guest") {
+        const guest = await supabase.rpc("create_guest_order", {
+          p_items: Array.from(variantQuantities.values()),
+          p_customer_name: customerName,
+          p_phone: phone,
+          p_email: email,
+          p_address: address,
+          p_city: city,
+          p_region: region,
+          p_delivery_notes: orderNotes,
+          p_delivery_zone: zoneId,
+          p_digital_address: digitalAddress,
+          p_payment_method: paymentMethod,
+        });
+        if (guest.error) {
+          if (isMissingFunctionError(guest.error)) {
+            throw new Error("Guest checkout needs the latest store migration. Sign in to place this order.");
+          }
+          throw new Error(toUserFacingError(guest.error, "Could not place your guest order."));
+        }
+        const payload = guest.data as { order_id?: string; guest_token?: string } | null;
+        orderId = String(payload?.order_id || "");
+        token = String(payload?.guest_token || "");
+      } else {
+        const created = await supabase.rpc("create_order", {
+          p_items: Array.from(variantQuantities.values()),
           p_customer_name: customerName,
           p_phone: phone,
           p_address: address,
           p_city: city,
           p_region: region,
           p_delivery_notes: orderNotes,
-        }
-      );
-
-      if (orderError) {
-        throw new Error(
-          toUserFacingError(orderError, "Could not place your order. Please try again.")
-        );
-      }
-
-      if (!orderId) {
-        throw new Error("The order was not created. Please try again.");
-      }
-
-      const savedOrderId = String(orderId);
-      if (discountCode) {
-        const { error: discountError } = await supabase.rpc("apply_discount", {
-          p_order_id: savedOrderId,
-          p_code: discountCode,
+          p_delivery_zone: zoneId,
+          p_digital_address: digitalAddress,
+          p_payment_method: paymentMethod,
         });
-        if (discountError) {
-          throw new Error(toDiscountErrorMessage(discountError, true));
+
+        if (created.error && isMissingFunctionError(created.error)) {
+          const fallback = await supabase.rpc("create_order", {
+            p_items: Array.from(variantQuantities.values()),
+            p_customer_name: customerName,
+            p_phone: phone,
+            p_address: address,
+            p_city: city,
+            p_region: region,
+            p_delivery_notes: orderNotes,
+          });
+          if (fallback.error) {
+            throw new Error(toUserFacingError(fallback.error, "Could not place your order. Please try again."));
+          }
+          orderId = String(fallback.data || "");
+        } else if (created.error) {
+          throw new Error(toUserFacingError(created.error, "Could not place your order. Please try again."));
+        } else {
+          orderId = String(created.data || "");
         }
-      }
-      setSavedOrderId(savedOrderId);
-      try {
-        if (checkoutStorageKey) {
-          window.localStorage.setItem(checkoutStorageKey, savedOrderId);
-          window.sessionStorage.removeItem(checkoutStorageKey);
+
+        if (discountCode && orderId) {
+          const { error: discountError } = await supabase.rpc("apply_discount", {
+            p_order_id: orderId,
+            p_code: discountCode,
+          });
+          if (discountError) throw new Error(toDiscountErrorMessage(discountError, true));
         }
-      } catch (storageError) {
-        console.error("Could not persist the saved checkout order:", storageError);
       }
 
-      await initializePayment(savedOrderId);
+      if (!orderId) throw new Error("The order was not created. Please try again.");
+
+      setSavedOrderId(orderId);
+      setGuestToken(token);
+      persistOrder(orderId, token);
+
+      if (paymentMethod === "bank_transfer") {
+        saveShoppingBag([]);
+        router.push(
+          `/orders/confirmation?order=${encodeURIComponent(orderId)}${
+            token ? `&token=${encodeURIComponent(token)}` : ""
+          }`
+        );
+        return;
+      }
+
+      await initializePayment(orderId, token);
     } catch (caughtError) {
-      setError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : "Could not start payment. Please try again."
-      );
+      setError(caughtError instanceof Error ? caughtError.message : "Could not start payment. Please try again.");
       setPlacingOrder(false);
     }
   }
 
+  const methods = useMemo(
+    () => [
+      "MTN Mobile Money",
+      "Telecel Cash",
+      "AT Money",
+      "Debit / Credit cards",
+    ],
+    []
+  );
+
   if (loading || !bagLoaded) {
-    return (
-      <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
-        Loading checkout...
-      </main>
-    );
+    return <main className="min-h-screen p-8">Loading checkout...</main>;
   }
 
   return (
     <>
       <StorefrontHeader showSearch={false} />
-      <main className="min-h-screen bg-[#f7f3eb] px-4 py-8 text-[#29251f] sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-6 flex items-center justify-between">
-          <p className="text-sm text-stone-600">Secure checkout</p>
-          <Link href="/bag" className="text-sm underline underline-offset-4">
-            Back to bag
-          </Link>
-        </div>
+      <main className="min-h-screen px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl">
+          <div className="mb-6 flex items-center justify-between">
+            <p className="text-sm text-[#4d6a78]">Secure one-page checkout</p>
+            <Link href="/bag" className="text-sm underline underline-offset-4">Back to bag</Link>
+          </div>
 
-        <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
-          <section className="rounded-3xl bg-white p-6 sm:p-8">
-            <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
-              Checkout
-            </p>
-            <h1 className="mt-2 font-serif text-4xl">Delivery details</h1>
+          <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
+            <section className="rounded-3xl bg-white p-6 sm:p-8">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#0d6e8a]">Checkout</p>
+              <h1 className="mt-2 font-serif text-4xl">Delivery details</h1>
 
-            {error && (
-              <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-                {error}
-              </p>
-            )}
-
-            {savedOrderId ? (
-              <div className="mt-8 rounded-2xl bg-[#eee8dd] p-6">
-                <p className="text-sm leading-6">
-                  Your order has been saved. Retry payment to continue without
-                  creating another order.
-                </p>
+              <div className="mt-5 flex gap-2">
                 <button
                   type="button"
-                  onClick={() => void retrySavedOrder()}
-                  disabled={placingOrder}
-                  className="mt-5 rounded-full bg-[#343d30] px-6 py-3 text-sm text-white disabled:opacity-60"
+                  onClick={() => {
+                    if (!signedIn) router.push("/account?next=/checkout");
+                    else setMode("account");
+                  }}
+                  className={`rounded-full px-4 py-2 text-sm ${mode === "account" ? "bg-[#062033] text-white" : "bg-[#eef6f9]"}`}
                 >
-                  {placingOrder ? "Starting payment..." : "Retry payment"}
+                  Signed-in checkout
                 </button>
                 <button
                   type="button"
-                  onClick={startNewOrder}
-                  disabled={placingOrder}
-                  className="ml-3 mt-5 rounded-full border border-black/20 px-6 py-3 text-sm disabled:opacity-60"
+                  onClick={() => setMode("guest")}
+                  className={`rounded-full px-4 py-2 text-sm ${mode === "guest" ? "bg-[#062033] text-white" : "bg-[#eef6f9]"}`}
                 >
-                  Start a new order
+                  Guest checkout
                 </button>
               </div>
-            ) : items.length === 0 ? (
-              <div className="mt-8">
-                <p className="text-stone-600">Your bag is empty.</p>
-                <Link
-                  href="/"
-                  className="mt-5 inline-block rounded-full bg-[#343d30] px-6 py-3 text-sm text-white"
-                >
-                  Browse products
-                </Link>
-              </div>
-            ) : (
-              <form onSubmit={placeOrder} className="mt-7 space-y-4">
-                <label className="block text-sm">
-                  Full name *
-                  <input
-                    name="customerName"
-                    required
-                    autoComplete="name"
-                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
-                  />
-                </label>
 
-                <label className="block text-sm">
-                  Phone number *
-                  <input
-                    name="phone"
-                    required
-                    type="tel"
-                    autoComplete="tel"
-                    placeholder="+233..."
-                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
-                  />
-                </label>
+              {error && <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
 
-                <label className="block text-sm">
-                  Delivery address *
-                  <textarea
-                    name="address"
-                    required
-                    rows={3}
-                    autoComplete="street-address"
-                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
-                  />
-                </label>
-
-                <label className="block text-sm">
-                  GhanaPostGPS digital address (optional)
-                  <input
-                    name="digitalAddress"
-                    maxLength={20}
-                    placeholder="e.g. GA-123-4567"
-                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
-                  />
-                </label>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block text-sm">
-                    City / Town *
-                    <input
-                      name="city"
-                      required
-                      autoComplete="address-level2"
-                      className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
-                    />
-                  </label>
-
-                  <label className="block text-sm">
-                    Region *
-                    <select
-                      name="region"
-                      required
-                      defaultValue=""
-                      className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
-                    >
-                      <option value="" disabled>
-                        Select region
-                      </option>
-                      <option>Greater Accra</option>
-                      <option>Ashanti</option>
-                      <option>Central</option>
-                      <option>Eastern</option>
-                      <option>Western</option>
-                      <option>Western North</option>
-                      <option>Volta</option>
-                      <option>Oti</option>
-                      <option>Northern</option>
-                      <option>North East</option>
-                      <option>Upper East</option>
-                      <option>Upper West</option>
-                      <option>Bono</option>
-                      <option>Bono East</option>
-                      <option>Ahafo</option>
-                      <option>Savannah</option>
-                    </select>
-                  </label>
-                </div>
-
-                <label className="block text-sm">
-                  Delivery notes
-                  <textarea
-                    name="deliveryNotes"
-                    rows={3}
-                    placeholder="Landmark, preferred delivery time, or other directions"
-                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
-                  />
-                </label>
-
-                <button
-                  type="submit"
-                  disabled={placingOrder}
-                  className="w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm text-white disabled:opacity-60"
-                >
-                  {placingOrder ? "Starting payment..." : "Pay with Paystack"}
-                </button>
-              </form>
-            )}
-          </section>
-
-          <aside className="h-fit rounded-3xl bg-[#343d30] p-6 text-white">
-            <h2 className="font-serif text-2xl">Order summary</h2>
-
-            <ul className="mt-5 divide-y divide-white/15">
-              {items.map((item, index) => (
-                <li
-                  key={`${item.productId ?? item.name}-${index}`}
-                  className="flex justify-between gap-4 py-4 text-sm"
-                >
-                  <span>
-                    {item.name}
-                    <span className="mt-1 block text-xs text-white/70">
-                      Size: {item.size || "not selected"}
-                    </span>
-                  </span>
-                  <span className="shrink-0">{item.price}</span>
-                </li>
-              ))}
-            </ul>
-
-            {!savedOrderId && items.length > 0 && (
-              <div className="mt-4 border-t border-white/20 pt-4">
-                <div className="flex gap-2">
-                  <input
-                    value={discountInput}
-                    onChange={(e) => setDiscountInput(e.target.value)}
-                    placeholder="Discount code"
-                    aria-label="Discount code"
-                    className="min-w-0 flex-1 rounded-full bg-white px-4 py-2 text-sm text-[#29251f]"
-                  />
-                  <button type="button" onClick={() => void applyCode()} className="rounded-full bg-[#f7f3eb] px-4 py-2 text-sm font-medium text-[#29251f]">
-                    Apply
+              {savedOrderId ? (
+                <div className="mt-8 rounded-2xl bg-[#eef6f9] p-6">
+                  <p className="text-sm leading-6">
+                    Your order has been saved. Retry payment to continue without creating another order.
+                    Payment is confirmed only after Paystack verification.
+                  </p>
+                  <button type="button" onClick={() => void retrySavedOrder()} disabled={placingOrder} className="mt-5 rounded-full bg-[#0d6e8a] px-6 py-3 text-sm text-white disabled:opacity-60">
+                    {placingOrder ? "Starting payment..." : "Retry payment"}
+                  </button>
+                  <button type="button" onClick={startNewOrder} disabled={placingOrder} className="ml-3 mt-5 rounded-full border border-[#0d6e8a]/20 px-6 py-3 text-sm">
+                    Start a new order
                   </button>
                 </div>
-                {discountMessage && <p className="mt-2 text-xs">{discountMessage}</p>}
-              </div>
-            )}
+              ) : items.length === 0 ? (
+                <div className="mt-8">
+                  <p>Your bag is empty.</p>
+                  <Link href="/collection" className="mt-5 inline-block rounded-full bg-[#0d6e8a] px-6 py-3 text-sm text-white">Browse products</Link>
+                </div>
+              ) : (
+                <form onSubmit={placeOrder} className="mt-7 space-y-4">
+                  {mode === "guest" && (
+                    <label className="block text-sm">
+                      Email *
+                      <input name="email" type="email" required className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3" />
+                    </label>
+                  )}
+                  <label className="block text-sm">
+                    Full name *
+                    <input name="customerName" required autoComplete="name" className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3" />
+                  </label>
+                  <label className="block text-sm">
+                    Phone number *
+                    <input name="phone" required type="tel" autoComplete="tel" placeholder="+233..." className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3" />
+                  </label>
+                  <label className="block text-sm">
+                    Delivery zone *
+                    <select value={zoneId} onChange={(event) => setZoneId(event.target.value)} className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3">
+                      {DELIVERY_ZONES.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.label} · {formatPriceGhs(item.fee)} · {item.window}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <p className="text-xs text-[#4d6a78]">Estimated arrival window: {zone.window}.</p>
+                  <label className="block text-sm">
+                    Street address and landmark *
+                    <textarea name="address" required rows={3} className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3" />
+                  </label>
+                  <label className="block text-sm">
+                    GhanaPostGPS digital address
+                    <input name="digitalAddress" maxLength={20} placeholder="e.g. GA-123-4567" className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3" />
+                  </label>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block text-sm">
+                      City / Town *
+                      <input name="city" required className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3" />
+                    </label>
+                    <label className="block text-sm">
+                      Region *
+                      <select name="region" required defaultValue="" className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3">
+                        <option value="" disabled>Select region</option>
+                        {GHANA_REGIONS.map((region) => (
+                          <option key={region}>{region}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <label className="block text-sm">
+                    Delivery directions
+                    <textarea name="deliveryNotes" rows={3} placeholder="Landmark, gate colour, preferred time" className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3" />
+                  </label>
 
-            <div className="mt-4 space-y-2 border-t border-white/20 pt-5">
-              <div className="flex justify-between text-sm">
-                <span>Subtotal</span>
-                <span>{formatPriceGhs(estimatedTotal)}</span>
-              </div>
-              {discount > 0 && (
-                <div className="flex justify-between text-sm">
-                  <span>Discount</span>
-                  <span>- {formatPriceGhs(discount)}</span>
+                  <fieldset className="rounded-2xl bg-[#eef6f9] p-4">
+                    <legend className="text-sm font-medium">Payment method</legend>
+                    <label className="mt-3 flex items-start gap-2 text-sm">
+                      <input type="radio" checked={paymentMethod === "paystack"} onChange={() => setPaymentMethod("paystack")} />
+                      <span>
+                        Paystack
+                        <span className="mt-1 block text-xs text-[#4d6a78]">{methods.join(" · ")}</span>
+                      </span>
+                    </label>
+                    <label className="mt-3 flex items-start gap-2 text-sm">
+                      <input type="radio" checked={paymentMethod === "bank_transfer"} onChange={() => setPaymentMethod("bank_transfer")} />
+                      <span>
+                        Bank transfer
+                        <span className="mt-1 block text-xs text-[#4d6a78]">
+                          {BANK_TRANSFER_DETAILS.bankName}. Status stays pending until the studio verifies the transfer. Screenshots are not treated as payment.
+                        </span>
+                      </span>
+                    </label>
+                  </fieldset>
+
+                  <button type="submit" disabled={placingOrder} className="w-full rounded-full bg-[#0d6e8a] px-6 py-3.5 text-sm text-white disabled:opacity-60">
+                    {placingOrder
+                      ? "Placing order..."
+                      : paymentMethod === "bank_transfer"
+                        ? "Place order for bank transfer"
+                        : "Pay with Paystack"}
+                  </button>
+                </form>
+              )}
+            </section>
+
+            <aside className="h-fit rounded-3xl bg-[#062033] p-6 text-white">
+              <h2 className="font-serif text-2xl">Order summary</h2>
+              <ul className="mt-5 divide-y divide-white/15">
+                {items.map((item, index) => (
+                  <li key={`${item.productId ?? item.name}-${index}`} className="flex justify-between gap-4 py-4 text-sm">
+                    <span>
+                      {item.name}
+                      <span className="mt-1 block text-xs text-white/70">Size: {item.size || "not selected"}</span>
+                    </span>
+                    <span>{item.priceValue != null ? formatPriceGhs(item.priceValue) : item.price}</span>
+                  </li>
+                ))}
+              </ul>
+              {!savedOrderId && items.length > 0 && (
+                <div className="mt-4 border-t border-white/20 pt-4">
+                  <div className="flex gap-2">
+                    <input value={discountInput} onChange={(event) => setDiscountInput(event.target.value)} placeholder="Discount code" className="min-w-0 flex-1 rounded-full bg-white px-4 py-2 text-sm text-[#0c2430]" />
+                    <button type="button" onClick={() => void applyCode()} className="rounded-full bg-[#1aa6c9] px-4 py-2 text-sm">Apply</button>
+                  </div>
+                  {discountMessage && <p className="mt-2 text-xs">{discountMessage}</p>}
                 </div>
               )}
-              <div className="flex justify-between text-sm">
-                <span>Delivery</span>
-                <span>
-                  {deliveryFee === null
-                    ? "..."
-                    : deliveryFee > 0
-                      ? formatPriceGhs(deliveryFee)
-                      : "Free"}
-                </span>
+              <div className="mt-4 space-y-2 border-t border-white/20 pt-5 text-sm">
+                <div className="flex justify-between"><span>Subtotal</span><span>{formatPriceGhs(estimatedTotal)}</span></div>
+                {discount > 0 && <div className="flex justify-between"><span>Discount</span><span>- {formatPriceGhs(discount)}</span></div>}
+                <div className="flex justify-between"><span>Delivery · {zone.label}</span><span>{formatPriceGhs(deliveryFee)}</span></div>
+                <div className="flex justify-between text-base"><span>Total</span><strong>{formatPriceGhs(grandTotal)}</strong></div>
               </div>
-              <div className="flex justify-between">
-                <span>Total</span>
-                <strong>
-                  {deliveryFee === null
-                    ? "..."
-                    : formatPriceGhs(estimatedTotal - discount + deliveryFee)}
-                </strong>
-              </div>
-            </div>
-
-            <p className="mt-3 text-xs leading-5 text-white/65">
-              The final total is calculated using current store prices. <Link href="/delivery-returns" target="_blank" className="mt-4 block rounded-full bg-[#f7f3eb] px-4 py-3 text-center text-sm font-medium text-[#29251f]">Delivery &amp; Returns &rarr;</Link>
-            </p>
-          </aside>
+            </aside>
+          </div>
         </div>
-      </div>
       </main>
       <StorefrontFooter />
     </>

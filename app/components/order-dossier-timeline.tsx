@@ -191,7 +191,7 @@ export function OrderDossierTimeline({
             className={`w-full rounded-xl border px-3 py-2 text-xs outline-none transition ${
               isDark
                 ? "border-white/15 bg-[#0d100c] text-[#f3efe6] placeholder:text-[#767066] focus:border-[#c8a96e]"
-                : "border-black/15 bg-[#faf8f4] text-[#29251f] focus:border-[#191d16]"
+                : "border-black/15 bg-[#faf8f4] text-[#0c2430] focus:border-[#191d16]"
             }`}
           />
           <div className="flex justify-end">
@@ -201,7 +201,7 @@ export function OrderDossierTimeline({
               className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition disabled:opacity-50 ${
                 isDark
                   ? "bg-[#c8a96e] text-[#141812] hover:bg-[#d8bc85]"
-                  : "bg-[#191d16] text-[#f7f3eb] hover:bg-[#2f3729]"
+                  : "bg-[#191d16] text-[#eef6f9] hover:bg-[#2f3729]"
               }`}
             >
               {saving ? "Saving..." : "Save note"}

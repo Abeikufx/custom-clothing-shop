@@ -124,14 +124,14 @@ export default function AdminCustomOrdersPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+      <main className="min-h-screen bg-[#eef6f9] p-8 text-[#0c2430]">
         Loading custom orders...
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f] sm:px-10">
+    <main className="min-h-screen bg-[#eef6f9] px-6 py-8 text-[#0c2430] sm:px-10">
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5">
           <div>
@@ -199,10 +199,10 @@ function CustomOrderCard({
         <img
           src={previewUrl}
           alt={`Custom order by ${order.customer_name}`}
-          className="h-64 w-full rounded-2xl bg-[#eee8dd] object-cover"
+          className="h-64 w-full rounded-2xl bg-[#d7eef4] object-cover"
         />
       ) : (
-        <div className="flex h-64 items-center justify-center rounded-2xl bg-[#eee8dd] text-sm text-stone-500">
+        <div className="flex h-64 items-center justify-center rounded-2xl bg-[#d7eef4] text-sm text-stone-500">
           Preview unavailable
         </div>
       )}
@@ -210,7 +210,7 @@ function CustomOrderCard({
       <div>
         <div className="flex flex-wrap justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.16em] text-[#806d53]">
+            <p className="text-xs uppercase tracking-[0.16em] text-[#0d6e8a]">
               Custom order
             </p>
             <h2 className="mt-1 font-serif text-2xl">{order.customer_name}</h2>
@@ -246,7 +246,7 @@ function CustomOrderCard({
         </dl>
 
         {order.print_text && (
-          <p className="mt-4 rounded-xl bg-[#f7f3eb] p-3 text-sm">
+          <p className="mt-4 rounded-xl bg-[#eef6f9] p-3 text-sm">
             <strong>Print text:</strong> {order.print_text}
           </p>
         )}
@@ -281,7 +281,7 @@ function CustomOrderCard({
           type="button"
           disabled={saving}
           onClick={() => void onSave(order.id, status, notes)}
-          className="mt-4 rounded-full bg-[#343d30] px-5 py-2.5 text-sm text-white disabled:opacity-60"
+          className="mt-4 rounded-full bg-[#0d6e8a] px-5 py-2.5 text-sm text-white disabled:opacity-60"
         >
           {saving ? "Saving..." : "Save order"}
         </button>

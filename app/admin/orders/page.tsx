@@ -146,14 +146,14 @@ export default function AdminOrdersPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+      <main className="min-h-screen bg-[#eef6f9] p-8 text-[#0c2430]">
         Loading orders...
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f] sm:px-10">
+    <main className="min-h-screen bg-[#eef6f9] px-6 py-8 text-[#0c2430] sm:px-10">
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5">
           <div>
@@ -196,7 +196,7 @@ export default function AdminOrdersPage() {
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <p className="text-xs uppercase tracking-[0.16em] text-[#806d53]">
+                    <p className="text-xs uppercase tracking-[0.16em] text-[#0d6e8a]">
                       Order
                     </p>
                     <p className="mt-1 break-all font-mono text-xs text-stone-600">
@@ -219,7 +219,7 @@ export default function AdminOrdersPage() {
                         onChange={(event) =>
                           void updateStatus(order.id, event.target.value)
                         }
-                        className="mt-2 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm capitalize text-[#29251f]"
+                        className="mt-2 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm capitalize text-[#0c2430]"
                       >
                         {statuses
                           .filter((status) => canSelectOrderStatus(order, status))
@@ -234,7 +234,7 @@ export default function AdminOrdersPage() {
                 </div>
 
                 <div className="mt-5 grid gap-5 lg:grid-cols-2">
-                  <div className="rounded-xl bg-[#f7f3eb] p-4 text-sm">
+                  <div className="rounded-xl bg-[#eef6f9] p-4 text-sm">
                     <p className="font-medium">Delivery details</p>
                     <p className="mt-2">
                       {order.customer_name || "Name not provided"}

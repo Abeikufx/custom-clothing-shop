@@ -98,11 +98,11 @@ export default function AccountPage() {
   return (
     <>
       <StorefrontHeader showSearch={false} />
-      <main className="min-h-screen bg-[#f7f3eb] px-4 py-8 text-[#29251f] sm:px-6 lg:px-8">
+      <main className="min-h-screen bg-[#eef6f9] px-4 py-8 text-[#0c2430] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <div className="mx-auto mt-4 grid max-w-4xl overflow-hidden rounded-[2rem] bg-white shadow-sm md:grid-cols-2">
-          <section className="flex min-h-80 flex-col justify-between bg-[#343d30] p-8 text-white sm:p-10">
-            <p className="text-xs uppercase tracking-[0.2em] text-[#d4c4a8]">
+          <section className="flex min-h-80 flex-col justify-between bg-[#062033] p-8 text-white sm:p-10">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#7ed0e4]">
               Welcome to MARS & CO.
             </p>
             <div>
@@ -119,7 +119,7 @@ export default function AccountPage() {
           </section>
 
           <section className="p-6 sm:p-10">
-            <div className="grid grid-cols-2 rounded-full bg-[#f2eee6] p-1 text-center text-sm">
+            <div className="grid grid-cols-2 rounded-full bg-[#eef6f9] p-1 text-center text-sm">
               <button
                 type="button"
                 onClick={() => {
@@ -166,7 +166,7 @@ export default function AccountPage() {
                     type="text"
                     autoComplete="name"
                     placeholder="Your name"
-                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#806d53]"
+                    className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#0d6e8a]"
                   />
                 </label>
               )}
@@ -178,7 +178,7 @@ export default function AccountPage() {
                   type="email"
                   autoComplete="email"
                   placeholder="you@example.com"
-                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#806d53]"
+                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#0d6e8a]"
                 />
               </label>
 
@@ -192,7 +192,7 @@ export default function AccountPage() {
                     tab === "signup" ? "new-password" : "current-password"
                   }
                   placeholder="Enter your password"
-                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#806d53]"
+                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#0d6e8a]"
                 />
               </label>
 
@@ -211,7 +211,7 @@ export default function AccountPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-full bg-[#343d30] px-5 py-3.5 text-sm text-white transition hover:bg-[#252c22] disabled:opacity-60"
+                className="w-full rounded-full bg-[#0d6e8a] px-5 py-3.5 text-sm text-white transition hover:bg-[#0a3a52] disabled:opacity-60"
               >
                 {loading
                   ? "Please wait..."
@@ -220,6 +220,21 @@ export default function AccountPage() {
                     : "Sign in"}
               </button>
             </form>
+
+            <button
+              type="button"
+              onClick={() => {
+                void supabase.auth.signInWithOAuth({
+                  provider: "google",
+                  options: {
+                    redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+                  },
+                });
+              }}
+              className="mt-4 w-full rounded-full border border-[#0d6e8a]/25 px-5 py-3.5 text-sm"
+            >
+              Continue with Google
+            </button>
           </section>
         </div>
       </div>

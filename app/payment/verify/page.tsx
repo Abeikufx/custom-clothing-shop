@@ -18,6 +18,7 @@ function PaymentVerifyContent() {
     if (!reference) {
       return;
     }
+    const paymentReference = reference;
 
     async function verifyPayment() {
       try {
@@ -26,7 +27,7 @@ function PaymentVerifyContent() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ reference }),
+          body: JSON.stringify({ reference: paymentReference }),
         });
 
         const result = await response.json();
@@ -49,6 +50,11 @@ function PaymentVerifyContent() {
         } else {
           setSuccess(true);
           setMessage("Payment verified successfully.");
+          if (result.orderId) {
+            window.location.assign(
+              `/orders/confirmation?order=${encodeURIComponent(result.orderId)}&reference=${encodeURIComponent(paymentReference)}`
+            );
+          }
         }
       } catch {
         setSuccess(false);
@@ -64,9 +70,9 @@ function PaymentVerifyContent() {
   return (
     <>
       <StorefrontHeader showSearch={false} />
-    <main className="min-h-screen bg-[#f7f3eb] px-6 py-12 text-[#29251f]">
+    <main className="min-h-screen bg-[#eef6f9] px-6 py-12 text-[#0c2430]">
       <section className="mx-auto max-w-xl rounded-3xl bg-white p-8 text-center sm:p-12">
-        <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
+        <p className="text-xs uppercase tracking-[0.2em] text-[#0d6e8a]">
           Payment status
         </p>
         <h1 className="mt-3 font-serif text-4xl">
@@ -102,7 +108,7 @@ function PaymentVerifyContent() {
           )}
           <Link
             href="/dashboard"
-            className="rounded-full bg-[#343d30] px-6 py-3 text-sm text-white"
+            className="rounded-full bg-[#0d6e8a] px-6 py-3 text-sm text-white"
           >
             Go to your account
           </Link>
@@ -126,7 +132,7 @@ export default function PaymentVerifyPage() {
       fallback={
         <>
           <StorefrontHeader showSearch={false} />
-          <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+          <main className="min-h-screen bg-[#eef6f9] p-8 text-[#0c2430]">
             Loading payment status...
           </main>
           <StorefrontFooter />

@@ -3,7 +3,7 @@ import { OrderDetails } from "./order-details";
 
 export default function OrderPage() {
   return (
-    <Suspense fallback={<main className="min-h-screen bg-[#f7f3eb] p-8">Loading order...</main>}>
+    <Suspense fallback={<main className="min-h-screen bg-[#eef6f9] p-8">Loading order...</main>}>
       <OrderDetails />
     </Suspense>
   );

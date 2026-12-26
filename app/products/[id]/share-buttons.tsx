@@ -20,13 +20,33 @@ export function ShareButtons() {
     }
   }
 
+  function shareX() {
+    const text = "Check this out from MARS & CO.: " + window.location.href;
+    window.open(
+      "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text),
+      "_blank",
+      "noopener"
+    );
+  }
+
+  async function shareInstagram() {
+    await copyLink();
+    window.open("https://www.instagram.com/", "_blank", "noopener");
+  }
+
   return (
-    <div className="fixed bottom-4 right-4 z-40 flex gap-2">
-      <button type="button" onClick={shareWhatsApp} className="rounded-full bg-[#343d30] px-4 py-3 text-sm font-medium text-white shadow-lg">
-        Share on WhatsApp
+    <div className="mt-5 flex flex-wrap gap-2">
+      <button type="button" onClick={shareWhatsApp} className="rounded-full bg-[#0d6e8a] px-4 py-2 text-sm font-medium text-white">
+        WhatsApp
       </button>
-      <button type="button" onClick={copyLink} className="rounded-full border border-black/10 bg-white px-4 py-3 text-sm font-medium text-[#29251f] shadow-lg">
+      <button type="button" onClick={() => void copyLink()} className="rounded-full border border-[#0d6e8a]/20 bg-white px-4 py-2 text-sm">
         {copied ? "Copied!" : "Copy link"}
+      </button>
+      <button type="button" onClick={shareX} className="rounded-full border border-[#0d6e8a]/20 bg-white px-4 py-2 text-sm">
+        Share on X
+      </button>
+      <button type="button" onClick={() => void shareInstagram()} className="rounded-full border border-[#0d6e8a]/20 bg-white px-4 py-2 text-sm">
+        Instagram helper
       </button>
     </div>
   );

@@ -21,10 +21,10 @@ export default function DeliveryReturnsPage() {
   return (
     <>
       <StorefrontHeader showSearch={false} />
-      <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
-        <header className="bg-[#343d30] px-4 pb-14 pt-10 text-white sm:px-6">
+      <main className="min-h-screen bg-[#eef6f9] text-[#0c2430]">
+        <header className="bg-[#0d6e8a] px-4 pb-14 pt-10 text-white sm:px-6">
           <div className="mx-auto max-w-4xl">
-            <p className="text-xs uppercase tracking-[0.24em] text-[#d4c4a8]">
+            <p className="text-xs uppercase tracking-[0.24em] text-[#7ed0e4]">
               Customer care
             </p>
             <h1 className="mt-3 font-serif text-4xl sm:text-5xl">
@@ -40,7 +40,7 @@ export default function DeliveryReturnsPage() {
           <div className="grid gap-6 sm:grid-cols-2">
             {times.map((t) => (
               <section key={t.place} className={card}>
-                <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#0d6e8a]">
                   {t.place}
                 </p>
                 <p className="mt-3 font-serif text-4xl">{t.days} days</p>
@@ -71,12 +71,12 @@ export default function DeliveryReturnsPage() {
             </p>
           </section>
 
-          <section className="rounded-3xl bg-[#29251f] p-8 text-center text-white">
+          <section className="rounded-3xl bg-[#0c2430] p-8 text-center text-white">
             <h2 className="font-serif text-2xl">Need help?</h2>
             <div className="mt-5 flex flex-wrap justify-center gap-3 text-sm">
               <a
                 href="https://wa.me/233533611142"
-                className="rounded-full bg-[#f7f3eb] px-6 py-3 font-medium text-[#29251f]"
+                className="rounded-full bg-[#eef6f9] px-6 py-3 font-medium text-[#0c2430]"
               >
                 WhatsApp us
               </a>

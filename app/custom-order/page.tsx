@@ -93,9 +93,9 @@ export default function CustomOrderPage() {
     const context = canvas.getContext("2d");
     if (!context) return null;
 
-    context.fillStyle = "#eee8dd";
+    context.fillStyle = "#d7eef4";
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = "#343d30";
+    context.fillStyle = "#0d6e8a";
     context.beginPath();
     context.moveTo(250, 120);
     context.lineTo(650, 120);
@@ -131,7 +131,7 @@ export default function CustomOrderPage() {
 
     if (printText.trim()) {
       context.fillStyle = "#ffffff";
-      context.strokeStyle = "#343d30";
+      context.strokeStyle = "#0d6e8a";
       context.lineWidth = 8;
       context.textAlign = "center";
       context.textBaseline = "middle";
@@ -297,11 +297,11 @@ export default function CustomOrderPage() {
   return (
     <>
       <StorefrontHeader showSearch={false} />
-      <main className="min-h-screen bg-[#f7f3eb] px-4 py-8 text-[#29251f] sm:px-6 lg:px-8">
+      <main className="min-h-screen bg-[#eef6f9] px-4 py-8 text-[#0c2430] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="mt-2 grid gap-8 lg:grid-cols-[1fr_420px]">
           <section className="rounded-3xl bg-white p-6 sm:p-8">
-            <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#0d6e8a]">
               Made for you
             </p>
             <h1 className="mt-2 font-serif text-4xl sm:text-5xl">
@@ -311,13 +311,13 @@ export default function CustomOrderPage() {
             {loadingUser ? (
               <p className="mt-8 text-sm text-stone-600">Loading your account...</p>
             ) : !user ? (
-              <div className="mt-8 rounded-2xl bg-[#eee8dd] p-6">
+              <div className="mt-8 rounded-2xl bg-[#d7eef4] p-6">
                 <p className="text-sm leading-6">
                   Sign in so we can save and review your custom order.
                 </p>
                 <Link
                   href="/account"
-                  className="mt-4 inline-block rounded-full bg-[#343d30] px-6 py-3 text-sm text-white"
+                  className="mt-4 inline-block rounded-full bg-[#0d6e8a] px-6 py-3 text-sm text-white"
                 >
                   Sign in or create account
                 </Link>
@@ -341,7 +341,7 @@ export default function CustomOrderPage() {
                         href={whatsappUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex rounded-full bg-[#343d30] px-5 py-2.5 text-white"
+                        className="inline-flex rounded-full bg-[#0d6e8a] px-5 py-2.5 text-white"
                       >
                         Continue to WhatsApp
                       </a>
@@ -459,7 +459,7 @@ export default function CustomOrderPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm text-white disabled:opacity-60"
+                  className="w-full rounded-full bg-[#0d6e8a] px-6 py-3.5 text-sm text-white disabled:opacity-60"
                 >
                   {submitting ? "Submitting..." : "Submit custom order"}
                 </button>
@@ -470,7 +470,7 @@ export default function CustomOrderPage() {
           <aside>
             <p className="text-sm font-medium">Design preview</p>
             <div className="relative mt-3 aspect-[9/11] overflow-hidden rounded-[2rem] bg-[#ded3c1]">
-              <div className="absolute inset-x-[16%] bottom-[8%] top-[10%] rounded-t-[35%] rounded-b-[12%] bg-[#343d30]" />
+              <div className="absolute inset-x-[16%] bottom-[8%] top-[10%] rounded-t-[35%] rounded-b-[12%] bg-[#0d6e8a]" />
               {artworkUrl && (
                 <img
                   src={artworkUrl}

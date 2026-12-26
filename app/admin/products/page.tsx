@@ -290,14 +290,14 @@ export default function AdminProductsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+      <main className="min-h-screen bg-[#eef6f9] p-8 text-[#0c2430]">
         Loading products...
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-6 py-8 text-[#29251f] sm:px-10">
+    <main className="min-h-screen bg-[#eef6f9] px-6 py-8 text-[#0c2430] sm:px-10">
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5">
           <div>
@@ -492,7 +492,7 @@ export default function AdminProductsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-full bg-[#343d30] px-6 py-3 text-sm text-white disabled:opacity-60"
+                className="rounded-full bg-[#0d6e8a] px-6 py-3 text-sm text-white disabled:opacity-60"
               >
                 {saving
                   ? "Saving..."
@@ -532,10 +532,10 @@ export default function AdminProductsPage() {
                     <img
                       src={product.image_urls?.[0] || product.image_url}
                       alt={product.name}
-                      className="h-24 w-24 rounded-xl bg-[#eee8dd] object-cover"
+                      className="h-24 w-24 rounded-xl bg-[#d7eef4] object-cover"
                     />
                   ) : (
-                    <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-[#eee8dd] text-xs text-stone-500">
+                    <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-[#d7eef4] text-xs text-stone-500">
                       No image
                     </div>
                   )}
