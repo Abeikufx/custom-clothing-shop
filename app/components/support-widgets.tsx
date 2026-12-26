@@ -36,12 +36,12 @@ export function SupportWidgets() {
         href={whatsappHref("Hello MARS & CO., I would like to place an order.")}
         target="_blank"
         rel="noreferrer"
-        className="fixed bottom-5 left-4 z-40 rounded-full bg-[#0f6b5c] px-4 py-3 text-sm font-medium text-white shadow-lg"
+        className="fixed bottom-3 left-3 z-40 rounded-full bg-[#0f6b5c] px-3 py-2 text-xs font-medium text-white shadow-lg sm:bottom-5 sm:left-4 sm:px-4 sm:py-3 sm:text-sm"
       >
         WhatsApp order
       </a>
 
-      <div className="fixed bottom-5 right-4 z-40">
+      <div className="fixed bottom-3 right-3 z-40 sm:bottom-5 sm:right-4">
         {chatOpen && (
           <div className="mb-3 w-72 rounded-2xl border border-[#0d6e8a]/15 bg-white p-4 shadow-xl">
             <div className="flex items-center justify-between">
@@ -83,7 +83,7 @@ export function SupportWidgets() {
           setOnline(isSupportOnline(new Date()));
           setChatOpen((open) => !open);
         }}
-          className="rounded-full bg-[#062033] px-4 py-3 text-sm font-medium text-white shadow-lg"
+          className="rounded-full bg-[#062033] px-3 py-2 text-xs font-medium text-white shadow-lg sm:px-4 sm:py-3 sm:text-sm"
         >
           {chatOpen ? "Close chat" : "Live chat"}
         </button>

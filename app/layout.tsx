@@ -48,7 +48,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       className={`${outfit.variable} ${fraunces.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans antialiased">
+      <body className="min-h-full flex flex-col pb-24 font-sans antialiased sm:pb-8">
         {children}
         <StorefrontWidgets />
       </body>

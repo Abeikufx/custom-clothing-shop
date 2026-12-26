@@ -2,7 +2,7 @@ import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { StorefrontFaqSection } from "@/app/components/storefront-faq-section";
 
-export const metadata = { title: "FAQ | MARS & CO." };
+export const metadata = { title: "FAQ" };
 
 export default function FaqPage() {
   return (

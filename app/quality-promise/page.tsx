@@ -2,7 +2,7 @@ import Link from "next/link";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 
-export const metadata = { title: "Quality Promise | MARS & CO." };
+export const metadata = { title: "Quality Promise" };
 
 const promises = [
   {
