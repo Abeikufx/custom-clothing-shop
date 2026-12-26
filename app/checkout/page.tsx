@@ -273,7 +273,7 @@ export default function CheckoutPage() {
       <div className="mx-auto max-w-5xl">
         <header className="flex items-center justify-between border-b border-black/10 pb-5">
           <Link href="/" className="font-serif text-2xl">
-            Adwoa <span className="italic">Atelier</span>
+            MARS &amp; CO.
           </Link>
           <Link href="/bag" className="text-sm underline underline-offset-4">
             Back to bag

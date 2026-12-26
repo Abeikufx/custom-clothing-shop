@@ -164,7 +164,7 @@ export default function CustomerDashboard() {
       <div className="mx-auto max-w-6xl">
         <header className="flex items-center justify-between border-b border-black/10 pb-5">
           <Link href="/" className="font-serif text-2xl">
-            Adwoa <span className="italic">Atelier</span>
+            MARS &amp; CO.
           </Link>
           <button
             type="button"

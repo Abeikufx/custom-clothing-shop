@@ -62,7 +62,7 @@ export async function verifyAndUpdatePaystackPayment(
 
   if (!orderId || transaction.reference !== reference) {
     throw new PaystackPaymentError(
-      "This payment is not linked to a valid Adwoa order.",
+      "This payment is not linked to a valid MARS & CO. order.",
       400
     );
   }

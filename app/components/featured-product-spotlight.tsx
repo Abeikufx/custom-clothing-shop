@@ -13,13 +13,13 @@ interface FeaturedProductSpotlightProps {
 }
 
 export function FeaturedProductSpotlight({
-  title = "Adwoa Atelier",
+  title = "MARS & CO.",
   subtitle = "Featured Spotlight",
   description = "Signature tailoring and limited studio pieces crafted with small-batch finishes.",
   imageSrc,
   priceLabel,
   href,
-  ctaLabel = "Explore Adwoa Atelier",
+  ctaLabel = "Explore MARS & CO.",
 }: FeaturedProductSpotlightProps) {
   return (
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">

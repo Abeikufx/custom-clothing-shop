@@ -67,7 +67,7 @@ export default function BagPage() {
             className="font-serif text-2xl font-semibold"
             aria-label="Return to the homepage"
           >
-            Adwoa
+            MARS &amp; CO.
           </Link>
 
           <Link
@@ -111,7 +111,7 @@ export default function BagPage() {
                   <div className="flex flex-1 flex-col justify-between">
                     <div>
                       <p className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                        {item.category || "Adwoa Atelier"}
+                        {item.category || "MARS & CO."}
                       </p>
                       <h2 className="mt-1 text-lg font-medium">{item.name}</h2>
                       <p className="mt-1 text-sm">{item.price}</p>
