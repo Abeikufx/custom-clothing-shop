@@ -2,34 +2,70 @@
 
 export const metadata = { title: "Delivery & Returns | MARS & CO." };
 
+const times = [
+  { place: "Accra", days: "2 to 3" },
+  { place: "Outside Accra", days: "3 to 7" },
+];
+
+const steps = [
+  "Message us on WhatsApp within 7 days.",
+  "Tell us your order number and the size you need.",
+  "Keep the item unworn while we arrange the exchange.",
+];
+
+const card = "rounded-3xl bg-white p-6 shadow-sm sm:p-8";
+
 export default function DeliveryReturnsPage() {
   return (
-    <main className="min-h-screen bg-[#f7f3eb] px-6 py-10 text-[#29251f]">
-      <div className="mx-auto max-w-2xl space-y-6 leading-7">
-        <Link href="/" className="font-serif text-2xl">MARS &amp; CO.</Link>
-        <h1 className="font-serif text-4xl">Delivery &amp; Returns</h1>
+    <main className="min-h-screen bg-[#f7f3eb] text-[#29251f]">
+      <header className="bg-[#343d30] px-6 pb-14 pt-6 text-white">
+        <div className="mx-auto max-w-4xl">
+          <div className="flex items-center justify-between">
+            <Link href="/" className="font-serif text-2xl">MARS &amp; CO.</Link>
+            <Link href="/collection" className="text-sm underline underline-offset-4">Shop</Link>
+          </div>
+          <p className="mt-12 text-xs uppercase tracking-[0.24em] text-[#d4c4a8]">Customer care</p>
+          <h1 className="mt-3 font-serif text-4xl sm:text-5xl">Delivery &amp; Returns</h1>
+          <p className="mt-4 max-w-md text-white/75">What to expect after you order, and how to reach us.</p>
+        </div>
+      </header>
 
-        <section>
-          <h2 className="font-serif text-2xl">Delivery</h2>
-          <p>Accra: 2 to 3 days.</p>
-          <p>Outside Accra: 3 to 7 days.</p>
-          <p>Any delivery fee is shown at checkout before you pay.</p>
-        </section>
+      <div className="mx-auto max-w-4xl space-y-6 px-6 py-10">
+        <div className="grid gap-6 sm:grid-cols-2">
+          {times.map((t) => (
+            <section key={t.place} className={card}>
+              <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">{t.place}</p>
+              <p className="mt-3 font-serif text-4xl">{t.days} days</p>
+              <p className="mt-2 text-sm text-stone-600">Any delivery fee is shown before you pay.</p>
+            </section>
+          ))}
+        </div>
 
-        <section>
+        <section className={card}>
           <h2 className="font-serif text-2xl">Size exchanges</h2>
-          <p>You can exchange sizes within 7 days if the item is unworn. Custom orders cannot be exchanged for size.</p>
+          <ol className="mt-5 space-y-4">
+            {steps.map((step, i) => (
+              <li key={step} className="flex items-center gap-4">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#eee8dd] text-sm font-medium">{i + 1}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 text-sm text-stone-600">Custom orders cannot be exchanged for size.</p>
         </section>
 
-        <section>
+        <section className={card}>
           <h2 className="font-serif text-2xl">Refunds</h2>
-          <p>We refund when an item is faulty or wrong, or when we cannot supply it.</p>
+          <p className="mt-3">We refund when an item is faulty or wrong, or when we cannot supply it.</p>
         </section>
 
-        <section>
-          <h2 className="font-serif text-2xl">Contact us</h2>
-          <p><a className="underline" href="https://wa.me/233533611142">WhatsApp</a> or call <a className="underline" href="tel:+233533611142">0533611142</a></p>
-          <p><a className="underline" href="mailto:skifx33@gmail.com">skifx33@gmail.com</a></p>
+        <section className="rounded-3xl bg-[#29251f] p-8 text-center text-white">
+          <h2 className="font-serif text-2xl">Need help?</h2>
+          <div className="mt-5 flex flex-wrap justify-center gap-3 text-sm">
+            <a href="https://wa.me/233533611142" className="rounded-full bg-[#f7f3eb] px-6 py-3 font-medium text-[#29251f]">WhatsApp us</a>
+            <a href="tel:+233533611142" className="rounded-full border border-white/30 px-6 py-3">Call 0533611142</a>
+            <a href="mailto:skifx33@gmail.com" className="rounded-full border border-white/30 px-6 py-3">Email us</a>
+          </div>
         </section>
       </div>
     </main>
