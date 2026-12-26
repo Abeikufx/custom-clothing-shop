@@ -9,6 +9,8 @@ import { supabase } from "@/lib/supabase";
 import { FALLBACK_DROPS, type MarsDrop } from "@/lib/drops";
 import { isMissingRelationError } from "@/lib/schema-fallback";
 import { whatsappHref } from "@/lib/store-contact";
+import { DropQaTicker } from "@/app/components/drop-qa-ticker";
+import { MysteryBoxPicker } from "@/app/components/mystery-box-picker";
 
 export default function DropsPage() {
   const [drops, setDrops] = useState<MarsDrop[]>(FALLBACK_DROPS);
@@ -150,6 +152,8 @@ export default function DropsPage() {
               </article>
             ))}
           </div>
+          <MysteryBoxPicker />
+          <DropQaTicker />
         </div>
       </main>
       <StorefrontFooter />

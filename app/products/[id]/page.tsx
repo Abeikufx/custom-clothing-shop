@@ -14,6 +14,9 @@ import { NotifyMeForm } from "@/app/components/notify-me-form";
 import { CompleteTheLook } from "@/app/components/complete-the-look";
 import { DisplayPrice } from "@/app/components/display-price";
 import { FitPredictorModal } from "@/app/components/fit-predictor-modal";
+import { FitMeter } from "@/app/components/fit-meter";
+import { StyledByYou } from "@/app/components/styled-by-you";
+import { hapticAddToBag } from "@/lib/haptic";
 import { PageSkeleton } from "@/app/components/skeleton";
 import { trackFunnel } from "@/lib/funnel";
 import { lowStockLabel } from "@/lib/low-stock";
@@ -341,6 +344,11 @@ function ProductDetailsContent() {
       size: selectedSize,
     };
 
+    if (product.members_only && !reviewUserId) {
+      setNotice("Sign in to unlock this secret colourway.");
+      return;
+    }
+    hapticAddToBag();
     saveShoppingBag([...bagItems, item]);
     setNotice(`${product.name}, size ${selectedSize}, added to your bag.`);
     void trackFunnel("add_to_cart", { productId: product.id });
@@ -500,6 +508,11 @@ function ProductDetailsContent() {
               <h1 className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">
                 {product.name}
               </h1>
+              {product.members_only && (
+                <p className="mt-3 inline-flex rounded-full bg-[#072a4a] px-3 py-1 text-xs text-white">
+                  {reviewUserId ? "Member secret colourway unlocked" : "Sign in to unlock"}
+                </p>
+              )}
               <p className="mt-5 text-lg">
                 <DisplayPrice amount={Number(product.price)} />
               </p>
@@ -546,6 +559,7 @@ function ProductDetailsContent() {
                 <p className="mt-4 text-sm text-[#0d6e8a]">
                   Estimated delivery: {deliveryEstimate}
                 </p>
+                <FitMeter productId={product.id} />
               </div>
 
               <div className="mt-7">
@@ -885,6 +899,41 @@ function ProductDetailsContent() {
           </section>
         )}
       </div>
+      {!loading && product && <StyledByYou productId={product.id} />}
+      {!loading && product && (
+        <div className="mx-auto max-w-6xl px-4">
+          <button
+            type="button"
+            className="rounded-full border px-4 py-2 text-sm"
+            onClick={() => {
+              void supabase.auth.getUser().then(async ({ data: { user } }) => {
+                if (!user) {
+                  setNotice("Sign in to create a group-buy link.");
+                  return;
+                }
+                const token = crypto.randomUUID().slice(0, 10);
+                const { error } = await supabase.from("group_buys").insert({
+                  token,
+                  creator_id: user.id,
+                  title: `${product.name} group order`,
+                  product_id: product.id,
+                  product_name: product.name,
+                  unit_price: Number(product.price),
+                });
+                if (error) {
+                  setNotice("Could not create a group-buy link yet.");
+                  return;
+                }
+                const url = `${window.location.origin}/group-buy/${token}`;
+                await navigator.clipboard.writeText(url);
+                setNotice(`Group-buy link copied: ${url}`);
+              });
+            }}
+          >
+            Create group-buy link
+          </button>
+        </div>
+      )}
       {!loading && product && <RecommendedProducts title="You May Also Like" excludeId={product.id} />}
       {!loading && product && <RecentlyViewed />}
       </main>

@@ -40,11 +40,22 @@ export type CatalogProduct = {
   is_editors_pick?: boolean | null;
   popularity?: number | null;
   keywords?: string | null;
+  members_only?: boolean | null;
+  publish_at?: string | null;
+  unpublish_at?: string | null;
+  artist_id?: string | null;
 };
 
 const BASE_SELECT =
   "id, name, category, price, image_url, image_urls, description, created_at, delivery_fee";
-const FULL_SELECT = `${BASE_SELECT}, occasion, colour, fabric, material, care_instructions, specs, model_height, model_size, video_url, view_360_url, stock_quantity, stock_by_size, is_featured, is_trending, is_editors_pick, popularity, keywords`;
+const FULL_SELECT = `${BASE_SELECT}, occasion, colour, fabric, material, care_instructions, specs, model_height, model_size, video_url, view_360_url, stock_quantity, stock_by_size, is_featured, is_trending, is_editors_pick, popularity, keywords, members_only, publish_at, unpublish_at, artist_id`;
+
+export function isProductLive(product: CatalogProduct) {
+  const now = Date.now();
+  if (product.publish_at && new Date(product.publish_at).getTime() > now) return false;
+  if (product.unpublish_at && new Date(product.unpublish_at).getTime() <= now) return false;
+  return true;
+}
 
 export function inferOccasion(product: CatalogProduct): string {
   if (product.occasion?.trim()) return product.occasion.trim();
@@ -107,7 +118,7 @@ export async function loadCatalogProducts(options?: {
   };
 
   const full = await run(FULL_SELECT);
-  if (!full.error) return (full.data ?? []) as unknown as CatalogProduct[];
+  if (!full.error) return ((full.data ?? []) as unknown as CatalogProduct[]).filter(isProductLive);
   if (isMissingColumnError(full.error) || isMissingRelationError(full.error)) {
     const fallback = await run(BASE_SELECT);
     if (!fallback.error) return (fallback.data ?? []) as unknown as CatalogProduct[];
@@ -129,7 +140,10 @@ export async function loadCatalogProduct(id: string) {
     .eq("is_active", true)
     .maybeSingle();
 
-  if (!full.error) return { product: full.data as unknown as CatalogProduct | null, error: null };
+  if (!full.error) {
+    const product = full.data as unknown as CatalogProduct | null;
+    return { product: product && isProductLive(product) ? product : null, error: null };
+  }
   if (isMissingColumnError(full.error)) {
     const fallback = await supabase
       .from("products")

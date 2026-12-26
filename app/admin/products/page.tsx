@@ -51,6 +51,9 @@ type ProductForm = {
   is_editors_pick: boolean;
   is_limited: boolean;
   sizes: string;
+  members_only: boolean;
+  publish_at: string;
+  unpublish_at: string;
 };
 
 const emptyForm: ProductForm = {
@@ -74,6 +77,9 @@ const emptyForm: ProductForm = {
   is_editors_pick: false,
   is_limited: false,
   sizes: "S, M, L, XL, 2XL",
+  members_only: false,
+  publish_at: "",
+  unpublish_at: "",
 };
 
 function CogsCalculator() {
@@ -182,6 +188,9 @@ export default function AdminProductsPage() {
       is_editors_pick: Boolean(product.is_editors_pick),
       is_limited: Boolean(product.is_limited),
       sizes: "S, M, L, XL, 2XL",
+      members_only: Boolean((product as Product & { members_only?: boolean }).members_only),
+      publish_at: ((product as Product & { publish_at?: string | null }).publish_at ?? "").slice(0, 16),
+      unpublish_at: ((product as Product & { unpublish_at?: string | null }).unpublish_at ?? "").slice(0, 16),
       promo_code: "",
       promo_kind: "percent",
       promo_value: "",
@@ -256,6 +265,9 @@ export default function AdminProductsPage() {
       is_editors_pick: form.is_editors_pick,
       is_limited: form.is_limited,
       available_sizes: form.sizes.trim() || null,
+      members_only: form.members_only,
+      publish_at: form.publish_at ? new Date(form.publish_at).toISOString() : null,
+      unpublish_at: form.unpublish_at ? new Date(form.unpublish_at).toISOString() : null,
     };
 
     let result = editingId
@@ -265,7 +277,7 @@ export default function AdminProductsPage() {
           .eq("id", editingId).select("id").single()
       : await supabase.from("products").insert(productData).select("id").single();
 
-    if (result.error && /occasion|colour|specs|stock_quantity|is_featured|is_editors_pick|is_limited|available_sizes/i.test(result.error.message)) {
+    if (result.error && /occasion|colour|specs|stock_quantity|is_featured|is_editors_pick|is_limited|available_sizes|members_only|publish_at|unpublish_at/i.test(result.error.message)) {
       const fallbackData = {
         name: productData.name,
         category: productData.category,
@@ -643,6 +655,13 @@ export default function AdminProductsPage() {
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_featured} onChange={(event) => setForm({ ...form, is_featured: event.target.checked })} /> Featured</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_editors_pick} onChange={(event) => setForm({ ...form, is_editors_pick: event.target.checked })} /> Editor&apos;s pick</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_limited} onChange={(event) => setForm({ ...form, is_limited: event.target.checked })} /> Limited edition / drop</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.members_only} onChange={(event) => setForm({ ...form, members_only: event.target.checked })} /> Members-only secret colourway</label>
+            <label className="text-sm">Publish at
+              <input type="datetime-local" value={form.publish_at} onChange={(event) => setForm({ ...form, publish_at: event.target.value })} className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3" />
+            </label>
+            <label className="text-sm">Unpublish at
+              <input type="datetime-local" value={form.unpublish_at} onChange={(event) => setForm({ ...form, unpublish_at: event.target.value })} className="mt-2 w-full rounded-xl border border-[#8fb6d4] px-4 py-3" />
+            </label>
 
             <label className="flex items-center gap-2 text-sm sm:col-span-2">
               <input

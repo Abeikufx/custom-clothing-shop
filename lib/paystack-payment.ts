@@ -242,5 +242,11 @@ export async function verifyAndUpdatePaystackPayment(
     }
   }
 
+  try {
+    await getSupabaseAdmin().rpc("record_paid_order_wave3", { p_order_id: orderId });
+  } catch {
+    // Royalties and perks must not block payment confirmation.
+  }
+
   return { success: true, orderId };
 }

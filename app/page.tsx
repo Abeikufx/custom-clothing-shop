@@ -18,11 +18,13 @@ import { loadCatalogProducts, type CatalogProduct } from "@/lib/catalog";
 import { DisplayPrice } from "@/app/components/display-price";
 import { supabase } from "@/lib/supabase";
 import { DEFAULT_HOMEPAGE_SECTIONS, normalizeHomepageSections, sectionVisible, type HomepageSection } from "@/lib/homepage";
+import { sessionId } from "@/lib/wave3";
 
 export default function Home() {
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [sections, setSections] = useState<HomepageSection[]>(DEFAULT_HOMEPAGE_SECTIONS);
+  const [heroCta, setHeroCta] = useState("Shop Collection");
 
   useEffect(() => {
     let active = true;
@@ -34,6 +36,12 @@ export default function Home() {
     });
     void supabase.rpc("public_homepage_sections").then(({ data }) => {
       if (active && data) setSections(normalizeHomepageSections(data));
+    });
+    void supabase.rpc("assign_ab_variant", {
+      p_slug: "homepage-hero-cta",
+      p_session_id: sessionId(),
+    }).then(({ data }) => {
+      if (active && data === "B") setHeroCta("Shop Ghana Drops");
     });
     return () => {
       active = false;
@@ -75,8 +83,8 @@ export default function Home() {
           posterSrc="/hero/campaign.PNG"
           title="MARS & CO."
           subtitle="Coastal tailoring, artist capsules, and bespoke commissions — made in Ghana, shipped with care."
-          ctaLabel="Shop Collection"
-          ctaHref="/collection"
+          ctaLabel={heroCta}
+          ctaHref={heroCta === "Shop Ghana Drops" ? "/drops" : "/collection"}
         />
         )}
 

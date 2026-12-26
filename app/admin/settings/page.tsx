@@ -20,13 +20,30 @@ export default function AdminSettingsPage() {
   const [events, setEvents] = useState<WebhookEvent[]>([]);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [holidayMode, setHolidayMode] = useState(false);
+  const [holidayMessage, setHolidayMessage] = useState("Studio holiday: processing takes a little longer across Ghana.");
+  const [holidayLead, setHolidayLead] = useState(3);
+  const [smsFallback, setSmsFallback] = useState(false);
 
   useEffect(() => {
     async function load() {
-      const [{ data, error: settingsError }, webhook] = await Promise.all([
-        supabase.from("store_settings").select("homepage_sections").eq("id", 1).maybeSingle(),
+      const [settingsResult, webhook] = await Promise.all([
+        supabase.from("store_settings").select("homepage_sections, holiday_mode, holiday_message, holiday_lead_days, sms_fallback_enabled").eq("id", 1).maybeSingle(),
         supabase.from("webhook_events").select("id, event_name, reference, status, error_message, created_at").order("created_at", { ascending: false }).limit(20),
       ]);
+      let data = settingsResult.data as {
+        homepage_sections?: unknown;
+        holiday_mode?: boolean;
+        holiday_message?: string;
+        holiday_lead_days?: number;
+        sms_fallback_enabled?: boolean;
+      } | null;
+      let settingsError = settingsResult.error;
+      if (settingsError && isMissingColumnError(settingsError)) {
+        const fallback = await supabase.from("store_settings").select("homepage_sections").eq("id", 1).maybeSingle();
+        data = fallback.data;
+        settingsError = fallback.error;
+      }
       if (settingsError) {
         setError(
           isMissingRelationError(settingsError) || isMissingColumnError(settingsError)
@@ -35,6 +52,10 @@ export default function AdminSettingsPage() {
         );
       } else {
         setSections(normalizeHomepageSections(data?.homepage_sections));
+        setHolidayMode(Boolean((data as { holiday_mode?: boolean } | null)?.holiday_mode));
+        setHolidayMessage((data as { holiday_message?: string } | null)?.holiday_message || "Studio holiday: processing takes a little longer across Ghana.");
+        setHolidayLead(Number((data as { holiday_lead_days?: number } | null)?.holiday_lead_days ?? 3));
+        setSmsFallback(Boolean((data as { sms_fallback_enabled?: boolean } | null)?.sms_fallback_enabled));
       }
       if (!webhook.error) setEvents((webhook.data ?? []) as WebhookEvent[]);
     }
@@ -106,6 +127,38 @@ export default function AdminSettingsPage() {
           </ul>
           <button type="button" onClick={() => void save()} className="mt-4 rounded-full bg-[#0d5ea8] px-5 py-2.5 text-sm text-white">
             Save homepage
+          </button>
+        </section>
+        <section className="mt-6 rounded-3xl bg-white p-5">
+          <h2 className="font-serif text-2xl">Holiday and SMS fallback</h2>
+          <label className="mt-3 flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={holidayMode} onChange={(event) => setHolidayMode(event.target.checked)} />
+            Holiday / studio closure mode
+          </label>
+          <input value={holidayMessage} onChange={(event) => setHolidayMessage(event.target.value)} className="mt-3 w-full rounded-xl border px-4 py-3 text-sm" />
+          <label className="mt-3 block text-sm">Extra processing days
+            <input type="number" min={0} value={holidayLead} onChange={(event) => setHolidayLead(Number(event.target.value))} className="mt-1 block rounded-xl border px-3 py-2" />
+          </label>
+          <label className="mt-3 flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={smsFallback} onChange={(event) => setSmsFallback(event.target.checked)} />
+            Enable SMS fallback beside WhatsApp shipping updates
+          </label>
+          <button
+            type="button"
+            className="mt-4 rounded-full bg-[#072a4a] px-5 py-2.5 text-sm text-white"
+            onClick={() => {
+              void supabase.from("store_settings").update({
+                holiday_mode: holidayMode,
+                holiday_message: holidayMessage,
+                holiday_lead_days: holidayLead,
+                sms_fallback_enabled: smsFallback,
+                updated_at: new Date().toISOString(),
+              }).eq("id", 1).then(({ error: saveError }) => {
+                setNotice(saveError ? saveError.message : "Holiday and SMS settings saved.");
+              });
+            }}
+          >
+            Save holiday settings
           </button>
         </section>
         <section className="mt-6 rounded-3xl bg-white p-5">

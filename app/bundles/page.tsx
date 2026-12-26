@@ -7,6 +7,7 @@ import { DisplayPrice } from "@/app/components/display-price";
 import { loadCatalogProducts, type CatalogProduct } from "@/lib/catalog";
 import { saveShoppingBag, useShoppingBag } from "@/lib/shopping-bag";
 import { loadMerchBundles, type MerchBundle } from "@/lib/wave2-data";
+import { MysteryBoxPicker } from "@/app/components/mystery-box-picker";
 
 export default function BundlesPage() {
   const { items } = useShoppingBag();
@@ -90,6 +91,7 @@ export default function BundlesPage() {
             Add bundle to bag
           </button>
           {notice && <p className="mt-3 text-sm">{notice}</p>}
+          <MysteryBoxPicker />
         </div>
       </main>
       <StorefrontFooter />

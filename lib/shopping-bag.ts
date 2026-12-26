@@ -115,8 +115,19 @@ export function useShoppingBag() {
 
 export function saveShoppingBag(items: BagItem[]) {
   try {
+    const previous = readRawBag();
     window.localStorage.setItem(storageKey, JSON.stringify(items));
     window.dispatchEvent(new Event(bagChangedEvent));
+    try {
+      const before = JSON.parse(previous);
+      if (Array.isArray(before) && items.length > before.length) {
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          navigator.vibrate(15);
+        }
+      }
+    } catch {
+      // Ignore haptic or parse issues.
+    }
   } catch (error) {
     console.error("Could not save the bag:", error);
   }

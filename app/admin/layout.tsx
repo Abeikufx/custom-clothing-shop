@@ -10,6 +10,8 @@ const links = [
   { href: "/admin/custom-orders", label: "Studio proofs" },
   { href: "/admin/returns", label: "Returns" },
   { href: "/admin/community", label: "Community" },
+  { href: "/admin/royalties", label: "Royalties" },
+  { href: "/admin/aftercare", label: "Aftercare" },
   { href: "/admin/analytics", label: "Analytics" },
   { href: "/admin/discounts", label: "Discounts" },
   { href: "/admin/staff", label: "Staff" },
