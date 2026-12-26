@@ -17,9 +17,6 @@ export default function AdminNewsletterPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
-  const [token, setToken] = useState(() =>
-    typeof window !== "undefined" ? window.sessionStorage.getItem("mars_admin_token") || "" : ""
-  );
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -51,7 +48,7 @@ export default function AdminNewsletterPage() {
     return () => {
       active = false;
     };
-  }, [reloadKey, token]);
+  }, [reloadKey]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -137,19 +134,6 @@ export default function AdminNewsletterPage() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter by email or source..."
           className="w-full max-w-md rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-sm text-neutral-950 outline-none focus:border-neutral-950"
-        />
-        <input
-          type="password"
-          value={token}
-          onChange={(e) => {
-            const next = e.target.value;
-            setToken(next);
-            if (typeof window !== "undefined") {
-              window.sessionStorage.setItem("mars_admin_token", next);
-            }
-          }}
-          placeholder="Admin token (if enabled)"
-          className="w-full max-w-xs rounded-full border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-950 outline-none focus:border-neutral-950"
         />
         <button
           type="button"
