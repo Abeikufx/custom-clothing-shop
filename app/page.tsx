@@ -1,8 +1,8 @@
-﻿import { EditorialStoriesSection } from "./components/editorial-stories-section";
-import { FeaturedCollectionsSection } from "./components/featured-collections-section";
-import { CategoryShowcaseSection } from "./components/category-showcase-section";
 "use client";
 
+import { CategoryShowcaseSection } from "./components/category-showcase-section";
+import { FeaturedCollectionsSection } from "./components/featured-collections-section";
+import { EditorialStoriesSection } from "./components/editorial-stories-section";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -551,5 +551,3 @@ export default function Home() {
     </main>
   );
 }
-
-
