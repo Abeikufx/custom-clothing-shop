@@ -18,6 +18,7 @@ type Order = {
   status: string;
   payment_status: "pending" | "paid" | "failed";
   payment_reference: string | null;
+  payment_method?: string | null;
   total: number;
   created_at: string;
   customer_name: string | null;
@@ -59,6 +60,8 @@ export default function AdminOrdersPage() {
   const [savingId, setSavingId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [methodFilter, setMethodFilter] = useState("all");
 
   useEffect(() => {
     let cancelled = false;
@@ -84,7 +87,7 @@ export default function AdminOrdersPage() {
 
       if (cancelled) return;
 
-      if (profileError || profile?.role !== "admin") {
+      if (profileError || !["admin", "owner", "super_admin", "manager", "fulfilment", "support"].includes(profile?.role ?? "")) {
         router.replace("/dashboard");
         return;
       }
@@ -96,13 +99,22 @@ export default function AdminOrdersPage() {
       const { data, error: ordersError } = await supabase
         .from("orders")
         .select(
-          "id, status, payment_status, payment_reference, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity, size)"
+          "id, status, payment_status, payment_reference, payment_method, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity, size)"
         )
         .order("created_at", { ascending: false });
 
       if (cancelled) return;
 
-      if (ordersError) {
+      if (ordersError && /payment_method/i.test(ordersError.message)) {
+        const fallback = await supabase
+          .from("orders")
+          .select(
+            "id, status, payment_status, payment_reference, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity, size)"
+          )
+          .order("created_at", { ascending: false });
+        if (fallback.error) setError(fallback.error.message);
+        else setOrders((fallback.data ?? []) as Order[]);
+      } else if (ordersError) {
         setError(ordersError.message);
       } else {
         setOrders((data ?? []) as Order[]);
@@ -141,6 +153,22 @@ export default function AdminOrdersPage() {
     );
 
     setNotice("Order status updated.");
+    setSavingId("");
+  }
+
+  async function approveBankTransfer(orderId: string) {
+    setSavingId(orderId);
+    const { error } = await supabase.rpc("approve_bank_transfer", { p_order_id: orderId });
+    if (error) {
+      setError("Could not approve that bank transfer. Apply the Stage 3 migration.");
+    } else {
+      setNotice("Bank transfer marked paid after admin verification.");
+      setOrders((current) =>
+        current.map((order) =>
+          order.id === orderId ? { ...order, payment_status: "paid" } : order
+        )
+      );
+    }
     setSavingId("");
   }
 
@@ -183,13 +211,28 @@ export default function AdminOrdersPage() {
           </p>
         )}
 
+        <div className="mt-6 flex flex-wrap gap-3">
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="rounded-full border px-4 py-2 text-sm">
+            <option value="all">All statuses</option>
+            {statuses.map((status) => <option key={status}>{status}</option>)}
+          </select>
+          <select value={methodFilter} onChange={(event) => setMethodFilter(event.target.value)} className="rounded-full border px-4 py-2 text-sm">
+            <option value="all">All payment methods</option>
+            <option value="paystack">Paystack</option>
+            <option value="bank_transfer">Bank transfer</option>
+          </select>
+        </div>
+
         {orders.length === 0 ? (
           <p className="mt-8 rounded-2xl bg-[#e8f4fc] p-6 text-sm text-[#2f5270]">
             No orders have been placed yet.
           </p>
         ) : (
           <section className="mt-8 space-y-5">
-            {orders.map((order) => (
+            {orders
+              .filter((order) => statusFilter === "all" || order.status === statusFilter)
+              .filter((order) => methodFilter === "all" || (order.payment_method || "paystack") === methodFilter)
+              .map((order) => (
               <article
                 key={order.id}
                 className="rounded-2xl bg-[#e8f4fc] p-6"
@@ -207,7 +250,17 @@ export default function AdminOrdersPage() {
                     </p>
                     <p className="mt-2 text-xs text-[#3a5d78]">
                       Payment: <span className="capitalize">{order.payment_status}</span>
+                      {order.payment_method ? ` · ${order.payment_method}` : ""}
                     </p>
+                    {order.payment_method === "bank_transfer" && order.payment_status !== "paid" && (
+                      <button
+                        type="button"
+                        onClick={() => void approveBankTransfer(order.id)}
+                        className="mt-3 rounded-full bg-[#0d5ea8] px-4 py-2 text-xs text-white"
+                      >
+                        Approve bank transfer
+                      </button>
+                    )}
                   </div>
 
                   <div className="min-w-44">

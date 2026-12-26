@@ -20,9 +20,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MARS & CO.",
+  metadataBase: new URL("https://marsandco.vercel.app"),
+  title: {
+    default: "MARS & CO.",
+    template: "%s | MARS & CO.",
+  },
   description:
     "Thoughtful clothing, custom prints, artist merch, and football-inspired styles made in Ghana.",
+  openGraph: {
+    title: "MARS & CO.",
+    description:
+      "Thoughtful clothing, custom prints, artist merch, and football-inspired styles made in Ghana.",
+    siteName: "MARS & CO.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MARS & CO.",
+    description:
+      "Thoughtful clothing, custom prints, artist merch, and football-inspired styles made in Ghana.",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

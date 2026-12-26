@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { isStaffRole } from "@/lib/staff";
 
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -18,7 +19,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
         .select("role")
         .eq("id", user.id)
         .single();
-      if (profile?.role !== "admin") return router.replace("/dashboard");
+      if (!isStaffRole(profile?.role)) return router.replace("/dashboard");
 
       setAllowed(true);
     }

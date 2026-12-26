@@ -82,7 +82,7 @@ export default function AccountPage() {
 
         if (profileError) throw profileError;
 
-        router.replace(profile.role === "admin" ? "/admin" : "/dashboard");
+        router.replace(["admin", "owner", "super_admin", "manager", "fulfilment", "support"].includes(profile.role) ? "/admin" : "/dashboard");
       }
     } catch (caughtError) {
       setError(

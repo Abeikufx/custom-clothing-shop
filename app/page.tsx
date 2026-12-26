@@ -13,6 +13,7 @@ import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFaqSection } from "@/app/components/storefront-faq-section";
 import { HomeRecentlyViewed } from "@/app/components/home-recently-viewed";
+import { RecommendedProducts } from "@/app/components/recommended-products";
 import { loadCatalogProducts, type CatalogProduct } from "@/lib/catalog";
 import { formatPriceGhs } from "@/lib/format-price";
 
@@ -149,6 +150,7 @@ export default function Home() {
         )}
 
         <HomeRecentlyViewed />
+        <RecommendedProducts />
 
         <section id="story" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">

@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { RecentlyViewed } from "./recently-viewed";
+import { RecommendedProducts } from "@/app/components/recommended-products";
 import { ShareButtons } from "./share-buttons";
 import { StarRating, reviewWasEdited } from "@/app/components/star-rating";
 import { SizeGuideModal } from "@/app/components/size-guide-modal";
@@ -835,6 +836,7 @@ function ProductDetailsContent() {
           </section>
         )}
       </div>
+      {!loading && product && <RecommendedProducts title="You May Also Like" excludeId={product.id} />}
       {!loading && product && <RecentlyViewed />}
       </main>
       <StorefrontFooter />

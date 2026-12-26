@@ -57,7 +57,7 @@ export async function GET(request: Request) {
     .select("role")
     .eq("id", user.id)
     .single();
-  if (profile?.role !== "admin") return fail("Admins only.", 403);
+  if (!["admin", "owner", "super_admin", "manager"].includes(profile?.role ?? "")) return fail("Admins only.", 403);
 
   const { data, error } = await supabase
     .from("newsletter_subscribers")

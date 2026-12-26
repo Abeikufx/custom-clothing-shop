@@ -6,9 +6,14 @@ const links = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/products", label: "Products" },
-  { href: "/admin/custom-orders", label: "Custom orders" },
-  { href: "/admin/newsletter", label: "Newsletter" },
+  { href: "/admin/inventory", label: "Inventory" },
+  { href: "/admin/custom-orders", label: "Studio proofs" },
+  { href: "/admin/returns", label: "Returns" },
+  { href: "/admin/community", label: "Community" },
+  { href: "/admin/analytics", label: "Analytics" },
   { href: "/admin/discounts", label: "Discounts" },
+  { href: "/admin/staff", label: "Staff" },
+  { href: "/admin/newsletter", label: "Newsletter" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

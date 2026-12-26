@@ -34,7 +34,7 @@ export default function DashboardLink() {
 
       if (active) {
         setDestination(
-          profile?.role === "admin"
+          ["admin", "owner", "super_admin", "manager", "fulfilment", "support"].includes(profile?.role ?? "")
             ? { href: "/admin", label: "Admin dashboard" }
             : { href: "/dashboard", label: "Dashboard" }
         );
