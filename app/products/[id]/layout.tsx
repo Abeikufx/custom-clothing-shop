@@ -35,9 +35,9 @@ async function loadProduct(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const product = await loadProduct(id);
-  if (!product) return pageMetadata("Product | MARS & CO.", "Shop MARS & CO. pieces made in Ghana.", `/products/${id}`);
+  if (!product) return pageMetadata("Product", "Shop MARS & CO. pieces made in Ghana.", `/products/${id}`);
   return pageMetadata(
-    `${product.name} | MARS & CO.`,
+    product.name,
     product.description?.trim() || `${product.name} from MARS & CO., made in Ghana.`,
     `/products/${id}`
   );

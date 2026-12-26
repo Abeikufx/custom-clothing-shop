@@ -2,11 +2,11 @@ import Link from "next/link";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 
-export const metadata = { title: "Delivery & Returns | MARS & CO." };
+export const metadata = { title: "Delivery & Returns" };
 
 const times = [
-  { place: "Accra", days: "2 to 3" },
-  { place: "Outside Accra", days: "3 to 7" },
+  { place: "Accra", days: "1–2 business days" },
+  { place: "Other Ghana regions", days: "3–7 business days" },
 ];
 
 const steps = [
@@ -43,7 +43,7 @@ export default function DeliveryReturnsPage() {
                 <p className="text-xs uppercase tracking-[0.2em] text-[#0d5ea8]">
                   {t.place}
                 </p>
-                <p className="mt-3 font-serif text-4xl">{t.days} days</p>
+                <p className="mt-3 font-serif text-4xl">{t.days}</p>
                 <p className="mt-2 text-sm text-[#2f5270]">
                   Any delivery fee is shown before you pay.
                 </p>

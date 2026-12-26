@@ -114,7 +114,7 @@ export default function CustomerDashboard() {
   return (
     <>
       <StorefrontHeader showSearch={false} />
-      <main className="min-h-screen bg-[#eef6f9] px-4 py-8 text-[#0c2430] sm:px-6 lg:px-8">
+      <main className="min-h-screen bg-[#eef6f9] px-4 py-8 pb-24 text-[#0c2430] sm:px-6 sm:pb-8 lg:px-8">
       <div className="mx-auto max-w-4xl">
         <div className="flex items-end justify-between gap-4 border-b border-black/10 pb-5">
           <h1 className="font-serif text-3xl sm:text-4xl">

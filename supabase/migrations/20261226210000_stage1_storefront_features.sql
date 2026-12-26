@@ -256,8 +256,6 @@ begin
 end;
 $$;
 
-revoke all on function public.create_order(jsonb, text, text, text, text, text, text)
-from public;
 revoke all on function public.create_order(jsonb, text, text, text, text, text, text, text, text, text)
 from public;
 grant execute on function public.create_order(jsonb, text, text, text, text, text, text, text, text, text)
