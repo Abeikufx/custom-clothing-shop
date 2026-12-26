@@ -466,7 +466,7 @@ function ProductDetailsContent() {
               <p className="mt-6 text-xs leading-5 text-stone-500">
                 Need a custom fit or have a question?{" "}
                 <a
-                  href="mailto:hello@adwoaatelier.com"
+                  href="mailto:skifx33@gmail.com"
                   className="underline underline-offset-4"
                 >
                   Get in touch

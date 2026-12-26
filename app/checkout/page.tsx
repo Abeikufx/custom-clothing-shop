@@ -494,7 +494,7 @@ export default function CheckoutPage() {
             </div>
 
             <p className="mt-3 text-xs leading-5 text-white/65">
-              The final total is calculated using current store prices.
+              The final total is calculated using current store prices. <Link href="/delivery-returns" className="underline">Delivery &amp; Returns</Link>
             </p>
           </aside>
         </div>
