@@ -5,7 +5,11 @@ import { useParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
+import { RecentlyViewed } from "./recently-viewed";
+import { StarRating, reviewWasEdited } from "@/app/components/star-rating";
 import { supabase } from "@/lib/supabase";
+import { isUuid } from "@/lib/ids";
+import { toUserFacingError } from "@/lib/user-facing-error";
 import {
   clothingSizes,
   formatPriceGhs,
@@ -76,6 +80,16 @@ function ProductDetailsContent() {
     let cancelled = false;
 
     async function loadProduct() {
+      if (!isUuid(id)) {
+        if (cancelled) return;
+        setProduct(null);
+        setError("");
+        setReviews([]);
+        setReviewLoading(false);
+        setLoading(false);
+        return;
+      }
+
       const { data, error: productError } = await supabase
         .from("products")
         .select("id, name, category, price, image_url, image_urls, description")
@@ -118,20 +132,37 @@ function ProductDetailsContent() {
             p_product_id: id,
           });
         canReview = Boolean(eligible);
-        eligibilityError = eligibilityQueryError?.message ?? "";
+        eligibilityError = eligibilityQueryError
+          ? toUserFacingError(
+              eligibilityQueryError,
+              "Could not confirm whether you can review this product."
+            )
+          : "";
       }
 
       if (cancelled) return;
 
       if (productError) {
-        setError(productError.message);
+        if (/invalid input syntax for type uuid/i.test(productError.message)) {
+          setProduct(null);
+          setError("");
+        } else {
+          setError(
+            toUserFacingError(
+              productError,
+              "Could not load this product. Please try again."
+            )
+          );
+        }
       } else {
         setProduct(data);
         setSelectedImageUrl("");
       }
 
       if (reviewsError) {
-        setReviewError(reviewsError.message);
+        setReviewError(
+          toUserFacingError(reviewsError, "Could not load reviews. Please try again.")
+        );
       } else {
         const loadedReviews = (reviewData ?? []) as ProductReview[];
         setReviews(loadedReviews);
@@ -174,7 +205,11 @@ function ProductDetailsContent() {
       setReviewError("Choose a rating from 1 to 5 stars.");
       return;
     }
-    if (comment.length < 1 || comment.length > 1000) {
+    if (comment.length < 1) {
+      setReviewError("Write a comment before publishing your review.");
+      return;
+    }
+    if (comment.length > 1000) {
       setReviewError("Write a comment of up to 1,000 characters.");
       return;
     }
@@ -197,6 +232,7 @@ function ProductDetailsContent() {
         user.user_metadata.name.trim()) ||
       "Customer";
 
+    const alreadyHadReview = reviews.some((review) => review.user_id === user.id);
     const { data, error: saveError } = await supabase
       .from("product_reviews")
       .upsert(
@@ -206,7 +242,7 @@ function ProductDetailsContent() {
           display_name: displayName,
           rating: reviewRating,
           comment,
-          updated_at: new Date().toISOString(),
+          ...(alreadyHadReview ? { updated_at: new Date().toISOString() } : {}),
         },
         { onConflict: "product_id,user_id" }
       )
@@ -214,13 +250,18 @@ function ProductDetailsContent() {
       .single();
 
     if (saveError) {
-      setReviewError(saveError.message);
+      setReviewError(
+        toUserFacingError(saveError, "Could not publish your review. Please try again.")
+      );
     } else {
+      const savedReview = data as ProductReview;
       setReviews((current) => [
-        data as ProductReview,
+        savedReview,
         ...current.filter((review) => review.user_id !== user.id),
       ]);
-      setReviewNotice("Your review is published.");
+      setReviewNotice(
+        alreadyHadReview ? "Your review is updated." : "Your review is published."
+      );
     }
 
     setReviewSaving(false);
@@ -307,7 +348,7 @@ function ProductDetailsContent() {
           <p className="mt-10 text-sm text-stone-600">Loading product...</p>
         ) : error ? (
           <p className="mt-8 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-            Could not load this product: {error}
+            {error}
           </p>
         ) : !product ? (
           <section className="mt-10 rounded-2xl bg-white p-8">
@@ -366,7 +407,7 @@ function ProductDetailsContent() {
                 {product.name}
               </h1>
               <p className="mt-5 text-lg">
-                GHS {Number(product.price).toFixed(2)}
+                {formatPriceGhs(Number(product.price))}
               </p>
               <a
                 href="#reviews"
@@ -440,7 +481,7 @@ function ProductDetailsContent() {
                   disabled={!isClothingSize(selectedSize)}
                   className="w-full rounded-full bg-[#343d30] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#252c22] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Add to bag — GHS {Number(product.price).toFixed(2)}
+                  Add to bag — {formatPriceGhs(Number(product.price))}
                 </button>
 
                 <button
@@ -489,7 +530,7 @@ function ProductDetailsContent() {
                   {product.name}
                 </p>
                 <p className="text-xs text-stone-600">
-                  GHS {Number(product.price).toFixed(2)}
+                  {formatPriceGhs(Number(product.price))}
                   {isClothingSize(selectedSize)
                     ? ` · Size ${selectedSize}`
                     : " · Select size"}
@@ -543,7 +584,7 @@ function ProductDetailsContent() {
                   <p className="text-sm text-stone-600">Loading reviews...</p>
                 ) : reviewError && reviews.length === 0 ? (
                   <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
-                    Could not load reviews: {reviewError}
+                    {reviewError}
                   </p>
                 ) : reviews.length === 0 ? (
                   <p className="rounded-2xl bg-white p-6 text-sm text-stone-600">
@@ -557,22 +598,14 @@ function ProductDetailsContent() {
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="font-medium">{review.display_name}</h3>
-                        <span
-                          className="text-amber-600"
-                          aria-label={`${review.rating} out of 5 stars`}
-                        >
-                          {"★".repeat(review.rating)}
-                          <span className="text-stone-300">
-                            {"★".repeat(5 - review.rating)}
-                          </span>
-                        </span>
+                        <StarRating rating={review.rating} />
                       </div>
                       <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#625b50]">
                         {review.comment}
                       </p>
                       <p className="mt-3 text-xs text-stone-500">
                         {new Date(review.updated_at).toLocaleDateString()}
-                        {review.updated_at !== review.created_at
+                        {reviewWasEdited(review.created_at, review.updated_at)
                           ? " · Edited"
                           : ""}
                       </p>
@@ -589,7 +622,11 @@ function ProductDetailsContent() {
                 </h3>
 
                 {reviewUserId && canReviewProduct ? (
-                  <form onSubmit={submitReview} className="mt-5 space-y-4">
+                  <form
+                    onSubmit={submitReview}
+                    className="mt-5 space-y-4"
+                    noValidate
+                  >
                     <fieldset>
                       <legend className="text-sm">Your rating</legend>
                       <div className="mt-2 flex gap-2">
@@ -618,7 +655,6 @@ function ProductDetailsContent() {
                         onChange={(event) =>
                           setReviewComment(event.target.value)
                         }
-                        required
                         maxLength={1000}
                         rows={5}
                         className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3"
@@ -644,7 +680,13 @@ function ProductDetailsContent() {
                       disabled={reviewSaving}
                       className="w-full rounded-full bg-[#343d30] px-5 py-3 text-sm text-white disabled:opacity-60"
                     >
-                      {reviewSaving ? "Publishing..." : "Publish review"}
+                      {reviewSaving
+                        ? reviews.some((review) => review.user_id === reviewUserId)
+                          ? "Updating..."
+                          : "Publishing..."
+                        : reviews.some((review) => review.user_id === reviewUserId)
+                          ? "Update review"
+                          : "Publish review"}
                     </button>
                     <p className="text-xs text-stone-500">
                       Reviews are published immediately. You can edit your
@@ -675,6 +717,7 @@ function ProductDetailsContent() {
           </section>
         )}
       </div>
+      {!loading && product && <RecentlyViewed />}
       </main>
       <StorefrontFooter />
     </>

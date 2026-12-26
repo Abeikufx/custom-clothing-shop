@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import {
@@ -13,6 +13,32 @@ import {
   useShoppingBag,
   type BagItem,
 } from "@/lib/shopping-bag";
+
+function readSavedRaw() {
+  try {
+    return window.localStorage.getItem("mars-saved-for-later") ?? "[]";
+  } catch {
+    return "[]";
+  }
+}
+
+function subscribeSaved(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener("mars-saved-for-later-change", onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener("mars-saved-for-later-change", onStoreChange);
+  };
+}
+
+function parseSaved(raw: string): BagItem[] {
+  try {
+    const stored = JSON.parse(raw);
+    return Array.isArray(stored) ? stored : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function BagPage() {
   const { items: bagItems, loaded } = useShoppingBag();
@@ -50,22 +76,20 @@ export default function BagPage() {
     );
   }
 
-  const [saved, setSaved] = useState<BagItem[]>([]);
-
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(window.localStorage.getItem("mars-saved-for-later") ?? "[]");
-      if (Array.isArray(stored)) setSaved(stored);
-    } catch {}
-  }, []);
+  const savedRaw = useSyncExternalStore(
+    subscribeSaved,
+    readSavedRaw,
+    () => "[]"
+  );
+  const saved = useMemo(() => parseSaved(savedRaw), [savedRaw]);
 
   function storeSaved(next: BagItem[]) {
     try {
       window.localStorage.setItem("mars-saved-for-later", JSON.stringify(next));
+      window.dispatchEvent(new Event("mars-saved-for-later-change"));
     } catch {
       return false;
     }
-    setSaved(next);
     return true;
   }
 
@@ -221,7 +245,7 @@ export default function BagPage() {
               <h2 className="font-serif text-2xl">Order summary</h2>
               <div className="mt-6 flex justify-between border-t border-white/20 pt-5">
                 <span>Subtotal</span>
-                <strong>GHS {subtotal.toFixed(2)}</strong>
+                <strong>{formatPriceGhs(subtotal)}</strong>
               </div>
               <p className="mt-3 text-xs text-white/65">
                 Delivery and payment charges will be shown at checkout.

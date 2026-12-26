@@ -218,13 +218,16 @@ export default function ProductCollection({
           <p className="mt-8 text-sm text-stone-600">Loading collection...</p>
         ) : products.length === 0 ? (
           <div className="mt-8 rounded-2xl bg-white p-6 text-sm text-stone-600">
-            <p>No products are listed in this collection yet.</p>
-            {category && (
-              <p className="mt-2">
-                Admins can add them under Products using the category{" "}
-                <strong>{category}</strong>.
-              </p>
-            )}
+            <p>No pieces are listed in this collection yet.</p>
+            <p className="mt-2">
+              Check back soon, or browse the full collection in the meantime.
+            </p>
+            <Link
+              href="/collection"
+              className="mt-4 inline-block rounded-full bg-[#343d30] px-5 py-2.5 text-sm text-white"
+            >
+              Browse collection
+            </Link>
           </div>
         ) : filteredProducts.length === 0 ? (
           <p className="mt-8 rounded-2xl bg-white p-6 text-sm text-stone-600">

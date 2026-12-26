@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, Suspense } from "react";
+import { StorefrontHeader } from "@/app/components/storefront-header";
+import { StorefrontFooter } from "@/app/components/storefront-footer";
 
 function PaymentVerifyContent() {
   const searchParams = useSearchParams();
@@ -60,6 +62,8 @@ function PaymentVerifyContent() {
   }, [reference]);
 
   return (
+    <>
+      <StorefrontHeader showSearch={false} />
     <main className="min-h-screen bg-[#f7f3eb] px-6 py-12 text-[#29251f]">
       <section className="mx-auto max-w-xl rounded-3xl bg-white p-8 text-center sm:p-12">
         <p className="text-xs uppercase tracking-[0.2em] text-[#806d53]">
@@ -111,6 +115,8 @@ function PaymentVerifyContent() {
         </div>
       </section>
     </main>
+      <StorefrontFooter />
+    </>
   );
 }
 
@@ -118,9 +124,13 @@ export default function PaymentVerifyPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
-          Loading payment status...
-        </main>
+        <>
+          <StorefrontHeader showSearch={false} />
+          <main className="min-h-screen bg-[#f7f3eb] p-8 text-[#29251f]">
+            Loading payment status...
+          </main>
+          <StorefrontFooter />
+        </>
       }
     >
       <PaymentVerifyContent />
