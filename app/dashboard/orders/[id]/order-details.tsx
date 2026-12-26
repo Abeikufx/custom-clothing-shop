@@ -9,6 +9,7 @@ import { formatPriceGhs } from "@/lib/format-price";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { InvoicePrint } from "@/app/components/invoice-print";
+import { Wave3OrderExtras } from "./wave3-order-extras";
 
 type Item = { product_id: string | null; product_name: string; unit_price: number; quantity: number; size?: string | null };
 type Order = {
@@ -20,6 +21,7 @@ type Order = {
   rider_name?: string | null; rider_phone?: string | null; rider_eta_start?: string | null; rider_eta_end?: string | null;
   fulfilment_method?: string | null; split_shipment?: boolean | null;
   delivery_slot_date?: string | null; delivery_slot_window?: string | null;
+  delivery_proof_url?: string | null;
 };
 
 const STEPS = ["pending", "processing", "ready", "shipped", "delivered"];
@@ -172,6 +174,12 @@ export function OrderDetails() {
           <p className="mt-2 whitespace-pre-line">{order.delivery_notes}</p>
         </section>
 
+        <Wave3OrderExtras
+          orderId={order.id}
+          status={order.status}
+          items={order.order_items}
+          proofUrl={order.delivery_proof_url}
+        />
         <InvoicePrint
           orderId={order.id}
           createdAt={order.created_at}

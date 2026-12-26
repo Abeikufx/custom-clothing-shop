@@ -1,5 +1,5 @@
-const CACHE = "mars-co-v2";
-const PRECACHE = ["/", "/collection", "/logo.jpeg", "/icon-192.png"];
+const CACHE = "mars-co-v3";
+const PRECACHE = ["/", "/collection", "/offline", "/logo.jpeg", "/icon-192.png", "/bag"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));
@@ -24,6 +24,8 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE).then((cache) => cache.put(event.request, copy));
         return response;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/")))
+      .catch(() =>
+        caches.match(event.request).then((cached) => cached || caches.match("/offline") || caches.match("/"))
+      )
   );
 });

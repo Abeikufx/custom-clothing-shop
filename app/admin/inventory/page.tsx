@@ -12,8 +12,20 @@ type Product = {
   is_active: boolean;
 };
 
+type Blank = {
+  id: string;
+  garment_type: string;
+  gsm: number;
+  colour: string;
+  size: string;
+  supplier: string;
+  quantity: number;
+  reorder_point: number;
+};
+
 export default function InventoryPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [blanks, setBlanks] = useState<Blank[]>([]);
   const [threshold, setThreshold] = useState(5);
   const [message, setMessage] = useState("");
 
@@ -31,6 +43,8 @@ export default function InventoryPage() {
       return;
     }
     setProducts((data ?? []) as Product[]);
+    const blankRows = await supabase.from("blank_garment_stock").select("*").order("garment_type");
+    if (!blankRows.error) setBlanks((blankRows.data ?? []) as Blank[]);
   }
 
   useEffect(() => {
@@ -51,6 +65,9 @@ export default function InventoryPage() {
         return;
       }
       setProducts((data ?? []) as Product[]);
+      const blankRows = await supabase.from("blank_garment_stock").select("*").order("garment_type");
+      if (!active) return;
+      if (!blankRows.error) setBlanks((blankRows.data ?? []) as Blank[]);
     }
     void loadInventory();
     return () => {
@@ -95,6 +112,26 @@ export default function InventoryPage() {
     <main className="sea-page min-h-screen px-4 py-8 text-[#06243d] sm:px-6">
       <div className="mx-auto max-w-5xl">
         <h1 className="font-serif text-4xl">Inventory</h1>
+        <section className="mt-6 rounded-2xl bg-white p-4">
+          <h2 className="font-serif text-2xl">Blank garment stock</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {blanks.map((blank) => (
+              <li key={blank.id} className={blank.quantity <= blank.reorder_point ? "text-red-700" : ""}>
+                {blank.garment_type} · {blank.gsm} GSM · {blank.colour} · {blank.size} · {blank.supplier} · {blank.quantity} left
+                {blank.quantity <= blank.reorder_point ? " · reorder" : ""}
+                <input
+                  type="number"
+                  defaultValue={blank.quantity}
+                  onBlur={(event) => {
+                    void supabase.from("blank_garment_stock").update({ quantity: Number(event.target.value), updated_at: new Date().toISOString() }).eq("id", blank.id).then(() => load());
+                  }}
+                  className="ml-2 w-20 rounded-lg border px-2 py-1"
+                />
+              </li>
+            ))}
+            {blanks.length === 0 && <li>Blank stock appears after the Wave 3 migration.</li>}
+          </ul>
+        </section>
         <div className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl bg-[#e8f4fc] p-4">
           <label className="text-sm">Low-stock threshold
             <input type="number" min={0} value={threshold} onChange={(event) => setThreshold(Number(event.target.value))} className="mt-1 block rounded-xl border px-3 py-2" />

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { CurrencySwitcher } from "@/app/components/currency-switcher";
 import { DataSaverToggle } from "@/app/components/data-saver-toggle";
+import { GreetingToggle } from "@/app/components/greeting-toggle";
+import { ThemeToggle } from "@/app/components/theme-toggle";
 
 interface StorefrontFooterProps {
   brandName?: string;
@@ -50,6 +52,7 @@ export function StorefrontFooter({
               <li><Link href="/custom-studio" className="hover:text-[#b7e7f2] hover:underline">Custom Studio</Link></li>
               <li><Link href="/bundles" className="hover:text-[#b7e7f2] hover:underline">Bundles</Link></li>
               <li><Link href="/drops" className="hover:text-[#b7e7f2] hover:underline">Drops</Link></li>
+              <li><Link href="/merch-box" className="hover:text-[#b7e7f2] hover:underline">Merch Box</Link></li>
               <li><Link href="/gift-cards" className="hover:text-[#b7e7f2] hover:underline">Gift Cards</Link></li>
             </ul>
           </div>
@@ -66,6 +69,8 @@ export function StorefrontFooter({
               <li><Link href="/quality-promise" className="hover:text-[#b7e7f2] hover:underline">Quality Promise</Link></li>
               <li><Link href="/returns" className="hover:text-[#b7e7f2] hover:underline">Returns portal</Link></li>
               <li><Link href="/community" className="hover:text-[#b7e7f2] hover:underline">Community</Link></li>
+              <li><Link href="/ambassadors" className="hover:text-[#b7e7f2] hover:underline">Campus reps</Link></li>
+              <li><Link href="/creator" className="hover:text-[#b7e7f2] hover:underline">Creator portal</Link></li>
               <li><Link href="/style-assistant" className="hover:text-[#b7e7f2] hover:underline">Style Assistant</Link></li>
               <li><Link href="/rewards" className="hover:text-[#b7e7f2] hover:underline">Rewards</Link></li>
             </ul>
@@ -75,6 +80,8 @@ export function StorefrontFooter({
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row">
           <p>© {year} {brandName} All rights reserved.</p>
           <div className="flex max-w-full flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <GreetingToggle inverted />
+            <ThemeToggle inverted />
             <CurrencySwitcher />
             <DataSaverToggle inverted />
             <Link href="/lookbook" className="hover:text-white">Lookbook</Link>

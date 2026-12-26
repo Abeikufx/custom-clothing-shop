@@ -11,6 +11,7 @@ import { ReorderButton } from "./reorder-button";
 import { AddressBook } from "./address-book";
 import { StudioProofs } from "./studio-proofs";
 import { MeasurementProfiles } from "@/app/components/measurement-profiles";
+import { Wave3DashboardPanels } from "./wave3-panels";
 import { formatPriceGhs } from "@/lib/format-price";
 import { parseSavedForLater, readSavedForLaterRaw, subscribeSavedForLater } from "@/lib/saved-for-later";
 
@@ -141,6 +142,7 @@ export default function CustomerDashboard() {
         </div>
 
         {message && <p role="status" className="mt-4 rounded-xl bg-white p-3 text-sm">{message}</p>}
+        {user && (tab === "profile" || tab === "rewards") && <Wave3DashboardPanels userId={user.id} />}
 
         {tab === "orders" && (
           <section className="mt-6 space-y-4">

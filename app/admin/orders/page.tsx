@@ -30,6 +30,8 @@ type Order = {
   city: string | null;
   region: string | null;
   delivery_notes: string | null;
+  user_id?: string | null;
+  delivery_proof_url?: string | null;
   order_items: OrderItem[];
 };
 
@@ -102,7 +104,7 @@ export default function AdminOrdersPage() {
       const { data, error: ordersError } = await supabase
         .from("orders")
         .select(
-          "id, status, payment_status, payment_reference, payment_method, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity, size)"
+          "id, status, payment_status, payment_reference, payment_method, total, created_at, customer_name, phone, address, city, region, delivery_notes, user_id, delivery_proof_url, order_items(product_name, unit_price, quantity, size)"
         )
         .order("created_at", { ascending: false });
 
@@ -113,6 +115,15 @@ export default function AdminOrdersPage() {
           .from("orders")
           .select(
             "id, status, payment_status, payment_reference, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity, size)"
+          )
+          .order("created_at", { ascending: false });
+        if (fallback.error) setError(fallback.error.message);
+        else setOrders((fallback.data ?? []) as Order[]);
+      } else if (ordersError && /delivery_proof_url|user_id/i.test(ordersError.message)) {
+        const fallback = await supabase
+          .from("orders")
+          .select(
+            "id, status, payment_status, payment_reference, payment_method, total, created_at, customer_name, phone, address, city, region, delivery_notes, order_items(product_name, unit_price, quantity, size)"
           )
           .order("created_at", { ascending: false });
         if (fallback.error) setError(fallback.error.message);
@@ -198,6 +209,41 @@ export default function AdminOrdersPage() {
       "_blank",
       "noopener"
     );
+  }
+
+  async function queueSms(order: Order, milestone: string) {
+    const message = shippingMessage({
+      customerName: order.customer_name,
+      orderId: order.id,
+      milestone,
+    });
+    await supabase.from("sms_notification_queue").insert({
+      order_id: order.id,
+      phone: order.phone || "",
+      message,
+      status: "queued",
+    });
+    await logAdminAction("sms_fallback", "orders", order.id, { milestone });
+    setNotice("SMS fallback queued.");
+  }
+
+  async function saveProof(order: Order, url: string) {
+    const { error } = await supabase.from("orders").update({ delivery_proof_url: url }).eq("id", order.id);
+    setNotice(error ? "Could not save delivery proof." : "Delivery proof saved.");
+  }
+
+  async function issueCredit(order: Order) {
+    if (!order.user_id) {
+      setError("Store credit needs a signed-in customer.");
+      return;
+    }
+    const { error } = await supabase.rpc("issue_store_credit", {
+      p_user_id: order.user_id,
+      p_amount: Number(order.total),
+      p_reason: "Instant store credit refund",
+      p_order_id: order.id,
+    });
+    setNotice(error ? error.message : "Store credit issued.");
   }
 
   async function approveBankTransfer(orderId: string) {
@@ -396,7 +442,28 @@ export default function AdminOrdersPage() {
                           WhatsApp {milestone.label}
                         </button>
                       ))}
+                      {SHIPPING_MILESTONES.map((milestone) => (
+                        <button
+                          key={`sms-${milestone.id}`}
+                          type="button"
+                          onClick={() => void queueSms(order, milestone.id)}
+                          className="rounded-full border px-3 py-1 text-xs"
+                        >
+                          SMS {milestone.label}
+                        </button>
+                      ))}
                     </div>
+                    <label className="mt-3 block text-xs">
+                      Delivery proof photo URL
+                      <input
+                        defaultValue={order.delivery_proof_url ?? ""}
+                        onBlur={(event) => void saveProof(order, event.target.value.trim())}
+                        className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
+                      />
+                    </label>
+                    <button type="button" onClick={() => void issueCredit(order)} className="mt-3 rounded-full bg-[#0f6a4d] px-4 py-2 text-xs text-white">
+                      Issue instant store credit
+                    </button>
                   </div>
 
                   <div className="rounded-xl border border-black/10 p-4">

@@ -9,6 +9,8 @@ import { LiveSearch } from "@/app/components/live-search";
 import { ExploreMenu } from "@/app/components/explore-menu";
 import { CurrencySwitcher } from "@/app/components/currency-switcher";
 import { DataSaverToggle } from "@/app/components/data-saver-toggle";
+import { GreetingToggle } from "@/app/components/greeting-toggle";
+import { ThemeToggle } from "@/app/components/theme-toggle";
 
 const NAV_LINKS = [
   { label: "Collection", href: "/collection" },
@@ -68,6 +70,12 @@ export function StorefrontHeader({
             showSearch && variant === "default" ? "md:ml-2" : "ml-auto"
           }`}
         >
+          <span className="hidden lg:inline-flex">
+            <GreetingToggle inverted />
+          </span>
+          <span className="hidden sm:inline-flex">
+            <ThemeToggle inverted />
+          </span>
           <span className="hidden sm:inline-flex">
             <DataSaverToggle inverted />
           </span>

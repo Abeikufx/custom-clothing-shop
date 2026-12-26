@@ -223,6 +223,65 @@ img {
   }
 }
 
+html[data-theme="deep"] {
+  --background: #041526;
+  --foreground: #e8f4fc;
+  --sea-ink: #e8f4fc;
+  --sea-muted: #b9daf0;
+}
+
+html[data-theme="deep"] body {
+  background:
+    radial-gradient(1100px 560px at 6% -10%, rgba(26, 115, 199, 0.28), transparent 58%),
+    linear-gradient(180deg, #041526 0%, #072a4a 48%, #041526 100%);
+  color: #e8f4fc;
+}
+
+html[data-theme="deep"] .sea-page {
+  color: #e8f4fc;
+  background: linear-gradient(180deg, rgba(4, 21, 38, 0.92), rgba(7, 42, 74, 0.88));
+}
+
+html[data-theme="deep"] .bg-white,
+html[data-theme="deep"] .bg-\[\#e8f4fc\],
+html[data-theme="deep"] .bg-\[\#eef6f9\],
+html[data-theme="deep"] .bg-\[\#f7fbfd\],
+html[data-theme="deep"] .bg-\[\#d7eef4\],
+html[data-theme="deep"] .bg-\[\#e5f6f2\] {
+  background-color: #0b3d66 !important;
+  color: #e8f4fc;
+}
+
+html[data-theme="deep"] .text-\[\#0c2430\],
+html[data-theme="deep"] .text-\[\#06243d\],
+html[data-theme="deep"] .text-\[\#062033\],
+html[data-theme="deep"] .text-neutral-950,
+html[data-theme="deep"] .text-neutral-900,
+html[data-theme="deep"] .text-stone-600,
+html[data-theme="deep"] .text-stone-500,
+html[data-theme="deep"] .text-\[\#2f5270\],
+html[data-theme="deep"] .text-\[\#4d6a78\],
+html[data-theme="deep"] .text-\[\#3a5d78\],
+html[data-theme="deep"] .text-\[\#0d6e8a\],
+html[data-theme="deep"] .text-\[\#0d5ea8\],
+html[data-theme="deep"] .text-\[\#072a4a\],
+html[data-theme="deep"] .text-\[\#0f6b5c\],
+html[data-theme="deep"] .text-\[\#0a3a52\],
+html[data-theme="deep"] .text-neutral-700,
+html[data-theme="deep"] .text-neutral-500 {
+  color: #e8f4fc !important;
+}
+
+html[data-theme="deep"] .sea-eyebrow {
+  color: #7ec4f0;
+}
+
+html[data-theme="deep"] input,
+html[data-theme="deep"] select,
+html[data-theme="deep"] textarea {
+  color: #06243d;
+}
+
 html[data-data-saver="on"] img,
 html[data-data-saver="on"] video {
   filter: saturate(0.92);

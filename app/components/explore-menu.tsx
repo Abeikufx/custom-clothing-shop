@@ -9,6 +9,8 @@ const LINKS = [
   { href: "/lookbook", label: "Lookbook" },
   { href: "/bundles", label: "Bundles" },
   { href: "/drops", label: "Drops" },
+  { href: "/merch-box", label: "Merch Box" },
+  { href: "/ambassadors", label: "Campus reps" },
   { href: "/style-assistant", label: "Style Assistant" },
   { href: "/community", label: "Community" },
   { href: "/rewards", label: "Rewards" },

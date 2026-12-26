@@ -53,6 +53,10 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("paystack");
   const [giftCode, setGiftCode] = useState("");
   const [giftBalance, setGiftBalance] = useState(0);
+  const [storeCredit, setStoreCredit] = useState(0);
+  const [useStoreCredit, setUseStoreCredit] = useState(false);
+  const [smsOptIn, setSmsOptIn] = useState(false);
+  const [holidayLead, setHolidayLead] = useState(0);
   const [giftMessage, setGiftMessage] = useState("");
   const [whatsappOptIn, setWhatsappOptIn] = useState(false);
   const [cartOptIn, setCartOptIn] = useState(false);
@@ -77,9 +81,20 @@ export default function CheckoutPage() {
         console.error("Could not confirm checkout sign-in:", authError);
       }
 
+      void supabase.rpc("public_storefront_flags").then(({ data }) => {
+        if (!cancelled && data && typeof data === "object") {
+          setHolidayLead(Number((data as { holiday_lead_days?: number; holiday_mode?: boolean }).holiday_mode ? (data as { holiday_lead_days?: number }).holiday_lead_days || 0 : 0));
+        }
+      });
       if (user) {
         setSignedIn(true);
         setMode("account");
+        void supabase.from("profiles").select("store_credit_balance, sms_opt_in").eq("id", user.id).maybeSingle().then(({ data }) => {
+          if (!cancelled) {
+            setStoreCredit(Number(data?.store_credit_balance ?? 0));
+            setSmsOptIn(Boolean(data?.sms_opt_in));
+          }
+        });
         const storageKey = `mars-co-checkout-order:${user.id}`;
         setCheckoutStorageKey(storageKey);
         restoreSavedOrder(storageKey);
@@ -132,7 +147,8 @@ export default function CheckoutPage() {
   const zone = getDeliveryZone(zoneId);
   const deliveryFee = zone.fee;
   const bundleOff = discount > 0 ? 0 : bundleDiscountAmount(items);
-  const grandTotal = Math.max(0, estimatedTotal - discount - bundleOff - giftBalance + deliveryFee);
+  const creditApplied = useStoreCredit ? Math.min(storeCredit, Math.max(0, estimatedTotal - discount - bundleOff - giftBalance + deliveryFee)) : 0;
+  const grandTotal = Math.max(0, estimatedTotal - discount - bundleOff - giftBalance - creditApplied + deliveryFee);
 
   async function applyCode() {
     const code = discountInput.trim().toUpperCase();
@@ -345,7 +361,13 @@ export default function CheckoutPage() {
         p_utm_campaign: attribution.utm_campaign ?? null,
         p_referral_code: attribution.ref ?? null,
       });
-      void supabase.rpc("flag_order_risk", { p_order_id: orderId });
+      if (useStoreCredit && creditApplied > 0) {
+        await supabase.rpc("redeem_store_credit", { p_order_id: orderId, p_amount: creditApplied });
+      }
+      if (smsOptIn) {
+        await supabase.from("orders").update({ sms_fallback: true }).eq("id", orderId);
+      }
+      void supabase.rpc("record_ab_conversion", { p_slug: "homepage-hero-cta", p_session_id: window.localStorage.getItem("mars-session-id") || "guest-session" });
 
       if (!discountCode && bagQualifiesForBundle(items)) {
         const bundle = await supabase.rpc("apply_bundle_discount", {
@@ -476,7 +498,7 @@ export default function CheckoutPage() {
                       ))}
                     </select>
                   </label>
-                  <p className="text-xs text-[#4d6a78]">Estimated arrival window: {zone.window}.</p>
+                  <p className="text-xs text-[#4d6a78]">Estimated arrival window: {zone.window}{holidayLead > 0 ? ` · holiday processing +${holidayLead} days` : ""}.</p>
                   {zoneId === "pickup" && (
                     <p className="rounded-2xl bg-[#e8f4fc] p-3 text-sm">
                       {PICKUP_DETAILS.address}. Hours: {PICKUP_DETAILS.hours}. Use the studio address below so we can hold your order.
@@ -558,6 +580,10 @@ export default function CheckoutPage() {
                         saveConsent({ ...readConsent(), abandonedCart: event.target.checked });
                       }} />
                       Remind me if I leave items in my bag
+                    </label>
+                    <label className="mt-2 flex items-center gap-2 text-sm">
+                      <input type="checkbox" checked={smsOptIn} onChange={(event) => setSmsOptIn(event.target.checked)} />
+                      SMS fallback if WhatsApp updates cannot be delivered
                     </label>
                   </fieldset>
 
@@ -659,6 +685,12 @@ export default function CheckoutPage() {
                     }} className="rounded-full bg-[#1aa6c9] px-4 py-2 text-sm">Apply</button>
                   </div>
                   {giftMessage && <p className="mt-2 text-xs">{giftMessage}</p>}
+                  {storeCredit > 0 && (
+                    <label className="mt-3 flex items-center gap-2 text-xs">
+                      <input type="checkbox" checked={useStoreCredit} onChange={(event) => setUseStoreCredit(event.target.checked)} />
+                      Use store credit ({formatPriceGhs(storeCredit)})
+                    </label>
+                  )}
                 </div>
               )}
               <div className="mt-4 space-y-2 border-t border-white/20 pt-5 text-sm">
@@ -666,6 +698,7 @@ export default function CheckoutPage() {
                 {discount > 0 && <div className="flex justify-between"><span>Discount</span><span>- {formatPriceGhs(discount)}</span></div>}
                 {bundleOff > 0 && <div className="flex justify-between"><span>Bundle 10%</span><span>- {formatPriceGhs(bundleOff)}</span></div>}
                 {giftBalance > 0 && <div className="flex justify-between"><span>Gift card</span><span>- {formatPriceGhs(giftBalance)}</span></div>}
+                {creditApplied > 0 && <div className="flex justify-between"><span>Store credit</span><span>- {formatPriceGhs(creditApplied)}</span></div>}
                 <div className="flex justify-between"><span>Delivery · {zone.label}</span><span>{deliveryFee === 0 ? "Free Delivery — GHS 0" : formatPriceGhs(deliveryFee)}</span></div>
                 <div className="flex justify-between text-base"><span>Total</span><strong>{formatPriceGhs(grandTotal)}</strong></div>
                 <p className="pt-2 text-xs text-white/70">Display currencies are approximate. Paystack settles every payment in GHS.</p>

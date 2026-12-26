@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { formatPriceGhs } from "@/lib/format-price";
+import { downloadCsv, toCsv } from "@/lib/csv";
 
 type Order = {
   id: string;
@@ -21,6 +22,9 @@ export default function AnalyticsPage() {
   const [funnel, setFunnel] = useState({ product_view: 0, add_to_cart: 0, checkout_start: 0, order_paid: 0 });
   const [campaigns, setCampaigns] = useState<Array<[string, number]>>([]);
   const [cogs, setCogs] = useState({ blank: 40, print: 18, packaging: 6, price: 120 });
+  const [ab, setAb] = useState({ a: 0, b: 0, aConv: 0, bConv: 0 });
+  const [clv, setClv] = useState<{ by_tier?: Array<{ tier: string; customers: number; revenue: number }>; by_source?: Array<{ source: string; customers: number; revenue: number }> }>({});
+  const [quarter, setQuarter] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -48,6 +52,20 @@ export default function AnalyticsPage() {
         campaignTotals.set(key, (campaignTotals.get(key) ?? 0) + Number(order.total));
       }
       setCampaigns([...campaignTotals.entries()].sort((a, b) => b[1] - a[1]));
+      const assignments = await supabase.from("ab_assignments").select("variant, converted");
+      const abCounts = { a: 0, b: 0, aConv: 0, bConv: 0 };
+      for (const row of assignments.data ?? []) {
+        if (row.variant === "B") {
+          abCounts.b += 1;
+          if (row.converted) abCounts.bConv += 1;
+        } else {
+          abCounts.a += 1;
+          if (row.converted) abCounts.aConv += 1;
+        }
+      }
+      setAb(abCounts);
+      const clvResult = await supabase.rpc("clv_breakdown");
+      if (clvResult.data && typeof clvResult.data === "object") setClv(clvResult.data as typeof clv);
     }
     void load();
     return () => {
@@ -160,6 +178,47 @@ export default function AnalyticsPage() {
             <p className="mt-3 text-sm">COGS {formatPriceGhs(cogsTotal)} · Margin {margin}%</p>
           </section>
         </div>
+        <section className="mt-6 rounded-2xl bg-white p-5">
+          <h2 className="font-serif text-2xl">Hero CTA experiment</h2>
+          <p className="mt-2 text-sm">Variant A: {ab.a} visitors · {ab.a ? Math.round((ab.aConv / ab.a) * 100) : 0}% conversion</p>
+          <p className="text-sm">Variant B: {ab.b} visitors · {ab.b ? Math.round((ab.bConv / ab.b) * 100) : 0}% conversion</p>
+        </section>
+        <section className="mt-6 rounded-2xl bg-[#e8f4fc] p-5">
+          <h2 className="font-serif text-2xl">Customer lifetime value</h2>
+          <ul className="mt-3 space-y-1 text-sm">
+            {(clv.by_tier ?? []).map((row) => <li key={row.tier}>{row.tier}: {row.customers} customers · {formatPriceGhs(Number(row.revenue))}</li>)}
+            {(clv.by_source ?? []).map((row) => <li key={row.source}>{row.source}: {row.customers} customers · {formatPriceGhs(Number(row.revenue))}</li>)}
+          </ul>
+        </section>
+        <section className="mt-6 rounded-2xl bg-white p-5">
+          <h2 className="font-serif text-2xl">Quarterly executive report</h2>
+          <button
+            type="button"
+            className="mt-3 rounded-full bg-[#0d5ea8] px-4 py-2 text-sm text-white"
+            onClick={() => {
+              const now = new Date();
+              const q = Math.floor(now.getMonth() / 3) + 1;
+              void supabase.rpc("quarterly_store_report", { p_year: now.getFullYear(), p_quarter: q }).then(({ data }) => {
+                setQuarter((data as Record<string, unknown>) ?? null);
+              });
+            }}
+          >
+            Load this quarter
+          </button>
+          {quarter && (
+            <div className="mt-3 text-sm">
+              {Object.entries(quarter).map(([key, value]) => <p key={key}>{key}: {String(value)}</p>)}
+              <button
+                type="button"
+                className="mt-3 underline"
+                onClick={() => downloadCsv("mars-quarterly-report.csv", toCsv([quarter as Record<string, string | number>]))}
+              >
+                Export CSV
+              </button>
+              <button type="button" className="ml-3 underline" onClick={() => window.print()}>Print</button>
+            </div>
+          )}
+        </section>
       </div>
     </main>
   );

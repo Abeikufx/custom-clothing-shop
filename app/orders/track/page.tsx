@@ -28,6 +28,7 @@ function TrackContent() {
     split_shipment?: boolean | null;
     shipments?: Array<{ kind: string; status: string; tracking_note: string }>;
     fulfilment_method?: string | null;
+    delivery_proof_url?: string | null;
   } | null>(null);
   const [message, setMessage] = useState("");
 
@@ -54,6 +55,7 @@ function TrackContent() {
       split_shipment?: boolean | null;
       shipments?: Array<{ kind: string; status: string; tracking_note: string }>;
       fulfilment_method?: string | null;
+      delivery_proof_url?: string | null;
     });
   }
 
@@ -89,6 +91,9 @@ function TrackContent() {
                 <p className="mt-2 text-sm">Rider {result.rider_name}{result.rider_phone ? ` · ${result.rider_phone}` : ""}</p>
               )}
               {result.fulfilment_method === "pickup" && <p className="mt-2 text-sm">Studio self-pickup</p>}
+              {result.status === "delivered" && result.delivery_proof_url && (
+                <img src={result.delivery_proof_url} alt="Delivery proof" className="mt-3 max-h-56 rounded-2xl object-cover" />
+              )}
               {result.split_shipment && (
                 <ul className="mt-3 space-y-1 text-sm">
                   {(result.shipments ?? []).map((shipment) => (

@@ -122,6 +122,12 @@ export default function RewardsPage() {
           </section>
 
           <section className="rounded-3xl bg-white p-6">
+            <h2 className="font-serif text-2xl">Gift points</h2>
+            <p className="mt-2 text-sm">Send MARS Rewards points to a friend by email or handle from your dashboard.</p>
+            <a href="/dashboard" className="mt-3 inline-block underline">Open dashboard rewards</a>
+          </section>
+
+          <section className="rounded-3xl bg-white p-6">
             <h2 className="font-serif text-2xl">Referral programme</h2>
             <p className="mt-2 text-sm">Your code: <strong>{referral}</strong></p>
             <div className="mt-3 flex flex-wrap gap-2">

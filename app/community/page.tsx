@@ -87,6 +87,7 @@ export default function CommunityPage() {
         <div className="mx-auto max-w-6xl">
           <p className="text-xs uppercase tracking-[0.22em] text-[#0d5ea8]">MARS Community</p>
           <h1 className="mt-2 font-serif text-4xl">Worn on the coast</h1>
+          <p className="mt-3 text-sm"><Link href="/ambassadors" className="underline">Campus rep leaderboard</Link></p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {photos.map((photo) => (
               <article key={photo.id} className="rounded-3xl bg-[#e8f4fc] p-3">

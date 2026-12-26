@@ -14,6 +14,8 @@ import {
   type BagItem,
 } from "@/lib/shopping-bag";
 import { readConsent, saveConsent } from "@/lib/consent";
+import { useEffect } from "react";
+import { supabase } from "@/lib/supabase";
 
 function readSavedRaw() {
   try {
@@ -43,6 +45,14 @@ function parseSaved(raw: string): BagItem[] {
 
 export default function BagPage() {
   const { items: bagItems, loaded } = useShoppingBag();
+
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.search).get("saved");
+    if (!token) return;
+    void supabase.from("saved_cart_links").select("bag").eq("token", token).maybeSingle().then(({ data }) => {
+      if (Array.isArray(data?.bag) && data.bag.length) saveShoppingBag(data.bag as BagItem[]);
+    });
+  }, []);
 
   function getQuantity(item: BagItem) {
     return bagItems.filter(
