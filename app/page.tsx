@@ -1,5 +1,6 @@
 "use client";
 
+import { StorefrontFaqSection } from "./components/storefront-faq-section";
 import { AnnouncementBar } from "./components/announcement-bar";
 import { NewsletterSignupSection } from "./components/newsletter-signup-section";
 import { CategoryShowcaseSection } from "./components/category-showcase-section";
@@ -551,7 +552,8 @@ export default function Home() {
           <FeaturedCollectionsSection />
       <CategoryShowcaseSection />
           <EditorialStoriesSection />
-          <NewsletterSignupSection />
+          <StorefrontFaqSection />
+      <NewsletterSignupSection />
     </main>
   );
 }
