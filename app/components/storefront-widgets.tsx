@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { MiniCartDrawer } from "@/app/components/mini-cart-drawer";
 import { SupportWidgets } from "@/app/components/support-widgets";
 import { ConsentCentre } from "@/app/components/consent-centre";
@@ -11,10 +12,14 @@ export function StorefrontWidgets() {
   return (
     <>
       <MiniCartDrawer />
-      <SupportWidgets />
+      <Suspense fallback={null}>
+        <SupportWidgets />
+      </Suspense>
       <ConsentCentre />
       <PwaInstallBanner />
-      <SocialProofToast />
+      <Suspense fallback={null}>
+        <SocialProofToast />
+      </Suspense>
       <ExitIntentModal />
     </>
   );

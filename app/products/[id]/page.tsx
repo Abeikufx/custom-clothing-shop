@@ -409,7 +409,7 @@ function ProductDetailsContent() {
   return (
     <>
       <StorefrontHeader />
-      <main className="min-h-screen bg-[#eef6f9] pb-24 text-[#0c2430] md:pb-0">
+      <main className="min-h-screen bg-[#eef6f9] pb-44 text-[#0c2430] md:pb-0">
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
         <Link
           href="/collection"
@@ -678,7 +678,10 @@ function ProductDetailsContent() {
 
         {/* Sticky mobile purchase bar */}
         {!loading && product && (
-          <div className="fixed inset-x-0 bottom-14 z-30 border-t border-black/10 bg-[#eef6f9]/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden">
+          <div
+            data-sticky-purchase
+            className="fixed inset-x-0 bottom-0 z-30 border-t border-black/10 bg-[#eef6f9]/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
+          >
             <div className="mx-auto flex max-w-6xl items-center gap-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-neutral-950">

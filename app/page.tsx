@@ -92,7 +92,7 @@ export default function Home() {
         )}
 
         {sectionVisible(sections, "trust") && (
-        <div className="border-b border-[#0d6e8a]/10 bg-[#e5f6f2] px-4 py-2.5 text-[#0f6b5c]">
+        <div className="border-b border-[#0d6e8a]/10 bg-[#e5f6f2] px-16 py-2.5 text-[#0f6b5c] sm:px-4">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] font-semibold sm:justify-between sm:text-xs">
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
               <span>✓ Made in Ghana</span>

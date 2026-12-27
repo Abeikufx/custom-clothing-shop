@@ -70,8 +70,8 @@ export function ProductCard({
 
       <div className="flex flex-1 flex-col justify-between p-3.5">
         <div>
-          <div className="flex items-start justify-between gap-2">
-            <h2 className="line-clamp-2 font-serif text-base leading-snug text-neutral-950 sm:text-lg">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
+            <h2 className="font-serif text-base leading-snug text-neutral-950 sm:line-clamp-3 sm:text-lg">
               <Link
                 href={`/products/${product.id}`}
                 className="hover:text-[#0d6e8a]"
@@ -79,7 +79,7 @@ export function ProductCard({
                 {product.name}
               </Link>
             </h2>
-            <span className="shrink-0 pt-0.5 text-sm font-medium text-neutral-900">
+            <span className="text-sm font-medium text-neutral-900 sm:shrink-0 sm:pt-0.5">
               <DisplayPrice amount={priceValue} />
             </span>
           </div>

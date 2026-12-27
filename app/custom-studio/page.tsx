@@ -369,7 +369,19 @@ export default function CustomStudioPage() {
             </div>
             <label className="block text-sm">
               Print / text colour
-              <input type="color" value={side.printColour} onChange={(event) => updateSide({ printColour: event.target.value })} className="mt-2 h-10 w-20" />
+              <span className="mt-2 flex items-center gap-3">
+                <span className="inline-flex h-11 w-16 overflow-hidden rounded-xl border border-[#0d6e8a]/40 bg-white p-1 shadow-sm">
+                  <input
+                    type="color"
+                    value={side.printColour}
+                    onChange={(event) => updateSide({ printColour: event.target.value })}
+                    className="h-full w-full cursor-pointer appearance-none rounded-lg border border-[#0d6e8a]/35 bg-transparent p-0"
+                  />
+                </span>
+                <span className="rounded-full bg-white px-3 py-1 text-xs uppercase tracking-[0.12em] text-[#0d6e8a]">
+                  {side.printColour}
+                </span>
+              </span>
             </label>
 
             <div>

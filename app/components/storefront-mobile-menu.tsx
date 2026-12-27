@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import DashboardLink from "@/app/components/dashboard-link";
 import { LiveSearch } from "@/app/components/live-search";
+import { ThemeToggle } from "@/app/components/theme-toggle";
 
 export default function StorefrontMobileMenu({
   bagItemCount,
@@ -81,6 +82,10 @@ export default function StorefrontMobileMenu({
           >
             Bag ({bagItemCount})
           </Link>
+        </div>
+        <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#0d6e8a]/10 px-3 py-2">
+          <span className="text-xs text-[#4d6a78]">Theme</span>
+          <ThemeToggle />
         </div>
       </nav>
     </div>

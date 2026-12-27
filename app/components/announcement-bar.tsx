@@ -91,17 +91,17 @@ export function AnnouncementBar({ items = DEFAULT_ITEMS }: AnnouncementBarProps)
 
   return (
     <div className="border-b border-white/10 bg-[#0a3a52] text-[#eef6f9]">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl items-start justify-between gap-2 px-3 py-1.5 text-xs sm:items-center sm:gap-3 sm:px-6 sm:py-2 lg:px-8">
         <button
           type="button"
           onClick={() => setIndex((prev) => (prev - 1 + visibleItems.length) % visibleItems.length)}
           aria-label="Previous announcement"
-          className="rounded px-1.5 py-0.5 text-white/70 hover:bg-white/10 hover:text-white"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-white/70 hover:bg-white/10 hover:text-white sm:h-8 sm:w-8"
         >
           ‹
         </button>
 
-        <div className="min-w-0 flex-1 truncate text-center tracking-[0.06em]">
+        <div className="min-w-0 flex-1 whitespace-normal py-2 text-center leading-snug tracking-[0.06em] line-clamp-3 sm:line-clamp-1 sm:py-0">
           {current.href ? (
             <Link href={current.href} className="hover:text-[#b7e7f2] hover:underline">
               {current.label}
@@ -116,7 +116,7 @@ export function AnnouncementBar({ items = DEFAULT_ITEMS }: AnnouncementBarProps)
             type="button"
             onClick={() => setIndex((prev) => (prev + 1) % visibleItems.length)}
             aria-label="Next announcement"
-            className="rounded px-1.5 py-0.5 text-white/70 hover:bg-white/10 hover:text-white"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-white/70 hover:bg-white/10 hover:text-white sm:h-8 sm:w-8"
           >
             ›
           </button>
@@ -131,7 +131,7 @@ export function AnnouncementBar({ items = DEFAULT_ITEMS }: AnnouncementBarProps)
               }
             }}
             aria-label="Dismiss announcement"
-            className="rounded px-1.5 py-0.5 text-white/60 hover:bg-white/10 hover:text-white"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-white/60 hover:bg-white/10 hover:text-white sm:h-8 sm:w-8"
           >
             ✕
           </button>
