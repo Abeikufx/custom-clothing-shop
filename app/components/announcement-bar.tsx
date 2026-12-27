@@ -91,7 +91,7 @@ export function AnnouncementBar({ items = DEFAULT_ITEMS }: AnnouncementBarProps)
 
   return (
     <div className="border-b border-white/10 bg-[#0a3a52] text-[#eef6f9]">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl items-start justify-between gap-3 px-4 py-2 text-xs sm:items-center sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={() => setIndex((prev) => (prev - 1 + visibleItems.length) % visibleItems.length)}
@@ -101,7 +101,7 @@ export function AnnouncementBar({ items = DEFAULT_ITEMS }: AnnouncementBarProps)
           ‹
         </button>
 
-        <div className="min-w-0 flex-1 truncate text-center tracking-[0.06em]">
+        <div className="min-w-0 flex-1 whitespace-normal text-center leading-snug tracking-[0.06em] line-clamp-3 sm:line-clamp-1">
           {current.href ? (
             <Link href={current.href} className="hover:text-[#b7e7f2] hover:underline">
               {current.label}

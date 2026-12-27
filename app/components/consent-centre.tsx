@@ -45,13 +45,34 @@ export function ConsentCentre({ forceOpen = false }: { forceOpen?: boolean }) {
   }
 
   return (
-    <div className="fixed inset-x-3 bottom-20 z-40 mx-auto max-w-xl rounded-3xl bg-[#072a4a] p-4 text-sm text-white shadow-2xl sm:bottom-6">
-      <p className="font-medium">Ghana Data Protection consent</p>
-      <p className="mt-2 text-xs leading-5 text-white/80">
-        We use necessary cookies to run checkout, and optional marketing, WhatsApp, and abandoned-bag reminders only with your consent under the Ghana Data Protection Act.
-      </p>
+    <div
+      data-consent-banner
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#072a4a] px-3 py-2 text-white shadow-[0_-8px_24px_rgba(4,21,38,0.28)]"
+    >
+      <div className="mx-auto flex max-w-6xl items-center gap-2">
+        <p className="min-w-0 flex-1 text-[11px] leading-4 text-white/90 sm:text-xs">
+          <span className="sm:hidden">Cookies for checkout.</span>
+          <span className="hidden sm:inline">
+            Ghana Data Protection: necessary cookies run checkout; optional marketing stays off until you consent.
+          </span>
+        </p>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button type="button" onClick={() => persist({ newsletter: true, whatsapp: true, abandonedCart: true })} className="rounded-full bg-[#1aa6c9] px-2.5 py-1.5 text-[11px] sm:px-3 sm:text-xs">
+            <span className="sm:hidden">Accept</span>
+            <span className="hidden sm:inline">Accept all</span>
+          </button>
+          <button type="button" onClick={() => persist(EMPTY_CONSENT)} className="rounded-full border border-white/30 px-2.5 py-1.5 text-[11px] sm:px-3 sm:text-xs">
+            <span className="sm:hidden">Necessary</span>
+            <span className="hidden sm:inline">Necessary only</span>
+          </button>
+          <button type="button" onClick={() => setPrefs((value) => !value)} className="rounded-full px-2 py-1.5 text-[11px] underline sm:text-xs">
+            <span className="sm:hidden">Prefs</span>
+            <span className="hidden sm:inline">Preferences</span>
+          </button>
+        </div>
+      </div>
       {prefs && (
-        <div className="mt-3 space-y-2 text-xs">
+        <div className="mx-auto mt-2 flex max-w-6xl flex-wrap gap-x-4 gap-y-1 text-[11px] sm:text-xs">
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -78,17 +99,6 @@ export function ConsentCentre({ forceOpen = false }: { forceOpen?: boolean }) {
           </label>
         </div>
       )}
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => persist({ newsletter: true, whatsapp: true, abandonedCart: true })} className="rounded-full bg-[#1aa6c9] px-4 py-2 text-xs">
-          Accept all
-        </button>
-        <button type="button" onClick={() => persist(EMPTY_CONSENT)} className="rounded-full border border-white/30 px-4 py-2 text-xs">
-          Necessary only
-        </button>
-        <button type="button" onClick={() => setPrefs((value) => !value)} className="rounded-full px-4 py-2 text-xs underline">
-          Preferences
-        </button>
-      </div>
     </div>
   );
 }

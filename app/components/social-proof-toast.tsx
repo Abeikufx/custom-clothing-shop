@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
 const KEY = "mars-social-proof-seen";
 
 export function SocialProofToast() {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
   const [toast, setToast] = useState<{ city: string; product_name: string } | null>(null);
 
   useEffect(() => {
@@ -29,14 +32,28 @@ export function SocialProofToast() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 9000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
   if (!toast) return null;
 
   return (
-    <div className="fixed left-3 top-20 z-40 max-w-xs rounded-2xl bg-white p-3 text-sm text-[#06243d] shadow-lg md:bottom-6 md:top-auto">
-      <p>
+    <div
+      data-social-proof-toast
+      data-home-toast={onHome ? "" : undefined}
+      className={`fixed left-1/2 z-[45] flex w-[min(22rem,calc(100%-1.5rem))] -translate-x-1/2 items-start justify-between gap-3 rounded-2xl bg-white px-3 py-2.5 text-sm text-[#06243d] shadow-lg ${
+        onHome
+          ? "top-36 md:bottom-20 md:top-auto"
+          : "bottom-[4.75rem] md:bottom-20"
+      }`}
+    >
+      <p className="min-w-0 flex-1 text-xs leading-5 sm:text-sm">
         Someone in {toast.city} just ordered {toast.product_name}.
       </p>
-      <button type="button" onClick={() => setToast(null)} className="mt-2 text-xs underline">
+      <button type="button" onClick={() => setToast(null)} className="shrink-0 text-xs underline">
         Dismiss
       </button>
     </div>

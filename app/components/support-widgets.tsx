@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { usePathname } from "next/navigation";
 import { STORE_WHATSAPP, whatsappHref } from "@/lib/store-contact";
 
 function isSupportOnline(now: Date) {
@@ -19,6 +20,8 @@ function isSupportOnline(now: Date) {
 }
 
 export function SupportWidgets() {
+  const pathname = usePathname();
+  const hideOnMobileProduct = Boolean(pathname?.startsWith("/products/"));
   const [online, setOnline] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [draft, setDraft] = useState("");
@@ -36,13 +39,21 @@ export function SupportWidgets() {
         href={whatsappHref("Hello MARS & CO., I would like to place an order.")}
         target="_blank"
         rel="noreferrer"
-        className="fixed bottom-1.5 left-1.5 z-40 rounded-full bg-[#0f6b5c] px-2 py-1.5 text-[11px] font-medium text-white shadow-lg sm:bottom-5 sm:left-4 sm:px-4 sm:py-3 sm:text-sm"
+        data-support-fab
+        className={`fixed bottom-1.5 left-1.5 z-40 rounded-full bg-[#0f6b5c] px-2 py-1.5 text-[11px] font-medium text-white shadow-lg sm:bottom-5 sm:left-4 sm:px-4 sm:py-3 sm:text-sm ${
+          hideOnMobileProduct ? "hidden md:inline-flex" : ""
+        }`}
       >
         <span className="sm:hidden">WhatsApp</span>
         <span className="hidden sm:inline">WhatsApp order</span>
       </a>
 
-      <div className="fixed bottom-1.5 right-1.5 z-40 sm:bottom-5 sm:right-4">
+      <div
+        data-support-fab
+        className={`fixed bottom-1.5 right-1.5 z-40 sm:bottom-5 sm:right-4 ${
+          hideOnMobileProduct ? "hidden md:block" : ""
+        }`}
+      >
         {chatOpen && (
           <div className="mb-3 w-72 rounded-2xl border border-[#0d6e8a]/15 bg-white p-4 shadow-xl">
             <div className="flex items-center justify-between">
