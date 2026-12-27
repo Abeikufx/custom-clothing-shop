@@ -56,6 +56,9 @@ export default function Home() {
     created_at: product.created_at,
     is_published: true,
     sales_count: product.popularity ?? 0,
+    category: product.category,
+    stock_quantity: product.stock_quantity,
+    stock_by_size: product.stock_by_size,
   }));
 
   const featured = useMemo(() => {
@@ -146,6 +149,9 @@ export default function Home() {
                 image_url: product.image_url,
                 created_at: product.created_at,
                 is_published: true,
+                category: product.category,
+                stock_quantity: product.stock_quantity,
+                stock_by_size: product.stock_by_size,
               }))}
               limit={4}
               title="Trending now"
@@ -159,6 +165,9 @@ export default function Home() {
                 image_url: product.image_url,
                 created_at: product.created_at,
                 is_published: true,
+                category: product.category,
+                stock_quantity: product.stock_quantity,
+                stock_by_size: product.stock_by_size,
               }))}
               limit={4}
               title="Editor's picks"

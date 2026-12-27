@@ -25,6 +25,7 @@ import {
   searchCatalog,
   type CatalogProduct,
 } from "@/lib/catalog";
+import { unavailableSizesFor } from "@/lib/quick-add";
 import {
   extractImageSearchProfile,
   productMatchesImageSearch,
@@ -318,6 +319,7 @@ function CollectionContent() {
                     selectedSize={sizes[product.id] ?? ""}
                     onSizeChange={(next) => setSizes((prev) => ({ ...prev, [product.id]: next }))}
                     onAddToBag={() => handleQuickAdd(product)}
+                    unavailableSizes={unavailableSizesFor(product)}
                     bagCount={bagItems.filter((item) => (item.productId ?? item.name) === product.id).length}
                     justAdded={addedId === product.id}
                     onRemoveFromBag={() => {

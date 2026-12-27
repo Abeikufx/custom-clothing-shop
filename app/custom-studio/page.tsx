@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { StorefrontHeader } from "@/app/components/storefront-header";
 import { StorefrontFooter } from "@/app/components/storefront-footer";
 import { StudioPreview } from "@/app/components/studio-preview";
+import { StudioPreviewStage } from "@/app/components/studio-preview-stage";
 import { MeasurementProfiles } from "@/app/components/measurement-profiles";
 import { supabase } from "@/lib/supabase";
 import { formatPriceGhs } from "@/lib/format-price";
-import { isMissingRelationError } from "@/lib/schema-fallback";
+import { isMissingFunctionError, isMissingRelationError } from "@/lib/schema-fallback";
 import { exportStudioMockup } from "@/lib/studio-export";
 import {
   DEFAULT_DESIGN,
@@ -45,6 +46,52 @@ export default function CustomStudioPage() {
   const quote = useMemo(() => quoteDesign(design), [design]);
   const activeSides = activePlacements(design);
   const side = design.sides[design.placement];
+
+  useEffect(() => {
+    let active = true;
+    const params = new URLSearchParams(window.location.search);
+    const reorderId = params.get("reorder");
+    const shareToken = params.get("share");
+    const stored = window.sessionStorage.getItem("mars-studio-reorder");
+    void Promise.resolve().then(() => {
+      if (!active || !stored) return;
+      try {
+        const parsed = JSON.parse(stored) as { name?: string; payload?: Partial<StudioDesign> };
+        setDesign(normalizeDesign(parsed.payload));
+        if (parsed.name) setName(parsed.name);
+        setMessage("Past studio design loaded. Tweak it, then request a new quote.");
+      } catch {
+        // Ignore a corrupt local reorder snapshot.
+      }
+      window.sessionStorage.removeItem("mars-studio-reorder");
+    });
+    if (shareToken) {
+      void supabase.rpc("get_shared_design", { p_token: shareToken }).then(({ data }) => {
+        if (!active) return;
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row?.payload) return;
+        setDesign(normalizeDesign(row.payload as Partial<StudioDesign>));
+        if (row.name) setName(String(row.name));
+        setMessage("Shared design loaded. Customise it, then save or request a quote.");
+      });
+    }
+    if (reorderId) {
+      void supabase
+        .from("custom_orders")
+        .select("garment_type, design_payload")
+        .eq("id", reorderId)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (!active || !data?.design_payload) return;
+          setDesign(normalizeDesign(data.design_payload as Partial<StudioDesign>));
+          setName(`${data.garment_type || "Studio"} reorder`);
+          setMessage("Reorder loaded from your past custom order.");
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function update<K extends keyof StudioDesign>(key: K, value: StudioDesign[K]) {
     setDesign((current) => syncLegacyFields({ ...current, [key]: value }));
@@ -154,16 +201,40 @@ export default function CustomStudioPage() {
     setMessage("Quote requested. Track proof status from your dashboard.");
   }
 
+  async function shareDesign() {
+    setMessage("");
+    const payload = normalizeDesign(design);
+    const { data, error } = await supabase.rpc("create_shared_design", {
+      p_name: name,
+      p_payload: payload,
+    });
+    if (error || !data) {
+      setMessage(
+        isMissingFunctionError(error) || isMissingRelationError(error)
+          ? "Share links appear after the v3 studio migration is applied."
+          : "Could not create a shareable design link."
+      );
+      return;
+    }
+    const url = `${window.location.origin}/custom-studio/share/${data}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setMessage(`Share link copied: ${url}`);
+    } catch {
+      setMessage(`Share this design: ${url}`);
+    }
+  }
+
   return (
     <>
       <StorefrontHeader />
       <main className="min-h-screen px-4 py-8 text-[#06243d] sm:px-6">
         <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1fr_1.1fr]">
           <section>
-            <p className="text-xs uppercase tracking-[0.22em] text-[#0d5ea8]">MARS Custom Studio v2</p>
+            <p className="text-xs uppercase tracking-[0.22em] text-[#0d5ea8]">MARS Custom Studio v3</p>
             <h1 className="mt-2 font-serif text-4xl">Design every side</h1>
             <p className="mt-3 text-sm text-[#2f5270]">
-              Front, back, chest, and sleeves in one quote. Drag artwork, set fabric, and price a team run.
+              Spin a floating 3D mockup, then switch to 2D Edit for precise placement. Front, back, chest, and sleeves stay in one quote.
               Prefer the classic brief? <Link href="/custom-order" className="underline">Open custom orders</Link>.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -179,7 +250,7 @@ export default function CustomStudioPage() {
               ))}
             </div>
             <div className="mt-6">
-              <StudioPreview
+              <StudioPreviewStage
                 design={design}
                 placement={design.placement}
                 interactive
@@ -405,6 +476,7 @@ export default function CustomStudioPage() {
             <input value={name} onChange={(event) => setName(event.target.value)} className="w-full rounded-xl border px-4 py-3 text-sm" />
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={() => void saveDesign()} className="rounded-full bg-white px-5 py-2.5 text-sm">Save design</button>
+              <button type="button" onClick={() => void shareDesign()} className="rounded-full bg-white px-5 py-2.5 text-sm">Share Design Link</button>
               <button type="button" onClick={() => void submitQuote()} className="rounded-full bg-[#0d5ea8] px-5 py-2.5 text-sm text-white">Request quote</button>
             </div>
             {saved.length > 0 && (

@@ -5,6 +5,7 @@ import { useState } from "react";
 
 const LINKS = [
   { href: "/custom-studio", label: "Custom Studio" },
+  { href: "/bulk-orders", label: "Bulk orders" },
   { href: "/artists", label: "Artists" },
   { href: "/lookbook", label: "Lookbook" },
   { href: "/bundles", label: "Bundles" },

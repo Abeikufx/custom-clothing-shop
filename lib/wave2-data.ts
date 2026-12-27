@@ -196,7 +196,7 @@ export async function loadLookbookSlides(storyId: string) {
       {
         id: `${storyId}-cover`,
         story_id: storyId,
-        image_url: "/hero/campaign.PNG",
+        image_url: "https://rniworxgbfanzfksdmfl.supabase.co/storage/v1/object/public/IMAGES/sza-retro-collage-tee.jpg",
         caption: "Studio look from Accra.",
         sort_order: 0,
       },

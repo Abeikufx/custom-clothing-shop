@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { isMissingColumnError, isMissingRelationError } from "@/lib/schema-fallback";
-import { PROOF_STEPS } from "@/lib/studio";
+import { PROOF_STEPS, type StudioDesign } from "@/lib/studio";
 import { formatPriceGhs } from "@/lib/format-price";
+import { useRouter } from "next/navigation";
+import { normalizeDesign } from "@/lib/studio";
 
 type StudioOrder = {
   id: string;
@@ -17,6 +19,7 @@ type StudioOrder = {
   paid_amount?: number | null;
   status: string;
   created_at?: string;
+  design_payload?: unknown;
 };
 
 type ProofEvent = {
@@ -29,6 +32,7 @@ type ProofEvent = {
 };
 
 export function StudioProofs({ userId }: { userId: string }) {
+  const router = useRouter();
   const [orders, setOrders] = useState<StudioOrder[]>([]);
   const [events, setEvents] = useState<ProofEvent[]>([]);
   const [message, setMessage] = useState("");
@@ -37,7 +41,7 @@ export function StudioProofs({ userId }: { userId: string }) {
   async function load() {
     const { data, error } = await supabase
       .from("custom_orders")
-      .select("id, garment_type, proof_status, proof_url, quote_amount, revision_notes, payment_status, paid_amount, status, created_at")
+      .select("id, garment_type, proof_status, proof_url, quote_amount, revision_notes, payment_status, paid_amount, status, created_at, design_payload")
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
     if (error && (isMissingRelationError(error) || isMissingColumnError(error))) {
@@ -70,7 +74,7 @@ export function StudioProofs({ userId }: { userId: string }) {
     async function loadOrders() {
       const { data, error } = await supabase
         .from("custom_orders")
-        .select("id, garment_type, proof_status, proof_url, quote_amount, revision_notes, payment_status, paid_amount, status, created_at")
+        .select("id, garment_type, proof_status, proof_url, quote_amount, revision_notes, payment_status, paid_amount, status, created_at, design_payload")
         .eq("user_id", userId)
         .order("created_at", { ascending: false });
       if (cancelled) return;
@@ -198,6 +202,22 @@ export function StudioProofs({ userId }: { userId: string }) {
               <p className="mt-2 text-xs">Deposit received{order.paid_amount ? ` · ${formatPriceGhs(Number(order.paid_amount))}` : ""}. Pay the balance when you are ready.</p>
             )}
             {order.payment_status === "paid" && <p className="mt-2 text-xs">Quote paid in full.</p>}
+            <button
+              type="button"
+              className="mt-3 rounded-full bg-[#072a4a] px-4 py-2 text-xs text-white"
+              onClick={() => {
+                window.sessionStorage.setItem(
+                  "mars-studio-reorder",
+                  JSON.stringify({
+                    name: `${order.garment_type} reorder`,
+                    payload: normalizeDesign((order.design_payload ?? {}) as Partial<StudioDesign>),
+                  })
+                );
+                router.push(`/custom-studio?reorder=${order.id}`);
+              }}
+            >
+              Reorder This Design
+            </button>
           </article>
         );
       })}

@@ -19,6 +19,7 @@ type ProductCardProps = {
   selectedSize?: string;
   onSizeChange?: (size: string) => void;
   onAddToBag?: () => void;
+  unavailableSizes?: string[];
   /** Optional count already in bag for this product. */
   bagCount?: number;
   /** Whether the last add action targeted this product. */
@@ -34,6 +35,7 @@ export function ProductCard({
   selectedSize = "",
   onSizeChange,
   onAddToBag,
+  unavailableSizes = [],
   bagCount = 0,
   justAdded = false,
   onRemoveFromBag,
@@ -92,16 +94,20 @@ export function ProductCard({
             >
               {clothingSizes.map((size) => {
                 const active = selectedSize === size;
+                const unavailable = unavailableSizes.includes(size);
                 return (
                   <button
                     key={size}
                     type="button"
                     aria-pressed={active}
+                    disabled={unavailable}
                     onClick={() => onSizeChange(size)}
-                    className={`flex-1 rounded-full py-1.5 text-[11px] font-medium transition ${
-                      active
-                        ? "bg-[#062033] text-white"
-                        : "bg-[#eef6f9] text-[#4d6a78] hover:bg-[#d7eef4]"
+                    className={`flex-1 rounded-full py-1 text-[10px] font-medium transition sm:text-[11px] ${
+                      unavailable
+                        ? "cursor-not-allowed bg-[#eef2f4] text-[#9aa8b0] line-through"
+                        : active
+                          ? "bg-[#062033] text-white"
+                          : "bg-[#eef6f9] text-[#4d6a78] hover:bg-[#d7eef4]"
                     }`}
                   >
                     {size}
@@ -121,7 +127,7 @@ export function ProductCard({
                 type="button"
                 onClick={onAddToBag}
                 disabled={!canAdd}
-                className="flex-1 rounded-full bg-[#0d6e8a] px-4 py-2.5 text-center text-xs font-medium text-white transition hover:bg-[#0a3a52] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex-1 rounded-full bg-[#0d6e8a] px-3 py-2 text-center text-xs font-medium text-white transition hover:bg-[#0a3a52] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {justAdded
                   ? "Added ✓"

@@ -13,6 +13,7 @@ import {
   useShoppingBag,
   type BagItem,
 } from "@/lib/shopping-bag";
+import { unavailableSizesFor } from "@/lib/quick-add";
 
 type Product = {
   id: string;
@@ -21,6 +22,8 @@ type Product = {
   price: number;
   image_url: string | null;
   created_at: string;
+  stock_quantity?: number | null;
+  stock_by_size?: Record<string, number> | null;
 };
 
 export default function ProductCollection({
@@ -52,7 +55,7 @@ export default function ProductCollection({
     async function loadProducts() {
       let query = supabase
         .from("products")
-        .select("id, name, category, price, image_url, created_at")
+        .select("id, name, category, price, image_url, created_at, stock_quantity, stock_by_size")
         .eq("is_active", true)
         .order("created_at", { ascending: true });
 
@@ -257,6 +260,7 @@ export default function ProductCollection({
                   setNotice("");
                 }}
                 onAddToBag={() => addToBag(product)}
+                unavailableSizes={unavailableSizesFor(product)}
               />
             ))}
           </div>
