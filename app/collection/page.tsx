@@ -189,7 +189,7 @@ function CollectionContent() {
                 type="file"
                 accept="image/*"
                 onChange={(event) => void handleImageSearch(event.target.files?.[0])}
-                className="mt-2 w-full text-xs"
+                className="mt-2 w-full rounded-xl border border-dashed border-[#0d6e8a]/30 bg-[#eef6f9] px-3 py-2 text-xs text-[#0c2430] file:mr-3 file:rounded-full file:border-0 file:bg-[#0d6e8a] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white"
               />
             </label>
             <label className="text-sm">
@@ -246,7 +246,7 @@ function CollectionContent() {
           )}
           {imageError && <p className="mt-3 text-sm text-red-700">{imageError}</p>}
 
-          <div className="mt-6 flex flex-wrap gap-2 px-14 sm:px-0">
+          <div className="mt-6 flex flex-wrap gap-2">
             {CATEGORIES.map((category) => (
               <button
                 key={category}
@@ -261,7 +261,7 @@ function CollectionContent() {
             ))}
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-2 px-14 sm:px-0">
+          <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setOccasion("")}
@@ -281,7 +281,7 @@ function CollectionContent() {
             ))}
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-2 px-14 pb-20 sm:px-0 sm:pb-0">
+          <div className="mt-3 flex flex-wrap gap-2 pb-4 sm:pb-0">
             {COLOURS.map((item) => (
               <button
                 key={item}

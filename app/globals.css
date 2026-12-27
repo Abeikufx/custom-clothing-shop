@@ -99,6 +99,63 @@ body {
   }
 }
 
+html:has([data-consent-banner]) [data-support-fab] {
+  display: none;
+}
+
+html:has([data-consent-banner]) [data-social-proof-toast]:not([data-home-toast]) {
+  bottom: 5.25rem;
+}
+
+@media (min-width: 768px) {
+  html:has([data-consent-banner]) [data-social-proof-toast]:not([data-home-toast]) {
+    bottom: 5.5rem;
+  }
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 0.6rem;
+}
+
+input[type="color"]::-moz-color-swatch {
+  border: none;
+  border-radius: 0.6rem;
+}
+
+@media (max-width: 767px) {
+  html:has([data-sticky-purchase]) {
+    scroll-padding-bottom: 11rem;
+  }
+
+  html:has([data-sticky-purchase]) button,
+  html:has([data-sticky-purchase]) a,
+  html:has([data-sticky-purchase]) select,
+  html:has([data-sticky-purchase]) input {
+    scroll-margin-bottom: 11rem;
+  }
+
+  html:has([data-sticky-purchase]) [data-support-fab] {
+    display: none;
+  }
+
+  html:has([data-sticky-purchase]) [data-consent-banner] {
+    bottom: calc(4.85rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  html:has([data-sticky-purchase]) [data-social-proof-toast] {
+    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  html:has([data-sticky-purchase]):has([data-consent-banner]) [data-social-proof-toast] {
+    bottom: calc(9.35rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 body {
   background:
     radial-gradient(1100px 560px at 6% -10%, rgba(26, 115, 199, 0.38), transparent 58%),
@@ -275,6 +332,34 @@ html[data-theme="deep"] .bg-\[\#d7eef4\],
 html[data-theme="deep"] .bg-\[\#e5f6f2\] {
   background-color: #0b3d66 !important;
   color: #e8f4fc;
+}
+
+html[data-theme="deep"] .bg-\[\#eef6f9\]\/95 {
+  background-color: rgb(11 61 102 / 0.95) !important;
+  color: #e8f4fc;
+}
+
+html[data-theme="deep"] .bg-white\/80 {
+  background-color: rgb(11 61 102 / 0.88) !important;
+  color: #e8f4fc;
+}
+
+html[data-theme="deep"] [data-size-chip] {
+  border-color: rgba(232, 244, 252, 0.38) !important;
+  background-color: #072a4a !important;
+  color: #e8f4fc !important;
+}
+
+html[data-theme="deep"] [data-size-chip][aria-pressed="true"] {
+  border-color: transparent !important;
+  background-color: #7ec4f0 !important;
+  color: #072a4a !important;
+}
+
+html[data-theme="deep"] [data-size-chip]:disabled {
+  border-color: rgba(232, 244, 252, 0.16) !important;
+  background-color: #0b3d66 !important;
+  color: rgba(232, 244, 252, 0.45) !important;
 }
 
 html[data-theme="deep"] .text-\[\#0c2430\],

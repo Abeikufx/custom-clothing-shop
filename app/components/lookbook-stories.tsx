@@ -87,7 +87,7 @@ export function LookbookStories({
             key={story.id}
             type="button"
             onClick={() => void openStory(story)}
-            className="w-24 shrink-0 text-center"
+            className="w-[6.75rem] shrink-0 text-center"
           >
             <span className="mx-auto block h-20 w-20 overflow-hidden rounded-full border-2 border-[#0d5ea8] p-0.5">
               {story.cover_url ? (
@@ -96,7 +96,7 @@ export function LookbookStories({
                 <span className="block h-full w-full rounded-full bg-[#d6ebf8]" />
               )}
             </span>
-            <span className="mt-2 block text-xs">{story.title}</span>
+            <span className="mt-2 block text-xs leading-snug line-clamp-2">{story.title}</span>
           </button>
         ))}
       </div>
@@ -120,7 +120,7 @@ export function LookbookStories({
                   onClick={() => {
                     void loadCatalogProduct(hotspot.product_id).then(({ product }) => setCard(product));
                   }}
-                  className="absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#0d5ea8]"
+                  className="absolute h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#0d5ea8]"
                   style={{ left: `${hotspot.x_percent}%`, top: `${hotspot.y_percent}%` }}
                 />
               ))}

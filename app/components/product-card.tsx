@@ -70,8 +70,8 @@ export function ProductCard({
 
       <div className="flex flex-1 flex-col justify-between p-3.5">
         <div>
-          <div className="flex items-start justify-between gap-2">
-            <h2 className="line-clamp-2 font-serif text-base leading-snug text-neutral-950 sm:text-lg">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
+            <h2 className="font-serif text-base leading-snug text-neutral-950 sm:line-clamp-3 sm:text-lg">
               <Link
                 href={`/products/${product.id}`}
                 className="hover:text-[#0d6e8a]"
@@ -79,7 +79,7 @@ export function ProductCard({
                 {product.name}
               </Link>
             </h2>
-            <span className="shrink-0 pt-0.5 text-sm font-medium text-neutral-900">
+            <span className="text-sm font-medium text-neutral-900 sm:shrink-0 sm:pt-0.5">
               <DisplayPrice amount={priceValue} />
             </span>
           </div>
@@ -102,12 +102,13 @@ export function ProductCard({
                     aria-pressed={active}
                     disabled={unavailable}
                     onClick={() => onSizeChange(size)}
-                    className={`flex-1 rounded-full py-1 text-[10px] font-medium transition sm:text-[11px] ${
+                    data-size-chip=""
+                    className={`min-h-11 flex-1 rounded-full border py-1 text-[10px] font-medium transition sm:min-h-8 sm:text-[11px] ${
                       unavailable
-                        ? "cursor-not-allowed bg-[#eef2f4] text-[#9aa8b0] line-through"
+                        ? "cursor-not-allowed border-transparent bg-[#eef2f4] text-[#9aa8b0] line-through"
                         : active
-                          ? "bg-[#062033] text-white"
-                          : "bg-[#eef6f9] text-[#4d6a78] hover:bg-[#d7eef4]"
+                          ? "border-transparent bg-[#062033] text-white"
+                          : "border-[#0d6e8a]/20 bg-[#eef6f9] text-[#4d6a78] hover:bg-[#d7eef4]"
                     }`}
                   >
                     {size}

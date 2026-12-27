@@ -98,7 +98,7 @@ export default function AccountPage() {
   return (
     <>
       <StorefrontHeader showSearch={false} />
-      <main className="min-h-screen bg-[#eef6f9] px-4 py-8 text-[#0c2430] sm:px-6 lg:px-8">
+      <main className="min-h-screen bg-[#eef6f9] px-4 py-8 pb-28 text-[#0c2430] sm:px-6 sm:pb-8 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <div className="mx-auto mt-4 grid max-w-4xl overflow-hidden rounded-[2rem] bg-white shadow-sm md:grid-cols-2">
           <section className="flex min-h-80 flex-col justify-between bg-[#062033] p-8 text-white sm:p-10">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import DashboardLink from "@/app/components/dashboard-link";
 import { LiveSearch } from "@/app/components/live-search";
+import { ThemeToggle } from "@/app/components/theme-toggle";
 
 export default function StorefrontMobileMenu({
   bagItemCount,
@@ -48,12 +49,16 @@ export default function StorefrontMobileMenu({
       <nav
         id="storefront-mobile-menu"
         aria-label="Mobile navigation"
-        className={`absolute right-0 top-full z-50 mt-3 w-72 rounded-2xl border border-[#0d6e8a]/15 bg-[#f7fbfd] p-3 text-[#0c2430] shadow-lg ${
+        className={`absolute right-0 top-full z-50 mt-3 max-h-[min(72vh,34rem)] w-72 overflow-y-auto rounded-2xl border border-[#0d6e8a]/15 bg-[#f7fbfd] p-3 text-[#0c2430] shadow-lg ${
           isOpen ? "block" : "hidden"
         }`}
       >
         <div className="mb-2 px-1" onClick={(event) => event.stopPropagation()}>
           <LiveSearch compact />
+        </div>
+        <div className="mb-2 flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2">
+          <span className="text-xs text-[#4d6a78]">Theme</span>
+          <ThemeToggle />
         </div>
         <div onClick={closeMenu}>
           <Link href="/collection" className="block rounded-lg px-3 py-2 text-sm hover:bg-[#d7eef4]">Collection</Link>

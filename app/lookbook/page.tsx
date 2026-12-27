@@ -53,7 +53,7 @@ export default function LookbookPage() {
                     {hero && (
                       <Link
                         href={`/products/${hero.id}`}
-                        className="absolute left-1/3 top-1/2 h-6 w-6 rounded-full border-2 border-white bg-[#0d5ea8]"
+                        className="absolute left-1/3 top-1/2 h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#0d5ea8]"
                         aria-label={`Shop ${hero.name}`}
                       />
                     )}
