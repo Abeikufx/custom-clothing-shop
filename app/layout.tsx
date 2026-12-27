@@ -1,3 +1,4 @@
+import { InboxBell } from "./inbox/inbox-bell";
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist_Mono, Outfit } from "next/font/google";
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <HolidayBanner />
         <div id="main-content">{children}</div>
         <StorefrontWidgets />
+        <InboxBell />
       </body>
     </html>
   );
