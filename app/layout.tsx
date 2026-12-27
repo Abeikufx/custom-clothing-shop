@@ -60,7 +60,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       className={`${outfit.variable} ${fraunces.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col pb-24 font-sans antialiased sm:pb-8">
+      <body className="min-h-full flex flex-col font-sans antialiased">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
           Skip to content
         </a>
