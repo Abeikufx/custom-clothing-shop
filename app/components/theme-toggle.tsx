@@ -23,7 +23,7 @@ export function ThemeToggle({ inverted = false }: { inverted?: boolean }) {
     <button
       type="button"
       onClick={() => applyOceanTheme(theme === "deep" ? "light" : "deep")}
-      className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+      className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium ${
         inverted ? "text-white/90 hover:bg-white/10" : "border border-black/10 bg-white text-[#06243d]"
       }`}
     >

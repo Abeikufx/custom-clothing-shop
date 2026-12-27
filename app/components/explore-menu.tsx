@@ -26,7 +26,7 @@ export function ExploreMenu() {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="rounded-full px-3.5 py-1.5 text-sm font-medium text-white/85 hover:bg-white/10"
+        className="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-white/85 hover:bg-white/10"
       >
         Explore
       </button>

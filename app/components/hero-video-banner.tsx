@@ -24,11 +24,11 @@ export function HeroVideoBanner({
   const showVideo = Boolean(videoSrc) && !videoFailed;
 
   return (
-    <section className="relative h-[85vh] min-h-[520px] w-full overflow-hidden bg-[#062033]">
+    <section className="relative h-[85vh] min-h-[520px] w-full overflow-hidden bg-[#0a4a86]">
       <img
         src={posterSrc}
         alt={title}
-        className="absolute inset-0 h-full w-full object-cover opacity-70"
+        className="hero-campaign-media opacity-90"
       />
 
       {showVideo ? (
@@ -39,7 +39,7 @@ export function HeroVideoBanner({
           playsInline
           poster={posterSrc}
           onError={() => setVideoFailed(true)}
-          className="absolute inset-0 h-full w-full object-cover opacity-70"
+          className="hero-campaign-media opacity-90"
         >
           <source src={videoSrc} type="video/mp4" />
         </video>
