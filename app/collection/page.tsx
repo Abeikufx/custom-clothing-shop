@@ -61,6 +61,7 @@ function CollectionContent() {
   const [visible, setVisible] = useState(12);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -74,6 +75,30 @@ function CollectionContent() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (filtersOpen) {
+      root.setAttribute("data-collection-filters-open", "");
+      const previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        root.removeAttribute("data-collection-filters-open");
+        document.body.style.overflow = previousOverflow;
+      };
+    }
+    root.removeAttribute("data-collection-filters-open");
+    return undefined;
+  }, [filtersOpen]);
+
+  useEffect(() => {
+    if (!filtersOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setFiltersOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [filtersOpen]);
 
   const searchTerm = (searchParams.get("q") ?? searchInput).trim();
   const priceCeiling = Math.max(100, ...products.map((product) => Number(product.price) || 0), 500);
@@ -126,6 +151,17 @@ function CollectionContent() {
   ]);
 
   const shownProducts = filteredProducts.slice(0, visible);
+  const activeFilterCount = [
+    Boolean(searchTerm),
+    Boolean(imageProfile),
+    selectedCategory !== "All",
+    Boolean(occasion),
+    Boolean(colour),
+    Boolean(size),
+    availableOnly,
+    maxPrice < 500,
+    sort !== "newest",
+  ].filter(Boolean).length;
 
   function handleQuickAdd(product: CatalogProduct) {
     const priceNum = Number(product.price);
@@ -156,48 +192,149 @@ function CollectionContent() {
     }
   }
 
+  function submitSearch() {
+    router.push(
+      searchInput.trim()
+        ? `/collection?q=${encodeURIComponent(searchInput.trim())}`
+        : "/collection"
+    );
+  }
+
+  function clearFilters() {
+    setSearchInput("");
+    setSelectedCategory("All");
+    setOccasion("");
+    setColour("");
+    setSize("");
+    setAvailableOnly(false);
+    setMaxPrice(priceCeiling);
+    setSort("newest");
+    setImageProfile(null);
+    setImageError("");
+    setVisible(12);
+    router.push("/collection");
+  }
+
+  const searchField = (
+    <label className="text-sm lg:col-span-2">
+      Search
+      <input
+        value={searchInput}
+        onChange={(event) => setSearchInput(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") submitSearch();
+        }}
+        placeholder="Name, category, keyword"
+        className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3"
+      />
+    </label>
+  );
+
+  const imageSearchField = (
+    <label className="text-sm">
+      Search by image
+      <input
+        type="file"
+        accept="image/*"
+        onChange={(event) => void handleImageSearch(event.target.files?.[0])}
+        className="mt-2 w-full rounded-xl border border-dashed border-[#0d6e8a]/30 bg-[#eef6f9] px-3 py-2 text-xs text-[#0c2430] file:mr-3 file:rounded-full file:border-0 file:bg-[#0d6e8a] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white"
+      />
+    </label>
+  );
+
+  const sortField = (
+    <label className="text-sm">
+      Sort
+      <select
+        value={sort}
+        onChange={(event) => setSort(event.target.value)}
+        className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3"
+      >
+        <option value="newest">Newest</option>
+        <option value="oldest">Oldest</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+        <option value="popularity">Popularity</option>
+      </select>
+    </label>
+  );
+
+  const priceField = (
+    <label className="text-sm lg:col-span-2">
+      Max price: {formatPriceGhs(maxPrice)}
+      <input
+        type="range"
+        min={0}
+        max={priceCeiling}
+        value={Math.min(maxPrice, priceCeiling)}
+        onChange={(event) => setMaxPrice(Number(event.target.value))}
+        className="mt-3 w-full"
+      />
+    </label>
+  );
+
+  const sizeField = (
+    <label className="text-sm">
+      Size
+      <select value={size} onChange={(event) => setSize(event.target.value)} className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3">
+        <option value="">Any size</option>
+        {clothingSizes.map((option) => (
+          <option key={option}>{option}</option>
+        ))}
+      </select>
+    </label>
+  );
+
+  const stockField = (
+    <label className="flex items-center gap-2 self-end text-sm">
+      <input
+        type="checkbox"
+        checked={availableOnly}
+        onChange={(event) => setAvailableOnly(event.target.checked)}
+      />
+      In stock only
+    </label>
+  );
+
   return (
     <>
       <StorefrontHeader />
-      <main className="min-h-screen pb-28 text-[#0c2430] sm:pb-10">
-        <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <main data-collection-page className="min-h-screen pb-32 text-[#0c2430] sm:pb-10">
+        <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
           <p className="text-xs uppercase tracking-[0.24em] text-[#0d6e8a]">Storefront</p>
           <h1 className="mt-2 font-serif text-4xl sm:text-5xl">Collection</h1>
 
-          <div className="mt-6 grid gap-3 rounded-3xl bg-white p-4 lg:grid-cols-4">
-            <label className="text-sm lg:col-span-2">
+          <div className="mt-4 rounded-3xl bg-white p-3 shadow-[0_12px_32px_-24px_rgba(7,42,74,0.45)] lg:hidden">
+            <label className="block text-sm">
               Search
               <input
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    router.push(
-                      searchInput.trim()
-                        ? `/collection?q=${encodeURIComponent(searchInput.trim())}`
-                        : "/collection"
-                    );
-                  }
+                  if (event.key === "Enter") submitSearch();
                 }}
                 placeholder="Name, category, keyword"
-                className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3"
+                className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-2.5"
               />
             </label>
-            <label className="text-sm">
-              Search by image
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(event) => void handleImageSearch(event.target.files?.[0])}
-                className="mt-2 w-full rounded-xl border border-dashed border-[#0d6e8a]/30 bg-[#eef6f9] px-3 py-2 text-xs text-[#0c2430] file:mr-3 file:rounded-full file:border-0 file:bg-[#0d6e8a] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white"
-              />
-            </label>
-            <label className="text-sm">
-              Sort
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(true)}
+                aria-expanded={filtersOpen}
+                aria-controls="collection-filter-drawer"
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#0d6e8a] px-4 py-2 text-sm font-medium text-white"
+              >
+                Filters{activeFilterCount > 0 ? ` · ${activeFilterCount}` : ""}
+              </button>
+              <label className="sr-only" htmlFor="collection-mobile-sort">
+                Sort
+              </label>
               <select
+                id="collection-mobile-sort"
                 value={sort}
                 onChange={(event) => setSort(event.target.value)}
-                className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3"
+                className="min-h-11 min-w-0 flex-1 rounded-full border border-[#0d6e8a]/20 bg-white px-3 py-2 text-sm"
               >
                 <option value="newest">Newest</option>
                 <option value="oldest">Oldest</option>
@@ -205,35 +342,25 @@ function CollectionContent() {
                 <option value="high">Price: high to low</option>
                 <option value="popularity">Popularity</option>
               </select>
-            </label>
-            <label className="text-sm lg:col-span-2">
-              Max price: {formatPriceGhs(maxPrice)}
-              <input
-                type="range"
-                min={0}
-                max={priceCeiling}
-                value={Math.min(maxPrice, priceCeiling)}
-                onChange={(event) => setMaxPrice(Number(event.target.value))}
-                className="mt-3 w-full"
-              />
-            </label>
-            <label className="text-sm">
-              Size
-              <select value={size} onChange={(event) => setSize(event.target.value)} className="mt-2 w-full rounded-xl border border-[#0d6e8a]/20 px-4 py-3">
-                <option value="">Any size</option>
-                {clothingSizes.map((option) => (
-                  <option key={option}>{option}</option>
-                ))}
-              </select>
-            </label>
-            <label className="flex items-center gap-2 self-end text-sm">
-              <input
-                type="checkbox"
-                checked={availableOnly}
-                onChange={(event) => setAvailableOnly(event.target.checked)}
-              />
-              In stock only
-            </label>
+            </div>
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-2 text-xs text-[#0d6e8a] underline underline-offset-2"
+              >
+                Clear {activeFilterCount} active filter{activeFilterCount === 1 ? "" : "s"}
+              </button>
+            )}
+          </div>
+
+          <div className="mt-6 hidden gap-3 rounded-3xl bg-white p-4 lg:grid lg:grid-cols-4">
+            {searchField}
+            {imageSearchField}
+            {sortField}
+            {priceField}
+            {sizeField}
+            {stockField}
           </div>
 
           {imageProfile && (
@@ -246,13 +373,16 @@ function CollectionContent() {
           )}
           {imageError && <p className="mt-3 text-sm text-red-700">{imageError}</p>}
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div
+            data-collection-controls
+            className="mt-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar lg:mt-6 lg:flex-wrap lg:overflow-visible"
+          >
             {CATEGORIES.map((category) => (
               <button
                 key={category}
                 type="button"
                 onClick={() => setSelectedCategory(category)}
-                className={`rounded-full px-4 py-2 text-xs font-medium ${
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium ${
                   selectedCategory === category ? "bg-[#0d6e8a] text-white" : "bg-white"
                 }`}
               >
@@ -261,11 +391,14 @@ function CollectionContent() {
             ))}
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div
+            data-collection-controls
+            className="mt-2 flex gap-2 overflow-x-auto pb-1 no-scrollbar lg:mt-3 lg:flex-wrap lg:overflow-visible"
+          >
             <button
               type="button"
               onClick={() => setOccasion("")}
-              className={`rounded-full px-3 py-1.5 text-xs ${!occasion ? "bg-[#062033] text-white" : "bg-white"}`}
+              className={`shrink-0 rounded-full px-3 py-1.5 text-xs ${!occasion ? "bg-[#062033] text-white" : "bg-white"}`}
             >
               All occasions
             </button>
@@ -274,21 +407,25 @@ function CollectionContent() {
                 key={item}
                 type="button"
                 onClick={() => setOccasion(item)}
-                className={`rounded-full px-3 py-1.5 text-xs ${occasion === item ? "bg-[#062033] text-white" : "bg-white"}`}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-xs ${occasion === item ? "bg-[#062033] text-white" : "bg-white"}`}
               >
                 {item}
               </button>
             ))}
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-2 pb-4 sm:pb-0">
+          <div
+            data-collection-controls
+            data-collection-colours
+            className="mt-2 flex gap-2 overflow-x-auto px-1 py-2 no-scrollbar lg:mt-3 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0"
+          >
             {COLOURS.map((item) => (
               <button
                 key={item}
                 type="button"
                 aria-label={`Filter ${item}`}
                 onClick={() => setColour(colour === item ? "" : item)}
-                className={`h-8 w-8 rounded-full border-2 ${colour === item ? "border-[#062033]" : "border-white"}`}
+                className={`h-8 w-8 shrink-0 rounded-full border-2 ${colour === item ? "border-[#062033]" : "border-white"}`}
                 style={{
                   background:
                     item === "cream" ? "#f3ead7" : item === "navy" ? "#062033" : item,
@@ -300,7 +437,7 @@ function CollectionContent() {
           {loading ? (
             <ProductGridSkeleton />
           ) : filteredProducts.length === 0 ? (
-            <div className="mt-8 rounded-3xl bg-white p-10 text-center">
+            <div className="mt-6 rounded-3xl bg-white p-10 text-center lg:mt-8">
               <p className="font-serif text-2xl">
                 {products.length === 0
                   ? "No pieces are listed yet"
@@ -308,7 +445,7 @@ function CollectionContent() {
               </p>
             </div>
           ) : (
-            <div className="mt-8 grid gap-4 px-1 pb-20 sm:grid-cols-2 sm:px-0 sm:pb-0 lg:grid-cols-4">
+            <div className="mt-5 grid gap-4 px-1 pb-8 sm:grid-cols-2 sm:px-0 sm:pb-0 lg:mt-8 lg:grid-cols-4">
               {shownProducts.map((product) => (
                 <div key={product.id} className="space-y-2">
                   {lowStockLabel(product) && (
@@ -379,6 +516,60 @@ function CollectionContent() {
         </section>
       </main>
       <StorefrontFooter />
+      {filtersOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            type="button"
+            aria-label="Close filters"
+            className="absolute inset-0 bg-[#041526]/55"
+            onClick={() => setFiltersOpen(false)}
+          />
+          <div
+            id="collection-filter-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="collection-filters-title"
+            className="absolute inset-x-0 bottom-0 max-h-[88vh] overflow-y-auto rounded-t-[1.75rem] bg-white p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl"
+          >
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#0d6e8a]/25" />
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="collection-filters-title" className="font-serif text-2xl">
+                Filters
+              </h2>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+                className="rounded-full border border-[#0d6e8a]/20 px-3 py-1.5 text-xs"
+              >
+                Close
+              </button>
+            </div>
+            <div className="mt-4 grid gap-3">
+              {imageSearchField}
+              {sortField}
+              {priceField}
+              {sizeField}
+              {stockField}
+            </div>
+            <div className="mt-5 flex gap-2">
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="min-h-11 flex-1 rounded-full border border-[#0d6e8a]/20 px-4 py-2 text-sm"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+                className="min-h-11 flex-1 rounded-full bg-[#0d6e8a] px-4 py-2 text-sm font-medium text-white"
+              >
+                Show pieces
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {quickView && <QuickViewModal product={quickView} onClose={() => setQuickView(null)} />}
       {compareOpen && (
         <CompareDrawer

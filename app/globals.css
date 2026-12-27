@@ -103,6 +103,25 @@ html:has([data-consent-banner]) [data-support-fab] {
   display: none;
 }
 
+html[data-collection-filters-open] [data-support-fab] {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  html:has([data-collection-page]) {
+    scroll-padding-bottom: 5.75rem;
+  }
+
+  html:has([data-collection-page]) [data-collection-controls] button,
+  html:has([data-collection-page]) [data-collection-controls] a {
+    scroll-margin-bottom: 5.75rem;
+  }
+
+  html:has([data-collection-page]) [data-support-fab] {
+    bottom: calc(0.7rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 html:has([data-consent-banner]) [data-social-proof-toast]:not([data-home-toast]) {
   bottom: 5.25rem;
 }
