@@ -14,6 +14,7 @@ export default function AccountPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -184,16 +185,30 @@ export default function AccountPage() {
 
               <label className="block text-sm">
                 Password
-                <input
+                <span className="relative block">
+                  <input
                   name="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   minLength={6}
                   autoComplete={
                     tab === "signup" ? "new-password" : "current-password"
                   }
                   placeholder="Enter your password"
-                  className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#0d6e8a]"
+                  className="mt-2 w-full rounded-xl border border-stone-300 py-3 pl-4 pr-14 outline-none focus:border-[#0d6e8a]"
                 />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 mt-1 -translate-y-1/2 p-2 text-stone-500"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                      <circle cx="12" cy="12" r="3" />
+                      {showPassword && <path d="M4 4l16 16" />}
+                    </svg>
+                  </button>
+                </span>
               </label>
 
               {error && (
