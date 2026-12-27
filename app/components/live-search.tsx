@@ -35,7 +35,7 @@ export function LiveSearch({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <form onSubmit={submit} className={`relative ${compact ? "w-full" : "ml-auto hidden max-w-sm flex-1 md:flex"}`}>
+    <form onSubmit={submit} className={`relative ${compact ? "w-full" : "ml-auto hidden w-40 shrink-0 md:flex lg:w-44"}`}>
       <div className="flex w-full items-center rounded-full border border-[#0d6e8a]/20 bg-white py-0.5 pl-4 pr-1 focus-within:border-[#0d6e8a]">
         <input
           type="search"

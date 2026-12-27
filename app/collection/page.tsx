@@ -158,7 +158,7 @@ function CollectionContent() {
   return (
     <>
       <StorefrontHeader />
-      <main className="min-h-screen text-[#0c2430]">
+      <main className="min-h-screen pb-28 text-[#0c2430] sm:pb-10">
         <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
           <p className="text-xs uppercase tracking-[0.24em] text-[#0d6e8a]">Storefront</p>
           <h1 className="mt-2 font-serif text-4xl sm:text-5xl">Collection</h1>
@@ -245,7 +245,7 @@ function CollectionContent() {
           )}
           {imageError && <p className="mt-3 text-sm text-red-700">{imageError}</p>}
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-2 px-14 sm:px-0">
             {CATEGORIES.map((category) => (
               <button
                 key={category}
@@ -260,7 +260,7 @@ function CollectionContent() {
             ))}
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2 px-14 sm:px-0">
             <button
               type="button"
               onClick={() => setOccasion("")}
@@ -280,7 +280,7 @@ function CollectionContent() {
             ))}
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2 px-14 pb-20 sm:px-0 sm:pb-0">
             {COLOURS.map((item) => (
               <button
                 key={item}
@@ -307,7 +307,7 @@ function CollectionContent() {
               </p>
             </div>
           ) : (
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid gap-4 px-1 pb-20 sm:grid-cols-2 sm:px-0 sm:pb-0 lg:grid-cols-4">
               {shownProducts.map((product) => (
                 <div key={product.id} className="space-y-2">
                   {lowStockLabel(product) && (

@@ -22,11 +22,11 @@ export function CurrencySwitcher({ compact = false }: { compact?: boolean }) {
       <select
         value={currency}
         onChange={(event) => saveCurrency(event.target.value as CurrencyCode)}
-        className="rounded-full border border-white/20 bg-white/10 px-2 py-1 text-xs text-white"
+        className="whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-2 py-1 text-xs text-white"
         aria-label="Display currency"
       >
         {CURRENCIES.map((code) => (
-          <option key={code} value={code} className="text-[#06243d]">
+          <option key={code} value={code} className="bg-[#e8f4fc] text-[#06243d]">
             {code}
           </option>
         ))}

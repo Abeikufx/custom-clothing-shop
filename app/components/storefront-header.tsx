@@ -34,15 +34,15 @@ export function StorefrontHeader({
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#062033]/95 text-white backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl flex-nowrap items-center gap-2 px-4 py-3 sm:px-6 lg:gap-2 lg:px-6">
         <Link
           href="/"
-          className="shrink-0 font-serif text-lg font-semibold tracking-tight text-white sm:text-xl"
+          className="shrink-0 whitespace-nowrap font-serif text-lg font-semibold tracking-tight text-white sm:text-xl"
         >
           MARS &amp; <span className="italic text-[#7ed0e4]">CO.</span>
         </Link>
 
-        <nav aria-label="Primary" className="ml-4 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Primary" className="ml-2 hidden shrink-0 items-center gap-0.5 lg:flex">
           {NAV_LINKS.map((link) => {
             const active =
               pathname === link.href || pathname.startsWith(`${link.href}/`);
@@ -50,7 +50,7 @@ export function StorefrontHeader({
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+                className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium transition ${
                   active
                     ? "bg-[#1aa6c9] text-white"
                     : "text-white/85 hover:bg-white/10"
@@ -66,8 +66,8 @@ export function StorefrontHeader({
         {showSearch && variant === "default" && <LiveSearch />}
 
         <div
-          className={`flex items-center gap-1 sm:gap-2 ${
-            showSearch && variant === "default" ? "md:ml-2" : "ml-auto"
+          className={`flex shrink-0 flex-nowrap items-center gap-1 ${
+            showSearch && variant === "default" ? "md:ml-1" : "ml-auto"
           }`}
         >
           <span className="hidden lg:inline-flex">
@@ -84,7 +84,7 @@ export function StorefrontHeader({
           </span>
           <Link
             href="/dashboard"
-            className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-white/90 transition hover:bg-white/10 sm:inline-flex"
+            className="hidden whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-white/90 transition hover:bg-white/10 sm:inline-flex"
           >
             Account
           </Link>

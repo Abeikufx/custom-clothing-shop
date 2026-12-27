@@ -11,7 +11,7 @@ export function DataSaverToggle({ inverted = false }: { inverted?: boolean }) {
       type="button"
       aria-pressed={enabled}
       onClick={() => saveDataSaver(!enabled)}
-      className={`rounded-full px-3 py-1 text-xs ${
+      className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs ${
         inverted ? "border border-white/20 text-white" : "border border-[#0d6e8a]/20"
       }`}
     >

@@ -86,6 +86,19 @@ body {
   overflow-x: hidden;
 }
 
+@media (max-width: 639px) {
+  html {
+    scroll-padding-bottom: 4.25rem;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    scroll-margin-bottom: 4.25rem;
+  }
+}
+
 body {
   background:
     radial-gradient(1100px 560px at 6% -10%, rgba(26, 115, 199, 0.38), transparent 58%),
@@ -107,9 +120,21 @@ body {
   color: var(--sea-navy);
 }
 
-img {
-  max-width: 100%;
-  height: auto;
+@layer base {
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+.hero-campaign-media {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  max-width: none;
+  object-fit: contain;
+  object-position: center;
 }
 
 .no-scrollbar {
@@ -280,6 +305,32 @@ html[data-theme="deep"] input,
 html[data-theme="deep"] select,
 html[data-theme="deep"] textarea {
   color: #06243d;
+}
+
+header select,
+footer select {
+  color: #f4fbff;
+  background-color: rgba(255, 255, 255, 0.12);
+  color-scheme: dark;
+}
+
+header select option,
+footer select option {
+  color: #06243d;
+  background-color: #e8f4fc;
+}
+
+html[data-theme="deep"] header select,
+html[data-theme="deep"] footer select {
+  color: #f4fbff !important;
+  background-color: #0b3d66;
+  border-color: rgba(232, 244, 252, 0.28);
+}
+
+html[data-theme="deep"] header select option,
+html[data-theme="deep"] footer select option {
+  color: #e8f4fc;
+  background-color: #072a4a;
 }
 
 html[data-data-saver="on"] img,
