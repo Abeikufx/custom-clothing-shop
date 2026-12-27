@@ -61,6 +61,7 @@ export default function StorefrontMobileMenu({
           <Link href="/footballers" className="block rounded-lg px-3 py-2 text-sm hover:bg-[#d7eef4]">Footballers</Link>
           <Link href="/custom-order" className="block rounded-lg px-3 py-2 text-sm hover:bg-[#d7eef4]">Custom Orders</Link>
           <Link href="/custom-studio" className="block rounded-lg px-3 py-2 text-sm hover:bg-[#d7eef4]">Custom Studio</Link>
+          <Link href="/bulk-orders" className="block rounded-lg px-3 py-2 text-sm hover:bg-[#d7eef4]">Bulk orders</Link>
           <Link href="/bundles" className="block rounded-lg px-3 py-2 text-sm hover:bg-[#d7eef4]">Bundles</Link>
           <Link href="/drops" className="block rounded-lg px-3 py-2 text-sm hover:bg-[#d7eef4]">Drops</Link>
           <Link href="/merch-box" className="block rounded-lg px-3 py-2 text-sm hover:bg-[#d7eef4]">Merch Box</Link>

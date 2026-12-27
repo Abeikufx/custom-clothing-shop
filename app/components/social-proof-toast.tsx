@@ -32,7 +32,7 @@ export function SocialProofToast() {
   if (!toast) return null;
 
   return (
-    <div className="fixed bottom-24 left-3 z-40 max-w-xs rounded-2xl bg-white p-3 text-sm text-[#06243d] shadow-lg sm:bottom-6">
+    <div className="fixed left-3 top-20 z-40 max-w-xs rounded-2xl bg-white p-3 text-sm text-[#06243d] shadow-lg md:bottom-6 md:top-auto">
       <p>
         Someone in {toast.city} just ordered {toast.product_name}.
       </p>

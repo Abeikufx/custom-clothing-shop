@@ -10,12 +10,20 @@ import {
   type LookbookSlide,
   type LookbookStory,
 } from "@/lib/wave2-data";
-import { loadCatalogProduct, type CatalogProduct } from "@/lib/catalog";
+import { loadCatalogProduct, loadCatalogProducts, type CatalogProduct } from "@/lib/catalog";
 import { DisplayPrice } from "@/app/components/display-price";
 import { saveShoppingBag, useShoppingBag } from "@/lib/shopping-bag";
+import { editorialProducts, isPlaceholderVisual, lookbookStoriesFromProducts } from "@/lib/lookbook-visuals";
 
-export function LookbookStories({ compact = false }: { compact?: boolean }) {
+export function LookbookStories({
+  compact = false,
+  products: incomingProducts,
+}: {
+  compact?: boolean;
+  products?: CatalogProduct[];
+}) {
   const [stories, setStories] = useState<LookbookStory[]>([]);
+  const [products, setProducts] = useState<CatalogProduct[]>(incomingProducts ?? []);
   const [active, setActive] = useState<LookbookStory | null>(null);
   const [slides, setSlides] = useState<LookbookSlide[]>([]);
   const [index, setIndex] = useState(0);
@@ -24,15 +32,48 @@ export function LookbookStories({ compact = false }: { compact?: boolean }) {
   const { items } = useShoppingBag();
 
   useEffect(() => {
-    void loadLookbookStories().then(setStories);
-  }, []);
+    void Promise.all([
+      loadLookbookStories(),
+      incomingProducts?.length ? Promise.resolve(incomingProducts) : loadCatalogProducts({ limit: 24 }),
+    ]).then(([nextStories, nextProducts]) => {
+      setProducts(nextProducts);
+      setStories(lookbookStoriesFromProducts(nextStories, nextProducts));
+    });
+  }, [incomingProducts]);
 
   async function openStory(story: LookbookStory) {
+    const editorial = editorialProducts(products);
+    if (story.id.startsWith("product-")) {
+      const product = products.find((item) => `product-${item.id}` === story.id);
+      setActive(story);
+      setSlides([
+        {
+          id: `${story.id}-slide`,
+          story_id: story.id,
+          image_url: product?.image_url || story.cover_url || editorial[0]?.image_url || "",
+          caption: product?.name || story.title,
+          sort_order: 0,
+        },
+      ]);
+      setIndex(0);
+      setHotspots(
+        product
+          ? [{ id: `${story.id}-pin`, slide_id: `${story.id}-slide`, product_id: product.id, x_percent: 50, y_percent: 48 }]
+          : []
+      );
+      return;
+    }
     const nextSlides = await loadLookbookSlides(story.id);
+    const filled = nextSlides.map((slide, slideIndex) => ({
+      ...slide,
+      image_url: isPlaceholderVisual(slide.image_url)
+        ? editorial[slideIndex % Math.max(editorial.length, 1)]?.image_url || story.cover_url || slide.image_url
+        : slide.image_url,
+    }));
     setActive(story);
-    setSlides(nextSlides);
+    setSlides(filled);
     setIndex(0);
-    setHotspots(await loadLookbookHotspots(nextSlides.map((slide) => slide.id)));
+    setHotspots(await loadLookbookHotspots(filled.map((slide) => slide.id)));
   }
 
   const slide = slides[index];
@@ -49,7 +90,11 @@ export function LookbookStories({ compact = false }: { compact?: boolean }) {
             className="w-24 shrink-0 text-center"
           >
             <span className="mx-auto block h-20 w-20 overflow-hidden rounded-full border-2 border-[#0d5ea8] p-0.5">
-              <img src={story.cover_url || "/hero/campaign.PNG"} alt="" className="h-full w-full rounded-full object-cover" />
+              {story.cover_url ? (
+                <img src={story.cover_url} alt="" className="h-full w-full rounded-full object-cover" />
+              ) : (
+                <span className="block h-full w-full rounded-full bg-[#d6ebf8]" />
+              )}
             </span>
             <span className="mt-2 block text-xs">{story.title}</span>
           </button>

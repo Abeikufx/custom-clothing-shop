@@ -28,6 +28,7 @@ export async function POST(request: Request) {
       amount,
       balance: amount,
       purchaser_email: user.email,
+      purchaser_user_id: user.id,
       recipient_name: String(body?.recipientName || "").trim(),
       recipient_email: String(body?.recipientEmail || "").trim(),
       message: String(body?.message || "").trim(),
