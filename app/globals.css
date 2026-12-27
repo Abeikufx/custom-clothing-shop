@@ -304,7 +304,23 @@ html[data-theme="deep"] .sea-eyebrow {
 html[data-theme="deep"] input,
 html[data-theme="deep"] select,
 html[data-theme="deep"] textarea {
-  color: #06243d;
+  color: #e8f4fc;
+  color-scheme: dark;
+}
+
+html[data-theme="deep"] input::placeholder,
+html[data-theme="deep"] textarea::placeholder {
+  color: rgba(232, 244, 252, 0.65) !important;
+  opacity: 1;
+}
+
+html[data-theme="deep"] select option {
+  color: #e8f4fc;
+  background-color: #0b3d66;
+}
+
+html[data-theme="deep"] button.bg-\[\#7ec4f0\].text-\[\#072a4a\] {
+  color: #072a4a !important;
 }
 
 header select,

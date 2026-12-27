@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CurrencySwitcher } from "@/app/components/currency-switcher";
 import { DataSaverToggle } from "@/app/components/data-saver-toggle";
+import { EngagementBanners } from "@/app/components/engagement-banners";
 import { GreetingToggle } from "@/app/components/greeting-toggle";
 import { ThemeToggle } from "@/app/components/theme-toggle";
 
@@ -18,7 +19,8 @@ export function StorefrontFooter({
   const year = 2026;
 
   return (
-    <footer className="mt-16 border-t border-white/10 bg-[#062033] text-[#eef6f9]">
+    <footer className="mt-16 border-t border-white/10 bg-[#062033] pb-24 text-[#eef6f9] sm:pb-8">
+      <EngagementBanners />
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-5">
