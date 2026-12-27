@@ -19,7 +19,7 @@ const DEFAULT_FAQS: FaqItem[] = [
     id: "turnaround",
     question: "How long do ready-to-wear and custom orders take?",
     answer:
-      "Ready-to-wear pieces dispatch within 1–3 business days. Accra delivery is 1–2 business days, Central Region (Cape Coast, Kasoa, Winneba, Mankessim) is Free Delivery — GHS 0, and other Ghana regions take 3–7 business days. Bespoke commissions and artist capsules typically take 7–14 business days depending on fabric sourcing and embroidery.",
+      "Ready-to-wear pieces dispatch within 1–3 business days. Accra delivery is 2–3 business days, Central Region (Cape Coast, Kasoa, Winneba, Mankessim) is Free Delivery — GHS 0, and other Ghana regions take 3–7 business days. Bespoke commissions and artist capsules typically take 7–14 business days depending on fabric sourcing and embroidery.",
   },
   {
     id: "sizing",

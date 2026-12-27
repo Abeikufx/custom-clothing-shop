@@ -5,7 +5,7 @@ import { StorefrontFooter } from "@/app/components/storefront-footer";
 export const metadata = { title: "Delivery & Returns" };
 
 const times = [
-  { place: "Accra", days: "1–2 business days", note: "Any delivery fee is shown before you pay." },
+  { place: "Accra", days: "2–3 business days", note: "Any delivery fee is shown before you pay." },
   {
     place: "Central Region",
     days: "Free Delivery — GHS 0",

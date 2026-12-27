@@ -22,7 +22,7 @@ export const DELIVERY_ZONES: DeliveryZone[] = [
     id: "accra",
     label: "Accra",
     fee: 25,
-    window: "1–2 business days",
+    window: "2–3 business days",
     minDays: 1,
     maxDays: 2,
     regions: ["Greater Accra"],

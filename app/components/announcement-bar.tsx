@@ -18,7 +18,7 @@ interface AnnouncementBarProps {
 const DEFAULT_ITEMS: AnnouncementItem[] = [
   {
     id: "nationwide",
-    label: "Nationwide delivery from Accra — Accra 1–2 business days, other Ghana regions 3–7 business days",
+    label: "Nationwide delivery from Accra — Accra 2–3 business days, other Ghana regions 3–7 business days",
     href: "/delivery-returns",
   },
   {

@@ -93,7 +93,7 @@ function ProductDetailsContent() {
   const [mediaMode, setMediaMode] = useState<"gallery" | "video" | "spin">("gallery");
   const [reviewPhoto, setReviewPhoto] = useState<File | null>(null);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
-  const deliveryEstimate = "1–2 business days in Accra, 3–7 business days in other Ghana regions";
+  const deliveryEstimate = "2–3 business days in Accra, 3–7 business days in other Ghana regions";
 
   useEffect(() => {
     let cancelled = false;
