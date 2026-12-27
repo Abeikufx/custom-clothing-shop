@@ -122,6 +122,7 @@ export default function CustomerDashboard() {
           <h1 className="font-serif text-3xl sm:text-4xl">
             Welcome, {user?.user_metadata?.name || user?.email?.split("@")[0]}
           </h1>
+          <Link href="/inbox" className="ml-auto shrink-0 rounded-full bg-[#062033] px-4 py-2 text-sm text-white">Inbox</Link>
           <button
             type="button"
             onClick={() => void signOut()}
