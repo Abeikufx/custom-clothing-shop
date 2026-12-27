@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { DEFAULT_HOMEPAGE_SECTIONS, normalizeHomepageSections, type HomepageSection } from "@/lib/homepage";
+import { DEFAULT_CAMPAIGN, type Campaign } from "@/lib/campaign";
 import { logAdminAction } from "@/lib/audit";
 import { isMissingColumnError, isMissingRelationError } from "@/lib/schema-fallback";
 
@@ -17,6 +18,8 @@ type WebhookEvent = {
 
 export default function AdminSettingsPage() {
   const [sections, setSections] = useState<HomepageSection[]>(DEFAULT_HOMEPAGE_SECTIONS);
+  const [campaign, setCampaign] = useState<Campaign>(DEFAULT_CAMPAIGN);
+  const [campaignReady, setCampaignReady] = useState(false);
   const [events, setEvents] = useState<WebhookEvent[]>([]);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -60,6 +63,11 @@ export default function AdminSettingsPage() {
       if (!webhook.error) setEvents((webhook.data ?? []) as WebhookEvent[]);
     }
     void load();
+    void supabase.from("store_settings").select("campaign").eq("id", 1).maybeSingle().then(({ data, error: loadError }) => {
+      if (loadError) return setError("Campaign banner: " + loadError.message);
+      setCampaign({ ...DEFAULT_CAMPAIGN, ...(data?.campaign as Partial<Campaign>) });
+      setCampaignReady(true);
+    });
   }, []);
 
   async function save() {
@@ -73,6 +81,18 @@ export default function AdminSettingsPage() {
     }
     await logAdminAction("update_homepage_sections", "store_settings", "1");
     setNotice("Homepage sections saved.");
+  }
+
+  async function saveCampaign() {
+    setError("");
+    setNotice("");
+    const { error: saveError } = await supabase
+      .from("store_settings")
+      .update({ campaign, homepage_sections: sections, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    if (saveError) return setError(saveError.message);
+    await logAdminAction("update_campaign_banner", "store_settings", "1");
+    setNotice("Campaign banner saved.");
   }
 
   function move(index: number, direction: -1 | 1) {
@@ -99,6 +119,42 @@ export default function AdminSettingsPage() {
         <h1 className="font-serif text-4xl">Store settings</h1>
         {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
         {notice && <p className="mt-3 text-sm text-[#0f6b5c]">{notice}</p>}
+        <section className="mt-6 rounded-3xl bg-white p-5">
+          <h2 className="font-serif text-2xl">Campaign banner</h2>
+          <label className="mt-3 flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={sections.find((s) => s.id === "hero")?.visible ?? true}
+              onChange={(event) =>
+                setSections((current) => current.map((s) => (s.id === "hero" ? { ...s, visible: event.target.checked } : s)))
+              }
+            />
+            Show on homepage
+          </label>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {([
+              ["eyebrow", "Small heading"],
+              ["title", "Title"],
+              ["subtitle", "Description"],
+              ["ctaLabel", "Button text"],
+              ["ctaHref", "Button link, e.g. /collection"],
+              ["image", "Image link"],
+              ["video", "Video link (MP4, optional)"],
+            ] as const).map(([key, label]) => (
+              <label key={key} className="text-sm">
+                {label}
+                <input
+                  value={campaign[key]}
+                  onChange={(event) => setCampaign({ ...campaign, [key]: event.target.value })}
+                  className="mt-1 block w-full rounded-xl border px-4 py-3"
+                />
+              </label>
+            ))}
+          </div>
+          <button type="button" disabled={!campaignReady} onClick={() => void saveCampaign()} className="mt-4 rounded-full bg-[#0d5ea8] px-5 py-2.5 text-sm text-white disabled:opacity-60">
+            Save campaign
+          </button>
+        </section>
         <section className="mt-6 rounded-3xl bg-[#e8f4fc] p-5">
           <h2 className="font-serif text-2xl">Homepage sections</h2>
           <ul className="mt-4 space-y-2">

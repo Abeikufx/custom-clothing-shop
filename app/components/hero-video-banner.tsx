@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 interface HeroVideoBannerProps {
+  eyebrow?: string;
   videoSrc?: string;
   posterSrc: string;
   title?: string;
@@ -13,6 +14,7 @@ interface HeroVideoBannerProps {
 }
 
 export function HeroVideoBanner({
+  eyebrow = "Coastal campaign",
   videoSrc,
   posterSrc,
   title = "MARS & CO.",
@@ -52,7 +54,7 @@ export function HeroVideoBanner({
 
       <div className="relative z-10 flex h-full flex-col items-start justify-end px-6 pb-20 sm:px-12 lg:px-20">
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-[#7ed0e4]">
-          Coastal campaign
+          {eyebrow}
         </p>
         <h1 className="max-w-xl font-serif text-4xl font-semibold tracking-tight text-white sm:text-6xl">
           {title}

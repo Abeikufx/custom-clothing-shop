@@ -18,12 +18,14 @@ import { loadCatalogProducts, type CatalogProduct } from "@/lib/catalog";
 import { DisplayPrice } from "@/app/components/display-price";
 import { supabase } from "@/lib/supabase";
 import { DEFAULT_HOMEPAGE_SECTIONS, normalizeHomepageSections, sectionVisible, type HomepageSection } from "@/lib/homepage";
+import { DEFAULT_CAMPAIGN, type Campaign } from "@/lib/campaign";
 import { sessionId } from "@/lib/wave3";
 
 export default function Home() {
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [sections, setSections] = useState<HomepageSection[]>(DEFAULT_HOMEPAGE_SECTIONS);
+  const [campaign, setCampaign] = useState<Partial<Campaign>>({});
   const [heroCta, setHeroCta] = useState("Shop Collection");
 
   useEffect(() => {
@@ -36,6 +38,9 @@ export default function Home() {
     });
     void supabase.rpc("public_homepage_sections").then(({ data }) => {
       if (active && data) setSections(normalizeHomepageSections(data));
+    });
+    void supabase.rpc("public_campaign").then(({ data }) => {
+      if (active && data) setCampaign(data as Partial<Campaign>);
     });
     void supabase.rpc("assign_ab_variant", {
       p_slug: "homepage-hero-cta",
@@ -83,11 +88,13 @@ export default function Home() {
       <main className="min-h-screen text-[#0c2430]">
         {sectionVisible(sections, "hero") && (
         <HeroVideoBanner
-          posterSrc="/hero/campaign.PNG"
-          title="MARS & CO."
-          subtitle="Coastal tailoring, artist capsules, and bespoke commissions — made in Ghana, shipped with care."
-          ctaLabel={heroCta}
-          ctaHref={heroCta === "Shop Ghana Drops" ? "/drops" : "/collection"}
+          eyebrow={campaign.eyebrow || DEFAULT_CAMPAIGN.eyebrow}
+          posterSrc={campaign.image || DEFAULT_CAMPAIGN.image}
+          videoSrc={campaign.video || undefined}
+          title={campaign.title || DEFAULT_CAMPAIGN.title}
+          subtitle={campaign.subtitle || DEFAULT_CAMPAIGN.subtitle}
+          ctaLabel={campaign.ctaLabel || heroCta}
+          ctaHref={campaign.ctaHref || (heroCta === "Shop Ghana Drops" ? "/drops" : "/collection")}
         />
         )}
 
