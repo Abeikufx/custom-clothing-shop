@@ -344,6 +344,24 @@ html[data-theme="deep"] .bg-white\/80 {
   color: #e8f4fc;
 }
 
+html[data-theme="deep"] [data-size-chip] {
+  border-color: rgba(232, 244, 252, 0.38) !important;
+  background-color: #072a4a !important;
+  color: #e8f4fc !important;
+}
+
+html[data-theme="deep"] [data-size-chip][aria-pressed="true"] {
+  border-color: transparent !important;
+  background-color: #7ec4f0 !important;
+  color: #072a4a !important;
+}
+
+html[data-theme="deep"] [data-size-chip]:disabled {
+  border-color: rgba(232, 244, 252, 0.16) !important;
+  background-color: #0b3d66 !important;
+  color: rgba(232, 244, 252, 0.45) !important;
+}
+
 html[data-theme="deep"] .text-\[\#0c2430\],
 html[data-theme="deep"] .text-\[\#06243d\],
 html[data-theme="deep"] .text-\[\#062033\],

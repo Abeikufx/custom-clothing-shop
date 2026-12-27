@@ -102,12 +102,13 @@ export function ProductCard({
                     aria-pressed={active}
                     disabled={unavailable}
                     onClick={() => onSizeChange(size)}
-                    className={`flex-1 rounded-full py-1 text-[10px] font-medium transition sm:text-[11px] ${
+                    data-size-chip=""
+                    className={`min-h-11 flex-1 rounded-full border py-1 text-[10px] font-medium transition sm:min-h-8 sm:text-[11px] ${
                       unavailable
-                        ? "cursor-not-allowed bg-[#eef2f4] text-[#9aa8b0] line-through"
+                        ? "cursor-not-allowed border-transparent bg-[#eef2f4] text-[#9aa8b0] line-through"
                         : active
-                          ? "bg-[#062033] text-white"
-                          : "bg-[#eef6f9] text-[#4d6a78] hover:bg-[#d7eef4]"
+                          ? "border-transparent bg-[#062033] text-white"
+                          : "border-[#0d6e8a]/20 bg-[#eef6f9] text-[#4d6a78] hover:bg-[#d7eef4]"
                     }`}
                   >
                     {size}

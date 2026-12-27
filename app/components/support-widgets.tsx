@@ -21,7 +21,12 @@ function isSupportOnline(now: Date) {
 
 export function SupportWidgets() {
   const pathname = usePathname();
-  const hideOnMobileProduct = Boolean(pathname?.startsWith("/products/"));
+  const hideOnMobileProduct = Boolean(
+    pathname?.startsWith("/products/") ||
+      pathname === "/account" ||
+      pathname === "/dashboard" ||
+      pathname?.startsWith("/dashboard/")
+  );
   const [online, setOnline] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [draft, setDraft] = useState("");
@@ -40,8 +45,8 @@ export function SupportWidgets() {
         target="_blank"
         rel="noreferrer"
         data-support-fab
-        className={`fixed bottom-1.5 left-1.5 z-40 inline-flex min-h-11 items-center rounded-full bg-[#0f6b5c] px-3 py-2 text-[11px] font-medium text-white shadow-lg sm:bottom-5 sm:left-4 sm:min-h-0 sm:px-4 sm:py-3 sm:text-sm ${
-          hideOnMobileProduct ? "hidden md:inline-flex" : ""
+        className={`fixed bottom-1.5 left-1.5 z-40 min-h-11 items-center rounded-full bg-[#0f6b5c] px-3 py-2 text-[11px] font-medium text-white shadow-lg sm:bottom-5 sm:left-4 sm:min-h-0 sm:px-4 sm:py-3 sm:text-sm ${
+          hideOnMobileProduct ? "hidden md:inline-flex" : "inline-flex"
         }`}
       >
         <span className="sm:hidden">WhatsApp</span>
